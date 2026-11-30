@@ -86,6 +86,10 @@
         <result property="aclmemId" column="aclmem_id" jdbcType="BIGINT" javaType="long"/>
     </resultMap>
     
+    <resultMap id="result_AclIdAceAndAuthority" type="HashMap" extends="result_AceAndAuthority">
+        <result property="aclId" column="acl_id" jdbcType="BIGINT" javaType="long"/>
+    </resultMap>
+    
     <!--                -->
     <!-- Parameter Maps -->
     <!--                -->
@@ -367,6 +371,18 @@
             id = ?
     </select>
     
+    <select id="select_AclsByIds" parameterType="list" resultMap="result_Acl">
+        select
+            *
+        from
+            alf_access_control_list
+        where
+            id in
+            <foreach item="item" index="index" collection="list" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+    </select>
+    
     <select id="select_AclsThatInheritFromAcl" parameterMap="parameter_IdBoolMap" resultType="long">
         select
             acl.id
@@ -521,6 +537,20 @@
             join alf_authority authority on (ace.authority_id = authority.id)
         where
             acl.id = ?
+    </select>
+    
+    <select id="select_AcesAndAuthoritiesByAclIds" parameterType="list" resultMap="result_AclIdAceAndAuthority">
+        select
+            aclmem.acl_id, ace.allowed, ace.applies, authority.authority, ace.permission_id, aclmem.pos, aclmem.id as aclmem_id
+        from
+            alf_acl_member aclmem
+            join alf_access_control_entry ace on (aclmem.ace_id = ace.id)
+            join alf_authority authority on (ace.authority_id = authority.id)
+        where
+            aclmem.acl_id in
+            <foreach item="item" index="index" collection="list" open="(" separator="," close=")">
+                #{item}
+            </foreach>
     </select>
     
     <select id="select_AcesByAuthorityId" parameterMap="parameter_IdMap" resultMap="result_Ace">

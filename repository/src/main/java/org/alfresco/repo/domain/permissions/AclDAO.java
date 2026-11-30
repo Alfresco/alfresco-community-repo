@@ -52,6 +52,14 @@ public interface AclDAO
     public AccessControlList getAccessControlList(Long id);
 
     /**
+     * Load several ACLs (including entries) into the caches in batches, so that following calls to {@link #getAccessControlList(Long)} for these ids do not need the database. ACLs that are already cached are not loaded again.
+     *
+     * @param ids
+     *            the ACL ids
+     */
+    public void cacheAccessControlLists(List<Long> ids);
+
+    /**
      * Get an ACL
      */
     public Acl getAcl(Long id);

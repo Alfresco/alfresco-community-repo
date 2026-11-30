@@ -28,6 +28,7 @@ package org.alfresco.repo.domain.permissions;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.List;
@@ -1073,10 +1074,59 @@ public class AclDAOImpl implements AclDAO
             return aclCached;
         }
 
+        SimpleAccessControlList acl = buildAccessControlList(properties, aclCrudDAO.getAcesAndAuthoritiesByAcl(id));
+
+        // Cache it for next time
+        aclCache.put((Serializable) properties, acl);
+
+        return acl;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public void cacheAccessControlLists(List<Long> ids)
+    {
+        if (ids == null || ids.isEmpty())
+        {
+            return;
+        }
+        // Loads the missing ACL properties in batches (and caches them)
+        List<Acl> acls = aclCrudDAO.getAcls(ids);
+
+        List<Long> missingIds = new ArrayList<Long>(acls.size());
+        Map<Long, Acl> missingAcls = new HashMap<Long, Acl>();
+        for (Acl properties : acls)
+        {
+            if (aclCache.get((Serializable) properties) == null)
+            {
+                missingIds.add(properties.getId());
+                missingAcls.put(properties.getId(), properties);
+            }
+        }
+        if (missingIds.isEmpty())
+        {
+            return;
+        }
+
+        Map<Long, List<Map<String, Object>>> results = aclCrudDAO.getAcesAndAuthoritiesByAcls(missingIds);
+        for (Long id : missingIds)
+        {
+            Acl properties = missingAcls.get(id);
+            List<Map<String, Object>> aclResults = results.getOrDefault(id, Collections.<Map<String, Object>> emptyList());
+            aclCache.put((Serializable) properties, buildAccessControlList(properties, aclResults));
+        }
+        if (logger.isDebugEnabled())
+        {
+            logger.debug("Cached " + missingIds.size() + " of " + ids.size() + " ACLs");
+        }
+    }
+
+    private SimpleAccessControlList buildAccessControlList(AccessControlListProperties properties, List<Map<String, Object>> results)
+    {
         SimpleAccessControlList acl = new SimpleAccessControlList();
         acl.setProperties(properties);
-
-        List<Map<String, Object>> results = aclCrudDAO.getAcesAndAuthoritiesByAcl(id);
 
         List<AccessControlEntry> entries = new ArrayList<AccessControlEntry>(results.size());
         for (Map<String, Object> result : results)
@@ -1111,10 +1161,6 @@ public class AclDAOImpl implements AclDAO
 
         Collections.sort(entries);
         acl.setEntries(entries);
-
-        // Cache it for next time
-        aclCache.put((Serializable) properties, acl);
-
         return acl;
     }
 

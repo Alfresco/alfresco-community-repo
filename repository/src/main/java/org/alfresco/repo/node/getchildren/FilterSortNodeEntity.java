@@ -71,6 +71,13 @@ public class FilterSortNodeEntity
 
     private Set<Long> folderTypeQNameIds;
 
+    // ACL filter (DbSortingGetChildrenCannedQuery): only one of the two lists is set
+    private List<Long> aclIncludeIds;
+    private List<Long> aclExcludeIds;
+    private String aclOwner;
+    private Long ownableAspectQNameId;
+    private Long ownerPropQNameId;
+
     /**
      * Default constructor
      */
@@ -315,6 +322,65 @@ public class FilterSortNodeEntity
     public void setFolderTypeQNameIds(Set<Long> folderTypeQNameIds)
     {
         this.folderTypeQNameIds = folderTypeQNameIds;
+    }
+
+    /**
+     * @return if not null, only the children with one of these ACLs (or owned by {@link #getAclOwner()}) are selected; may be empty
+     */
+    public List<Long> getAclIncludeIds()
+    {
+        return aclIncludeIds;
+    }
+
+    public void setAclIncludeIds(List<Long> aclIncludeIds)
+    {
+        this.aclIncludeIds = aclIncludeIds;
+    }
+
+    /**
+     * @return if not null, the children with one of these ACLs are not selected, unless owned by {@link #getAclOwner()}; not empty
+     */
+    public List<Long> getAclExcludeIds()
+    {
+        return aclExcludeIds;
+    }
+
+    public void setAclExcludeIds(List<Long> aclExcludeIds)
+    {
+        this.aclExcludeIds = aclExcludeIds;
+    }
+
+    /**
+     * @return the user whose owned children are always selected by the ACL filter
+     */
+    public String getAclOwner()
+    {
+        return aclOwner;
+    }
+
+    public void setAclOwner(String aclOwner)
+    {
+        this.aclOwner = aclOwner;
+    }
+
+    public Long getOwnableAspectQNameId()
+    {
+        return ownableAspectQNameId;
+    }
+
+    public void setOwnableAspectQNameId(Long ownableAspectQNameId)
+    {
+        this.ownableAspectQNameId = ownableAspectQNameId;
+    }
+
+    public Long getOwnerPropQNameId()
+    {
+        return ownerPropQNameId;
+    }
+
+    public void setOwnerPropQNameId(Long ownerPropQNameId)
+    {
+        this.ownerPropQNameId = ownerPropQNameId;
     }
 
     public NodeRef createNodeRef()

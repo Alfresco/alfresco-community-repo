@@ -2,7 +2,7 @@
  * #%L
  * Alfresco Repository
  * %%
- * Copyright (C) 2005 - 2025 Alfresco Software Limited
+ * Copyright (C) 2005 - 2026 Alfresco Software Limited
  * %%
  * This file is part of the Alfresco software.
  * If the software was purchased under a paid Alfresco license, the terms of
@@ -118,8 +118,7 @@ public class EventFilterUnitTest
         assertTrue("System properties are excluded by default.",
                 propertyFilter.isExcluded(ContentModel.PROP_NODE_UUID));
 
-        assertTrue("System properties are excluded by default.",
-                propertyFilter.isExcluded(ContentModel.PROP_NODE_DBID));
+        assertFalse("Node DBID is required by Search Enterprise.", propertyFilter.isExcluded(ContentModel.PROP_NODE_DBID));
 
         assertTrue("User configured properties are excluded.", propertyFilter.isExcluded(ContentModel.PROP_PASSWORD));
 

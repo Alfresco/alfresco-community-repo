@@ -21,6 +21,20 @@ else
   modified_files=$(git diff --cached --name-only --diff-filter=ACMR)
 fi
 
+echo "Checking format and headers of:" ${modified_files:-"(no changed files)"}
+# pre-commit only shows a hook's output when it fails, so in CI also list the files in the job summary
+if [[ -n ${GITHUB_STEP_SUMMARY} ]]
+then
+  {
+    echo "### Format and header check (scripts/hooks/check-format-and-headers.sh)"
+    echo "Files checked:"
+    for file in ${modified_files:-"(no changed files)"}
+    do
+      echo "- \`${file}\`"
+    done
+  } >> "${GITHUB_STEP_SUMMARY}"
+fi
+
 include_list=""
 for file in ${modified_files}
 do

@@ -183,7 +183,7 @@ public class GetPeopleCannedQueryTest extends BaseSpringTest
     @Test
     public void testCreatePersonWithSystemUserNameIsRejected()
     {
-        for (String userName : new String[]{"System", "system", "SYSTEM"})
+        for (String userName : new String[]{"System", "system", "SYSTEM", "SyStEm"})
         {
             Map<QName, Serializable> properties = createDefaultProperties(userName, "Some", "User", "some.user@example.com", "alfresco");
             assertThrows(userName, AlfrescoRuntimeException.class, () -> personService.createPerson(properties));

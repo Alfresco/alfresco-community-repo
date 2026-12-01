@@ -4,19 +4,18 @@ set +x
 
 # Only the changed Java files are formatted: this branch's code was never reformatted as a whole, so its pom defaults
 # spotless-include-list to NO_AUTOMATED_FORMATTING.
+compared=()
 if [[ -n ${GITHUB_MODIFIED_FILES} ]]
 then
   changed_files=${GITHUB_MODIFIED_FILES}
 elif [[ -n ${GITHUB_ACTIONS} ]]
 then
-  # Nothing is staged in CI: on a PR, use the files it changes against its base branch; on a push, the pushed commit's
-  # files. CI checks out the full history (fetch-depth: 0), so both refs are available.
-  if [[ -n ${GITHUB_BASE_REF} ]]
-  then
-    compared=("origin/${GITHUB_BASE_REF}...HEAD")
-  else
-    compared=("HEAD~1" "HEAD")
-  fi
+  # Nothing is staged in CI, so compare HEAD with its first parent: on a PR, HEAD is GitHub's merge commit and its first
+  # parent is the base branch commit it was merged onto; on a push, it is the previous commit. The pre-commit action
+  # checks the repository out again with fetch-depth: 1, which leaves no history for HEAD~1 or a merge base. The commit
+  # still names its parents, though, and their objects remain from the job's earlier full checkout.
+  first_parent=$(git cat-file -p HEAD | sed -n 's/^parent //p' | head -n 1)
+  compared=("${first_parent:-(HEAD has no parent)}" "HEAD")
   # If the changed files cannot be listed, fail instead of checking nothing
   if ! changed_files=$(git diff --name-only --diff-filter=ACMR "${compared[@]}" 2>&1)
   then

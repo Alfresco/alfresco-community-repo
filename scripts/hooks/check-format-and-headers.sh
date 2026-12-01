@@ -2,37 +2,70 @@
 
 set +x
 
-# Only the changed files are formatted: this branch's code was never reformatted as a whole, so its pom defaults
+# Only the changed Java files are formatted: this branch's code was never reformatted as a whole, so its pom defaults
 # spotless-include-list to NO_AUTOMATED_FORMATTING.
 if [[ -n ${GITHUB_MODIFIED_FILES} ]]
 then
-  modified_files=${GITHUB_MODIFIED_FILES}
+  changed_files=${GITHUB_MODIFIED_FILES}
 elif [[ -n ${GITHUB_ACTIONS} ]]
 then
   # Nothing is staged in CI: on a PR, use the files it changes against its base branch; on a push, the pushed commit's
   # files. CI checks out the full history (fetch-depth: 0), so both refs are available.
   if [[ -n ${GITHUB_BASE_REF} ]]
   then
-    modified_files=$(git diff --name-only --diff-filter=ACMR "origin/${GITHUB_BASE_REF}...HEAD")
+    compared=("origin/${GITHUB_BASE_REF}...HEAD")
   else
-    modified_files=$(git diff --name-only --diff-filter=ACMR HEAD~1 HEAD)
+    compared=("HEAD~1" "HEAD")
   fi
+  # If the changed files cannot be listed, fail instead of checking nothing
+  if ! changed_files=$(git diff --name-only --diff-filter=ACMR "${compared[@]}" 2>&1)
+  then
+    echo "The format and header check could not list the changed files (git diff ${compared[*]}): ${changed_files}"
+    if [[ -n ${GITHUB_STEP_SUMMARY} ]]
+    then
+      printf '### Format and header check\nCould not list the changed files with `git diff %s`:\n```\n%s\n```\n' \
+        "${compared[*]}" "${changed_files}" >> "${GITHUB_STEP_SUMMARY}"
+    fi
+    exit 1
+  fi
+  echo "Changed files from: git diff ${compared[*]}"
 else
-  modified_files=$(git diff --cached --name-only --diff-filter=ACMR)
+  changed_files=$(git diff --cached --name-only --diff-filter=ACMR)
 fi
 
-echo "Checking format and headers of:" ${modified_files:-"(no changed files)"}
+# spotless is configured as a Java formatter: any other file in its include list (a YAML or shell file, say) makes it
+# fail before it formats anything, so only Java files are passed to it
+modified_files=""
+for file in ${changed_files}
+do
+  if [[ "${file}" == *.java ]]
+  then
+    modified_files="${modified_files} ${file}"
+  fi
+done
+
+echo "Checking format and headers of:" ${modified_files:-"(no changed Java files)"}
 # pre-commit only shows a hook's output when it fails, so in CI also list the files in the job summary
 if [[ -n ${GITHUB_STEP_SUMMARY} ]]
 then
   {
     echo "### Format and header check (scripts/hooks/check-format-and-headers.sh)"
-    echo "Files checked:"
-    for file in ${modified_files:-"(no changed files)"}
+    if [[ ${#compared[@]} -gt 0 ]]
+    then
+      echo "Changed files from \`git diff ${compared[*]}\`. Java files checked:"
+    else
+      echo "Java files checked:"
+    fi
+    for file in ${modified_files:-"(no changed Java files)"}
     do
       echo "- \`${file}\`"
     done
   } >> "${GITHUB_STEP_SUMMARY}"
+fi
+
+if [[ -z ${modified_files} ]]
+then
+  exit 0
 fi
 
 include_list=""
@@ -42,7 +75,19 @@ do
 done
 include_list=${include_list:1}
 
-mvn spotless:apply validate -DlicenseUpdateHeaders=true -Pags,all-tas-tests -Dspotless-include-list="${include_list}" > /dev/null || true
+mvn_log=$(mktemp)
+if ! mvn spotless:apply validate -DlicenseUpdateHeaders=true -Pags,all-tas-tests -Dspotless-include-list="${include_list}" > "${mvn_log}" 2>&1
+then
+  # In CI a Maven failure must not look like a passing check.
+  if [[ -n ${GITHUB_ACTIONS} ]]
+  then
+    echo "The format and header check could not run because Maven failed. Last lines of its output:"
+    tail -n 30 "${mvn_log}"
+    rm -f "${mvn_log}"
+    exit 1
+  fi
+fi
+rm -f "${mvn_log}"
 
 all_nonconformant_files=$(git diff --name-only --diff-filter=ACMR)
 

@@ -1,6 +1,6 @@
 <settings>
     <mirrors>
-        <!-- Also serves the -A.x releases of other Alfresco projects, which alfresco-public doesn't. -->
+        <!-- Use the authenticated Cloudsmith mirror for all CI dependency and plugin downloads. -->
         <mirror>
             <id>alfresco-internal</id>
             <name>Alfresco Internal</name>

@@ -71,13 +71,13 @@
         <dependency.alfresco-greenmail.version>7.1</dependency.alfresco-greenmail.version>
         <dependency.acs-event-model.version>1.2.0</dependency.acs-event-model.version>
 
-        <dependency.aspectj.version>1.9.22.1</dependency.aspectj.version>
-        <dependency.spring.version>7.0.10</dependency.spring.version>
-        <dependency.spring-security.version>7.0.8</dependency.spring-security.version>
-        <dependency.micrometer.version>1.16.7</dependency.micrometer.version> <!-- should be in sync with micrometer-observation transitive dependency from spring-context -->
+        <dependency.aspectj.version>1.9.27</dependency.aspectj.version>
+        <dependency.spring.version>7.1.0</dependency.spring.version>
+        <dependency.spring-security.version>7.2.0</dependency.spring-security.version>
+        <dependency.micrometer.version>1.18.0</dependency.micrometer.version> <!-- should be in sync with micrometer-observation transitive dependency from spring-context -->
         <dependency.antlr.version>3.5.3</dependency.antlr.version>
-        <dependency.jackson.version>2.22.4</dependency.jackson.version>
-        <dependency.cxf.version>4.1.9</dependency.cxf.version>
+        <dependency.jackson.version>2.23.0</dependency.jackson.version>
+        <dependency.cxf.version>4.2.4</dependency.cxf.version>
         <dependency.opencmis.version>1.0.0-jakarta-1</dependency.opencmis.version>
         <dependency.webscripts.version>10.6</dependency.webscripts.version>
         <dependency.bouncycastle.version>1.86</dependency.bouncycastle.version>

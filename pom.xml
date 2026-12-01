@@ -3,7 +3,7 @@
     <modelVersion>4.0.0</modelVersion>
     <groupId>org.alfresco</groupId>
     <artifactId>alfresco-community-repo</artifactId>
-    <version>26.3.0.120-SNAPSHOT</version>
+    <version>27.1.0.3-SNAPSHOT</version>
     <packaging>pom</packaging>
     <name>Alfresco Community Repo Parent</name>
     <url>http://www.alfresco.org/</url>
@@ -37,8 +37,8 @@
     </modules>
 
     <properties>
-        <acs.version.major>26</acs.version.major>
-        <acs.version.minor>3</acs.version.minor>
+        <acs.version.major>27</acs.version.major>
+        <acs.version.minor>1</acs.version.minor>
         <acs.version.revision>0</acs.version.revision>
         <acs.version.label />
         <amp.min.version>${acs.version.major}.0.0</amp.min.version>
@@ -66,10 +66,10 @@
         <dependency.alfresco-server-root.version>8.0.1</dependency.alfresco-server-root.version>
         <dependency.activiti-engine.version>5.23.0</dependency.activiti-engine.version>
         <dependency.activiti.version>5.23.0</dependency.activiti.version>
-        <dependency.alfresco-transform-core.version>5.5.0-A.6</dependency.alfresco-transform-core.version>
-        <dependency.alfresco-transform-service.version>4.5.0-A.4</dependency.alfresco-transform-service.version>
+        <dependency.alfresco-transform-core.version>5.5.0</dependency.alfresco-transform-core.version>
+        <dependency.alfresco-transform-service.version>4.5.0</dependency.alfresco-transform-service.version>
         <dependency.alfresco-greenmail.version>7.1</dependency.alfresco-greenmail.version>
-        <dependency.acs-event-model.version>1.2.0-A.2</dependency.acs-event-model.version>
+        <dependency.acs-event-model.version>1.2.0</dependency.acs-event-model.version>
 
         <dependency.aspectj.version>1.9.22.1</dependency.aspectj.version>
         <dependency.spring.version>7.0.10</dependency.spring.version>
@@ -117,7 +117,7 @@
 
         <!-- Elasticsearch / OpenSearch search support -->
         <dependency.opensearch.version>2.26.0</dependency.opensearch.version>
-        <dependency.alfresco-search-index-model.version>5.10.0-A.6</dependency.alfresco-search-index-model.version>
+        <dependency.alfresco-search-index-model.version>5.10.0</dependency.alfresco-search-index-model.version>
         <dependency.lucene.version>9.7.0</dependency.lucene.version>
         <dependency.swagger-ui.version>4.1.3</dependency.swagger-ui.version>
         <dependency.swagger-parser.version>1.0.73</dependency.swagger-parser.version>
@@ -143,8 +143,8 @@
         <dependency.jakarta-json-path.version>2.9.0</dependency.jakarta-json-path.version>
         <dependency.json-smart.version>2.5.2</dependency.json-smart.version>
         <alfresco.googledrive.version>5.0.0</alfresco.googledrive.version>
-        <alfresco.aos-module.version>3.5.0-A.4</alfresco.aos-module.version>
-        <alfresco.api-explorer.version>26.3.0-A.5</alfresco.api-explorer.version> <!-- Also in alfresco-enterprise-share -->
+        <alfresco.aos-module.version>3.5.0</alfresco.aos-module.version>
+        <alfresco.api-explorer.version>26.3.0</alfresco.api-explorer.version> <!-- Also in alfresco-enterprise-share -->
 
         <alfresco.maven-plugin.version>2.2.0</alfresco.maven-plugin.version>
         <license-maven-plugin.version>2.7.1</license-maven-plugin.version>
@@ -154,7 +154,7 @@
         <dependency.mysql.version>8.0.30</dependency.mysql.version>
         <dependency.mysql-image.version>8</dependency.mysql-image.version>
         <dependency.mariadb.version>3.5.11</dependency.mariadb.version>
-        <dependency.tas-utility.version>6.0.3-A.1</dependency.tas-utility.version>  <!-- please make sure to have GA version here, before GA release of community repo -->
+        <dependency.tas-utility.version>6.0.4</dependency.tas-utility.version>
         <dependency.rest-assured.version>5.5.5</dependency.rest-assured.version>
         <dependency.tas-email.version>2.0.0</dependency.tas-email.version>
         <dependency.tas-webdav.version>1.21</dependency.tas-webdav.version>

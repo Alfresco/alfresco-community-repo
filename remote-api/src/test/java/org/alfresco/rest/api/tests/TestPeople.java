@@ -359,6 +359,13 @@ public class TestPeople extends AbstractBaseApiTest
         // lower case
         person.setUserName("role_whatever");
         people.create(person, 400);
+
+        // the system user name, in any case
+        person.setUserName("System");
+        people.create(person, 400);
+
+        person.setUserName("system");
+        people.create(person, 400);
     }
 
     @Test
@@ -631,25 +638,6 @@ public class TestPeople extends AbstractBaseApiTest
 
             person.setProperties(Collections.singletonMap("sys:locale", "en_GB"));
             people.create(person, 400);
-        }
-    }
-
-    @Test
-    public void testCreatePerson_systemUserNameRejected() throws Exception
-    {
-        setRequestContext(null, DEFAULT_ADMIN, DEFAULT_ADMIN_PWD);
-
-        String[] systemUserNames = {"system", "SyStEm", "SYSTEM", "System"};
-        for (String userName : systemUserNames)
-        {
-            // Create a new person with built-in system userName
-            Person person = new Person();
-            person.setUserName(userName);
-            person.setFirstName("myFirstName");
-            person.setEmail("myFirstName@example.com");
-            person.setEnabled(true);
-            person.setPassword("password");
-            assertNull(people.create(person, 400));
         }
     }
 

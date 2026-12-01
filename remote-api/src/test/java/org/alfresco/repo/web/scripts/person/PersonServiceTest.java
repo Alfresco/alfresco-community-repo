@@ -737,19 +737,12 @@ public class PersonServiceTest extends BaseWebScriptTest
         // Check for duplicate names
         createPerson(userName, "myTitle", "myFirstName", "mylastName", "myOrganisation",
                 "myJobTitle", "myEmail", "myBio", "images/avatar.jpg", 0, 409);
-    }
 
-    @SuppressWarnings({"PMD.UnitTestShouldUseTestAnnotation", "PMD.SignatureDeclareThrowsException"})
-    public void testCreatePersonWithSystemUserName() throws Exception
-    {
-        String[] systemUserNames = {"system", "SyStEm", "SYSTEM", "System"};
-        for (String userName : systemUserNames)
-        {
-            // Create a new person with built-in system userName
-            createPerson(userName, "myTitle", "myFirstName", "myLastName", "myOrganisation",
-                    "myJobTitle", "firstName.lastName@email.com", "myBio", "images/avatar.jpg", 0,
-                    Status.STATUS_BAD_REQUEST);
-        }
+        // The system user name is reserved
+        result = createPerson("system", "myTitle", "myFirstName", "myLastName", "myOrganisation",
+                "myJobTitle", "firstName.lastName@email.com", "myBio", "images/avatar.jpg", 0,
+                Status.STATUS_BAD_REQUEST);
+        assertEquals("system: this user name is reserved", result.getString("message"));
     }
 
     public void testCreatePersonMissingUserName() throws Exception

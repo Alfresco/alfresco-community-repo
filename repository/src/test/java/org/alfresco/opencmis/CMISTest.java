@@ -200,6 +200,7 @@ public class CMISTest
     private static final QName TEST_START_TASK = QName.createQName("http://www.alfresco.org/model/workflow/test/1.0", "startTaskVarScriptAssign");
     private static final QName TEST_WORKFLOW_TASK = QName.createQName("http://www.alfresco.org/model/workflow/test/1.0", "assignVarTask");
     private static final int MAX_ASYNC_TIMEOUT = 20;
+    private static final AtomicBoolean FAIL_ONCE_ON_CHECKOUT_BOUND = new AtomicBoolean(false);
 
     private static ApplicationContext ctx = ApplicationContextHelper.getApplicationContext(new String[]{ApplicationContextHelper.CONFIG_LOCATIONS[0], "classpath:test-cmisinteger_modell-context.xml"});
 
@@ -1090,8 +1091,6 @@ public class CMISTest
             }
         }
     }
-
-    private static final AtomicBoolean FAIL_ONCE_ON_CHECKOUT_BOUND = new AtomicBoolean(false);
 
     /**
      * MNT-25839: when the CMIS checkOut transaction is retried, checkOut must still return the PWC id, not the id of the source version.

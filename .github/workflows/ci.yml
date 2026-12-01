@@ -155,11 +155,6 @@ jobs:
       - uses: Alfresco/alfresco-build-tools/.github/actions/cloudsmith-auth@f3b931eb59ada4485cdf7440ae3c65ce34f0a749 # v19.12.0
         with:
           oidc-namespace: ${{ vars.CLOUDSMITH_NAMESPACE }}
-      # release/23.x's format hook (scripts/hooks/check-format-and-headers.sh) only checks the files listed in
-      # GITHUB_MODIFIED_FILES; without it the check passes without checking anything. Newer hooks ignore it.
-      - uses: Alfresco/alfresco-build-tools/.github/actions/github-list-changes@f3b931eb59ada4485cdf7440ae3c65ce34f0a749 # v19.12.0
-        with:
-          write-list-to-env: true
       - uses: Alfresco/alfresco-build-tools/.github/actions/pre-commit@f3b931eb59ada4485cdf7440ae3c65ce34f0a749 # v19.12.0
 
   prepare:

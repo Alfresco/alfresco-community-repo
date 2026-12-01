@@ -2,11 +2,23 @@
 
 set +x
 
-if [[ -z ${GITHUB_MODIFIED_FILES} ]]
+# Only the changed files are formatted: this branch's code was never reformatted as a whole, so its pom defaults
+# spotless-include-list to NO_AUTOMATED_FORMATTING.
+if [[ -n ${GITHUB_MODIFIED_FILES} ]]
 then
-  modified_files=$(git diff --cached --name-only --diff-filter=ACMR)
-else
   modified_files=${GITHUB_MODIFIED_FILES}
+elif [[ -n ${GITHUB_ACTIONS} ]]
+then
+  # Nothing is staged in CI: on a PR, use the files it changes against its base branch; on a push, the pushed commit's
+  # files. CI checks out the full history (fetch-depth: 0), so both refs are available.
+  if [[ -n ${GITHUB_BASE_REF} ]]
+  then
+    modified_files=$(git diff --name-only --diff-filter=ACMR "origin/${GITHUB_BASE_REF}...HEAD")
+  else
+    modified_files=$(git diff --name-only --diff-filter=ACMR HEAD~1 HEAD)
+  fi
+else
+  modified_files=$(git diff --cached --name-only --diff-filter=ACMR)
 fi
 
 include_list=""

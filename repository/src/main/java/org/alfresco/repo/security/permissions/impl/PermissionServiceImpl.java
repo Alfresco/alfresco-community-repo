@@ -1366,7 +1366,7 @@ public class PermissionServiceImpl extends AbstractLifecycleBean implements Perm
             return Collections.emptySet();
         }
         aclDaoComponent.cacheAccessControlLists(aclIds);
-        Set<Long> readable = new HashSet<Long>();
+        Set<Long> readable = new HashSet<>();
         for (Long aclId : aclIds)
         {
             if (canRead(aclId) == AccessStatus.ALLOWED)

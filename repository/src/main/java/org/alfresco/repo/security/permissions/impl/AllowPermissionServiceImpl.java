@@ -55,6 +55,6 @@ public class AllowPermissionServiceImpl extends PermissionServiceImpl
     @Override
     public Set<Long> getReadableAcls(List<Long> aclIds)
     {
-        return aclIds == null ? Collections.<Long> emptySet() : new HashSet<Long>(aclIds);
+        return aclIds == null ? Collections.<Long> emptySet() : new HashSet<>(aclIds);
     }
 }

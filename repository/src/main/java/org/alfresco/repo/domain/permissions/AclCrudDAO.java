@@ -57,7 +57,7 @@ public interface AclCrudDAO
 
     public Acl getAcl(Long aclEntityId);
 
-    public List<Acl> getAcls(List<Long> aclEntityIds);
+    List<Acl> getAcls(List<Long> aclEntityIds);
 
     public AclUpdateEntity getAclForUpdate(long aclEntityId);
 
@@ -90,7 +90,7 @@ public interface AclCrudDAO
 
     public List<Map<String, Object>> getAcesAndAuthoritiesByAcl(long aclEntityId);
 
-    public Map<Long, List<Map<String, Object>>> getAcesAndAuthoritiesByAcls(List<Long> aclEntityIds);
+    Map<Long, List<Map<String, Object>>> getAcesAndAuthoritiesByAcls(List<Long> aclEntityIds);
 
     public int deleteAces(List<Long> aceEntityIds);
 

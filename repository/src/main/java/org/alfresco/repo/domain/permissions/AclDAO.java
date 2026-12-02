@@ -57,7 +57,7 @@ public interface AclDAO
      * @param ids
      *            the ACL ids
      */
-    public void cacheAccessControlLists(List<Long> ids);
+    void cacheAccessControlLists(List<Long> ids);
 
     /**
      * Get an ACL

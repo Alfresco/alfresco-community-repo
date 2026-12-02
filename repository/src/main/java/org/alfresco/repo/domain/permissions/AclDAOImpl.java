@@ -292,9 +292,9 @@ public class AclDAOImpl implements AclDAO
         Acl createdAcl = (AclEntity) aclCrudDAO.createAcl(acl);
         long created = createdAcl.getId();
 
-        List<Ace> toAdd = new ArrayList<Ace>();
-        List<AccessControlEntry> excluded = new ArrayList<AccessControlEntry>();
-        List<AclChange> changes = new ArrayList<AclChange>();
+        List<Ace> toAdd = new ArrayList<>();
+        List<AccessControlEntry> excluded = new ArrayList<>();
+        List<AclChange> changes = new ArrayList<>();
         if ((aces != null) && aces.size() > 0)
         {
             for (AccessControlEntry ace : aces)
@@ -447,7 +447,7 @@ public class AclDAOImpl implements AclDAO
             return new AclChangeImpl(id, id, acl.getAclType(), acl.getAclType());
         }
 
-        List<Long> toAdd = new ArrayList<Long>(0);
+        List<Long> toAdd = new ArrayList<>(0);
         if (acesToAdd != null)
         {
             for (Ace ace : acesToAdd)
@@ -741,7 +741,7 @@ public class AclDAOImpl implements AclDAO
     @Override
     public List<AclChange> deleteAccessControlEntries(final String authority)
     {
-        List<AclChange> aclChanges = new LinkedList<AclChange>();
+        List<AclChange> aclChanges = new LinkedList<>();
 
         // get authority
         Authority authEntity = aclCrudDAO.getAuthority(authority);
@@ -750,7 +750,7 @@ public class AclDAOImpl implements AclDAO
             return aclChanges;
         }
 
-        List<Long> aces = new ArrayList<Long>();
+        List<Long> aces = new ArrayList<>();
 
         List<AclMember> members = aclCrudDAO.getAclMembersByAuthority(authority);
 
@@ -1095,8 +1095,8 @@ public class AclDAOImpl implements AclDAO
         // Loads the missing ACL properties in batches (and caches them)
         List<Acl> acls = aclCrudDAO.getAcls(ids);
 
-        List<Long> missingIds = new ArrayList<Long>(acls.size());
-        Map<Long, Acl> missingAcls = new HashMap<Long, Acl>();
+        List<Long> missingIds = new ArrayList<>(acls.size());
+        Map<Long, Acl> missingAcls = new HashMap<>();
         for (Acl properties : acls)
         {
             if (aclCache.get((Serializable) properties) == null)

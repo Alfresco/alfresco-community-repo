@@ -270,7 +270,7 @@ public class DbSortingGetChildrenCannedQueryAclFilterUnitTest
     private DbSortingGetChildrenCannedQuery createQuery(PermissionServiceImpl permissionService, int maxAclFilterSize)
     {
         GetChildrenCannedQueryParams paramBean = new GetChildrenCannedQueryParams(new NodeRef("workspace://SpacesStore/parent"), null, null, null, null, null, null);
-        CannedQuerySortDetails sortDetails = new CannedQuerySortDetails(new Pair<Object, SortOrder>(SORT_QNAME_NODE_IS_FOLDER, SortOrder.DESCENDING));
+        CannedQuerySortDetails sortDetails = new CannedQuerySortDetails(new Pair<>(SORT_QNAME_NODE_IS_FOLDER, SortOrder.DESCENDING));
         CannedQueryParameters parameters = new CannedQueryParameters(paramBean, new CannedQueryPageDetails(0, 10), sortDetails);
         return new DbSortingGetChildrenCannedQuery(mock(NodeDAO.class), qnameDAO, cannedQueryDAO, null, mock(TenantService.class), mock(NodeService.class), mock(MethodSecurityBean.class), parameters,
                 mock(HiddenAspect.class), mock(DictionaryService.class), null, permissionService, authorityService, maxAclFilterSize);

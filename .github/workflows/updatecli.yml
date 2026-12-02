@@ -15,6 +15,7 @@ on:
     paths:
       - ".updatecli/**"
       - ".github/workflows/updatecli.yml"
+      - "scripts/ci/updatecli-branch-values.sh"
 
 permissions:
   contents: read
@@ -22,6 +23,9 @@ permissions:
 jobs:
   updatecli:
     name: "Run updatecli (${{ matrix.manifest }})"
+    # Kill switch: set the Actions variable UPDATECLI_ENABLED to 'false' (repository or organization level)
+    # to stop all runs here and in updatecli-automerge.yml.
+    if: vars.UPDATECLI_ENABLED != 'false'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -75,6 +79,65 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
           GITHUB_ACTOR: ${{ steps.app-token.outputs.app-slug }}[bot]
+          NEXUS_URL: ${{ vars.NEXUS_URL }}
+          NEXUS_USERNAME: ${{ secrets.NEXUS_USERNAME_READ_ONLY }}
+          NEXUS_PASSWORD: ${{ secrets.NEXUS_PASSWORD_READ_ONLY }}
+
+  release-branches:
+    name: "Run updatecli (${{ matrix.branch }})"
+    if: vars.UPDATECLI_ENABLED != 'false'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # The active release branches; master is covered by the job above.
+        branch:
+          - release/25.N
+          - release/23.N
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # The allowed versions come from what the release branch pins today.
+      - name: "Checkout ${{ matrix.branch }}"
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ matrix.branch }}
+          path: target-branch
+          persist-credentials: false
+          sparse-checkout: |
+            pom.xml
+            packaging/tests/environment/.env
+          sparse-checkout-cone-mode: false
+      - name: "Derive the allowed version lines"
+        run: |
+          bash ./scripts/ci/updatecli-branch-values.sh target-branch "$RUNNER_TEMP/branch-values.yaml"
+          cat "$RUNNER_TEMP/branch-values.yaml"
+      - uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        id: app-token
+        if: github.event_name != 'pull_request'
+        with:
+          client-id: ${{ vars.GH_APP_ENGINEERING_CONTRIB_CLIENT_ID }}
+          private-key: ${{ secrets.GH_APP_ENGINEERING_CONTRIB_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+          permission-members: read
+      - uses: updatecli/updatecli-action@93ae2608256484ef8598e902aa675bbc9e278e4e # v3.10.0
+      - name: "updatecli pipeline diff"
+        if: github.event_name == 'pull_request'
+        run: updatecli pipeline diff --config .updatecli/release-branches.yaml --values "$RUNNER_TEMP/branch-values.yaml"
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_ACTOR: ${{ github.actor }}
+          UPDATECLI_TARGET_BRANCH: ${{ matrix.branch }}
+          NEXUS_URL: ${{ vars.NEXUS_URL }}
+          NEXUS_USERNAME: ${{ secrets.NEXUS_USERNAME_READ_ONLY }}
+          NEXUS_PASSWORD: ${{ secrets.NEXUS_PASSWORD_READ_ONLY }}
+      - name: "updatecli pipeline apply"
+        if: github.event_name != 'pull_request'
+        run: updatecli pipeline apply --config .updatecli/release-branches.yaml --values "$RUNNER_TEMP/branch-values.yaml"
+        env:
+          GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
+          GITHUB_ACTOR: ${{ steps.app-token.outputs.app-slug }}[bot]
+          UPDATECLI_TARGET_BRANCH: ${{ matrix.branch }}
           NEXUS_URL: ${{ vars.NEXUS_URL }}
           NEXUS_USERNAME: ${{ secrets.NEXUS_USERNAME_READ_ONLY }}
           NEXUS_PASSWORD: ${{ secrets.NEXUS_PASSWORD_READ_ONLY }}

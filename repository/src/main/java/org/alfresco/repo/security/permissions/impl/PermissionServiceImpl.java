@@ -1310,9 +1310,9 @@ public class PermissionServiceImpl extends AbstractLifecycleBean implements Perm
     {
         String authority = dynamicAuthority.getAuthority();
         Set<PermissionReference> requiredFor = dynamicAuthority.requiredFor();
-        return !PermissionService.OWNER_AUTHORITY.equals(authority) &&
-                !PermissionService.ADMINISTRATOR_AUTHORITY.equals(authority) &&
-                !PermissionService.LOCK_OWNER_AUTHORITY.equals(authority) &&
+        return !OWNER_AUTHORITY.equals(authority) &&
+                !ADMINISTRATOR_AUTHORITY.equals(authority) &&
+                !LOCK_OWNER_AUTHORITY.equals(authority) &&
                 (requiredFor == null ||
                         requiredFor.contains(fullControlPermissionReference) ||
                         requiredFor.contains(readPermissionReference));

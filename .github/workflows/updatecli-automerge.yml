@@ -1,24 +1,25 @@
 name: "Updatecli - Auto-merge version bump PRs"
 
-# Follows the CI run on an updatecli branch:
-#   green      -> approve + squash-merge
-#   red        -> re-run the failed jobs once (flaky tests)
-#   red again  -> comment on the PR and notify the maintainers
+# Runs after CI finishes on an updatecli PR:
+#   green      -> approve and squash merge
+#   red        -> re-run the failed jobs once, in case a test was flaky
+#   red again  -> comment on the PR for the maintainers
 #
-# Kill switch: set the repository variable UPDATECLI_ENABLED to "false".
+# To turn it off, set the Actions variable UPDATECLI_ENABLED to "false" (repo or org level).
 #
-# Nothing from the PR is checked out or executed.
+# Nothing from the PR is checked out or run here.
 
 on:
   workflow_run:
     workflows: ["Alfresco Community Repo CI"]
     types: [completed]
-    # "**" because release-branch PRs come from updatecli_release/<version>_<id>.
+    # "**" so release branch PRs like updatecli_release/25.N_<id> match too.
     branches: ["updatecli_**"]
 
 permissions:
-  actions: write # re-run the failed jobs
+  actions: write # to re-run failed jobs
   contents: read
+  pull-requests: write # to approve the PR
 
 jobs:
   automerge:
@@ -29,7 +30,7 @@ jobs:
       contains(fromJSON('["success","failure","timed_out"]'), github.event.workflow_run.conclusion)
     runs-on: ubuntu-latest
     steps:
-      # Authors the updatecli PRs, so it can merge and comment but may not approve them.
+      # The App that opens the updatecli PRs. It can merge and comment, but can't approve its own PR.
       - uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
         id: app-token
         with:
@@ -38,7 +39,7 @@ jobs:
           permission-contents: write
           permission-pull-requests: write
 
-      # Only a PR the updatecli App opened, and only for the commit CI just tested.
+      # Only a PR opened by the updatecli App, and only if it is still on the commit CI tested.
       - name: "Find the updatecli PR"
         id: pr
         env:
@@ -55,33 +56,24 @@ jobs:
           [ -n "$NUMBER" ] || echo "No open updatecli PR for $HEAD_BRANCH at $HEAD_SHA, nothing to do."
           echo "number=$NUMBER" >> "$GITHUB_OUTPUT"
 
-      # A PR cannot be approved by its own author, so approval uses a second App.
-      - uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
-        id: approver-token
-        if: steps.pr.outputs.number != '' && github.event.workflow_run.conclusion == 'success'
-        with:
-          client-id: ${{ vars.GH_APP_ENGINEERING_APPROVER_CLIENT_ID }}
-          private-key: ${{ secrets.GH_APP_ENGINEERING_APPROVER_PRIVATE_KEY }}
-          permission-pull-requests: write
-
-      # Merges directly rather than with --auto: this repository has auto-merge switched off
-      # and its rulesets require one approval but no status checks, so there is nothing
-      # left to wait for once CI is green and the PR is approved.
+      # We merge directly instead of using --auto because auto-merge is off in this repo.
+      # The rulesets only need one approval and no status checks, so there is nothing else to wait for.
       - name: "CI green - approve and merge"
         if: steps.pr.outputs.number != '' && github.event.workflow_run.conclusion == 'success'
         env:
           REPOSITORY: ${{ github.repository }}
           PR: ${{ steps.pr.outputs.number }}
           HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
-          APPROVER_TOKEN: ${{ steps.approver-token.outputs.token }}
+          APPROVER_TOKEN: ${{ github.token }}
           MERGE_TOKEN: ${{ steps.app-token.outputs.token }}
         run: |
           set -euo pipefail
+          # The App can't approve its own PR, so GITHUB_TOKEN approves it (same as automate-propagation).
           GH_TOKEN="$APPROVER_TOKEN" gh pr review "$PR" --repo "$REPOSITORY" --approve
-          # Pinned to the tested commit: refused if the branch moved since CI ran.
+          # Merge only if the PR is still on the commit CI tested.
           GH_TOKEN="$MERGE_TOKEN" gh pr merge "$PR" --repo "$REPOSITORY" --squash --match-head-commit "$HEAD_SHA"
 
-      # Same shared action as workflow-run-auto-retry.yml; 2 attempts = one retry.
+      # Same action as workflow-run-auto-retry.yml. 2 attempts means one retry.
       - name: "CI red - re-run the failed jobs once"
         id: retry
         if: steps.pr.outputs.number != '' && github.event.workflow_run.conclusion != 'success'

@@ -23,10 +23,13 @@ permissions:
 jobs:
   updatecli:
     name: "Run updatecli (${{ matrix.manifest }})"
-    # Kill switch: set the Actions variable UPDATECLI_ENABLED to 'false' (repository or organization level)
-    # to stop all runs here and in updatecli-automerge.yml.
+    # Set the Actions variable UPDATECLI_ENABLED to 'false' (repo or org level) to stop
+    # this workflow and updatecli-automerge.yml.
     if: vars.UPDATECLI_ENABLED != 'false'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # Cloudsmith OIDC login
     strategy:
       fail-fast: false
       matrix:
@@ -53,7 +56,10 @@ jobs:
           permission-contents: write
           permission-pull-requests: write
           permission-members: read
-      - uses: updatecli/updatecli-action@93ae2608256484ef8598e902aa675bbc9e278e4e # v3.10.0
+      - uses: Alfresco/alfresco-build-tools/.github/actions/cloudsmith-auth@f3b931eb59ada4485cdf7440ae3c65ce34f0a749 # v19.12.0
+        with:
+          oidc-namespace: ${{ vars.CLOUDSMITH_NAMESPACE }}
+      - uses: Alfresco/alfresco-build-tools/.github/actions/setup-updatecli@f3b931eb59ada4485cdf7440ae3c65ce34f0a749 # v19.12.0
       - name: "Updatecli scm cache"
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -70,33 +76,31 @@ jobs:
           # itself, so it shouldn't hold write-scoped credentials.
           GITHUB_TOKEN: ${{ github.token }}
           GITHUB_ACTOR: ${{ github.actor }}
-          NEXUS_URL: ${{ vars.NEXUS_URL }}
-          NEXUS_USERNAME: ${{ secrets.NEXUS_USERNAME_READ_ONLY }}
-          NEXUS_PASSWORD: ${{ secrets.NEXUS_PASSWORD_READ_ONLY }}
       - name: "updatecli pipeline apply"
         if: github.event_name != 'pull_request'
         run: updatecli pipeline apply --config ${{ matrix.manifest }} --values alfresco-updatecli/deployments/values/supported-matrix.yaml
         env:
           GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
           GITHUB_ACTOR: ${{ steps.app-token.outputs.app-slug }}[bot]
-          NEXUS_URL: ${{ vars.NEXUS_URL }}
-          NEXUS_USERNAME: ${{ secrets.NEXUS_USERNAME_READ_ONLY }}
-          NEXUS_PASSWORD: ${{ secrets.NEXUS_PASSWORD_READ_ONLY }}
 
   release-branches:
     name: "Run updatecli (${{ matrix.branch }})"
     if: vars.UPDATECLI_ENABLED != 'false'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # Cloudsmith OIDC login
     strategy:
       fail-fast: false
       matrix:
-        # The active release branches; master is covered by the job above.
+        # Release branches we still support. master is handled by the job above.
         branch:
+          - release/26.N
           - release/25.N
           - release/23.N
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      # The allowed versions come from what the release branch pins today.
+      # Check out the release branch to see which versions it uses today.
       - name: "Checkout ${{ matrix.branch }}"
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -111,6 +115,7 @@ jobs:
         run: |
           bash ./scripts/ci/updatecli-branch-values.sh target-branch "$RUNNER_TEMP/branch-values.yaml"
           cat "$RUNNER_TEMP/branch-values.yaml"
+      # App token, not GITHUB_TOKEN, otherwise the PRs updatecli opens won't trigger CI.
       - uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
         id: app-token
         if: github.event_name != 'pull_request'
@@ -120,7 +125,10 @@ jobs:
           permission-contents: write
           permission-pull-requests: write
           permission-members: read
-      - uses: updatecli/updatecli-action@93ae2608256484ef8598e902aa675bbc9e278e4e # v3.10.0
+      - uses: Alfresco/alfresco-build-tools/.github/actions/cloudsmith-auth@f3b931eb59ada4485cdf7440ae3c65ce34f0a749 # v19.12.0
+        with:
+          oidc-namespace: ${{ vars.CLOUDSMITH_NAMESPACE }}
+      - uses: Alfresco/alfresco-build-tools/.github/actions/setup-updatecli@f3b931eb59ada4485cdf7440ae3c65ce34f0a749 # v19.12.0
       - name: "updatecli pipeline diff"
         if: github.event_name == 'pull_request'
         run: updatecli pipeline diff --config .updatecli/release-branches.yaml --values "$RUNNER_TEMP/branch-values.yaml"
@@ -128,9 +136,6 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
           GITHUB_ACTOR: ${{ github.actor }}
           UPDATECLI_TARGET_BRANCH: ${{ matrix.branch }}
-          NEXUS_URL: ${{ vars.NEXUS_URL }}
-          NEXUS_USERNAME: ${{ secrets.NEXUS_USERNAME_READ_ONLY }}
-          NEXUS_PASSWORD: ${{ secrets.NEXUS_PASSWORD_READ_ONLY }}
       - name: "updatecli pipeline apply"
         if: github.event_name != 'pull_request'
         run: updatecli pipeline apply --config .updatecli/release-branches.yaml --values "$RUNNER_TEMP/branch-values.yaml"
@@ -138,6 +143,3 @@ jobs:
           GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
           GITHUB_ACTOR: ${{ steps.app-token.outputs.app-slug }}[bot]
           UPDATECLI_TARGET_BRANCH: ${{ matrix.branch }}
-          NEXUS_URL: ${{ vars.NEXUS_URL }}
-          NEXUS_USERNAME: ${{ secrets.NEXUS_USERNAME_READ_ONLY }}
-          NEXUS_PASSWORD: ${{ secrets.NEXUS_PASSWORD_READ_ONLY }}

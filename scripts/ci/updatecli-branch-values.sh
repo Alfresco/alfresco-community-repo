@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
-# Writes the updatecli values for one release branch: every component may only move
-# within the minor line the branch already pins, and never backwards. A branch on a
-# GA version only takes later GA patches; a branch on an -A.N version also takes later
-# -A.N versions and the GA they lead to, which is how these branches are bumped by hand.
+# Writes the updatecli values for one release branch.
+# Each component stays on the minor version the branch uses today and never goes back.
+# If the branch is on a GA version, only newer GA patches are allowed.
+# If it is on an -A.N version, newer -A.N versions and the GA are allowed too,
+# the same way we bump these branches by hand.
 # Usage: updatecli-branch-values.sh <branch-checkout-dir> <output-file>
 set -euo pipefail
 
@@ -17,8 +18,9 @@ env_value() {
   sed -n "s|^$1=||p" "$SRC/packaging/tests/environment/.env" | head -n 1
 }
 
-# 5.4.3 -> >=5.4.3 <5.5.0-0, GA only; 5.5.0-A.3 -> >=5.5.0-A.3 <5.6.0-0, GA or -A.N.
-# The regex must capture the version: updatecli's regex/semver filter reads group 1.
+# 5.4.3     gives ">=5.4.3 <5.5.0-0" (GA only)
+# 5.5.0-A.3 gives ">=5.5.0-A.3 <5.6.0-0" (GA or -A.N)
+# The regex needs a capture group because updatecli's regex/semver filter reads group 1.
 version_policy() {
   local id="$1" current="$2" image="${3:-}" regex
   if [[ "$current" =~ ^([0-9]+)\.([0-9]+)\.[0-9]+(-A\.[0-9]+)?$ ]]; then

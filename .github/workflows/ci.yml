@@ -50,8 +50,7 @@ jobs:
       contents: read
       id-token: write
       security-events: write
-    # TODO ACS-13096: temporary ref so this PR can test the master PR before it is merged; switch back to @master.
-    uses: Alfresco/alfresco-community-repo/.github/workflows/ci.yml@feature/ACS-13096
+    uses: Alfresco/alfresco-community-repo/.github/workflows/ci.yml@master
     secrets: inherit # pragma: allowlist secret
     with:
       java-version: "17"

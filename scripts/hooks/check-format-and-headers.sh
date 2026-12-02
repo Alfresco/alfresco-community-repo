@@ -10,12 +10,28 @@ then
   changed_files=${GITHUB_MODIFIED_FILES}
 elif [[ -n ${GITHUB_ACTIONS} ]]
 then
-  # Nothing is staged in CI, so compare HEAD with its first parent: on a PR, HEAD is GitHub's merge commit and its first
-  # parent is the base branch commit it was merged onto; on a push, it is the previous commit. The pre-commit action
-  # checks the repository out again with fetch-depth: 1, which leaves no history for HEAD~1 or a merge base. The commit
-  # still names its parents, though, and their objects remain from the job's earlier full checkout.
-  first_parent=$(git cat-file -p HEAD | sed -n 's/^parent //p' | head -n 1)
-  compared=("${first_parent:-(HEAD has no parent)}" "HEAD")
+  # Nothing is staged in CI, so compare HEAD with a base commit:
+  # - on a PR, HEAD is GitHub's merge commit; its first parent is the base branch commit it was merged onto, so the
+  #   comparison covers every commit in the PR;
+  # - on a push, the branch tip before the push (the event's "before"), so every pushed commit is checked. For a new
+  #   branch ("before" is all zeros), or when that commit is gone (after a force-push), use HEAD's first parent.
+  # The pre-commit action checks the repository out again with fetch-depth: 1, which leaves no history (no HEAD~1, no
+  # merge base). Comparing two commits needs none, and the commits named here remain from the job's earlier full
+  # checkout.
+  base=""
+  if [[ ${GITHUB_EVENT_NAME} == "push" && -f ${GITHUB_EVENT_PATH} ]]
+  then
+    before=$(jq -r '.before // empty' "${GITHUB_EVENT_PATH}" 2>/dev/null)
+    if [[ -n ${before} && ! ${before} =~ ^0+$ ]] && git cat-file -e "${before}^{commit}" 2>/dev/null
+    then
+      base=${before}
+    fi
+  fi
+  if [[ -z ${base} ]]
+  then
+    base=$(git cat-file -p HEAD | sed -n 's/^parent //p' | head -n 1)
+  fi
+  compared=("${base:-(HEAD has no parent)}" "HEAD")
   # If the changed files cannot be listed, fail instead of checking nothing
   if ! changed_files=$(git diff --name-only --diff-filter=ACMR "${compared[@]}" 2>&1)
   then

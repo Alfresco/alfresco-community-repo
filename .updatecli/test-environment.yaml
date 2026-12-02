@@ -8,8 +8,6 @@ scms:
   default:
     kind: github
     spec:
-      user: '{{ requiredEnv "GITHUB_ACTOR" }}'
-      email: '{{ requiredEnv "GITHUB_ACTOR" }}@users.noreply.github.com'
       owner: "Alfresco"
       repository: "alfresco-community-repo"
       token: '{{ requiredEnv "GITHUB_TOKEN" }}'

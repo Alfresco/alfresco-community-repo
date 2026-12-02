@@ -3,13 +3,13 @@ name: Bump Alfresco Maven dependency versions
 
 {{- $tengineAio := index .matrix.next "tengine-aio" }}
 {{- $trouter := .matrix.next.trouter }}
+# Same version line as batch indexing.
+{{- $searchIndexModel := index .matrix "community-next" "batch-indexing" }}
 
 scms:
   default:
     kind: github
     spec:
-      user: '{{ requiredEnv "GITHUB_ACTOR" }}'
-      email: '{{ requiredEnv "GITHUB_ACTOR" }}@users.noreply.github.com'
       owner: "Alfresco"
       repository: "alfresco-community-repo"
       token: '{{ requiredEnv "GITHUB_TOKEN" }}'
@@ -42,6 +42,18 @@ sources:
         pattern: '{{ $trouter.version }}'
         regex: '{{ $trouter.regex }}'
 
+  search-index-model:
+    name: Alfresco Search Index Model version
+    kind: maven
+    spec:
+      repository: 'https://artifacts.hyland.dev/public/alfresco-public/maven'
+      groupid: org.alfresco
+      artifactid: alfresco-search-index-model
+      versionfilter:
+        kind: '{{ $searchIndexModel.versionFilterKind }}'
+        pattern: '{{ $searchIndexModel.version }}'
+        regex: '{{ $searchIndexModel.regex }}'
+
 targets:
   transform-core-pom:
     name: "Update dependency.alfresco-transform-core.version in pom.xml"
@@ -62,6 +74,16 @@ targets:
       file: pom.xml
       matchpattern: '(?m)^(\s*<dependency\.alfresco-transform-service\.version>)[^<]*(</dependency\.alfresco-transform-service\.version>)$'
       replacepattern: '${1}{{ source "transform-service" }}${2}'
+
+  search-index-model-pom:
+    name: "Update dependency.alfresco-search-index-model.version in pom.xml"
+    kind: file
+    sourceid: search-index-model
+    scmid: default
+    spec:
+      file: pom.xml
+      matchpattern: '(?m)^(\s*<dependency\.alfresco-search-index-model\.version>)[^<]*(</dependency\.alfresco-search-index-model\.version>)$'
+      replacepattern: '${1}{{ source "search-index-model" }}${2}'
 
 actions:
   default:

@@ -30,20 +30,11 @@ jobs:
       contains(fromJSON('["success","failure","timed_out"]'), github.event.workflow_run.conclusion)
     runs-on: ubuntu-latest
     steps:
-      # The App that opens the updatecli PRs. It can merge and comment, but can't approve its own PR.
-      - uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
-        id: app-token
-        with:
-          client-id: ${{ vars.GH_APP_ENGINEERING_CONTRIB_CLIENT_ID }}
-          private-key: ${{ secrets.GH_APP_ENGINEERING_CONTRIB_PRIVATE_KEY }}
-          permission-contents: write
-          permission-pull-requests: write
-
       # Only a PR opened by the updatecli App, and only if it is still on the commit CI tested.
       - name: "Find the updatecli PR"
         id: pr
         env:
-          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          GH_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}
           HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
           HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
@@ -55,6 +46,16 @@ jobs:
             | awk -v sha="$HEAD_SHA" '$2 == sha { print $1; exit }')
           [ -n "$NUMBER" ] || echo "No open updatecli PR for $HEAD_BRANCH at $HEAD_SHA, nothing to do."
           echo "number=$NUMBER" >> "$GITHUB_OUTPUT"
+
+      # App token for the merge, otherwise CI and master_release.yml won't run on master after it.
+      - uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        id: app-token
+        if: steps.pr.outputs.number != '' && github.event.workflow_run.conclusion == 'success'
+        with:
+          client-id: ${{ vars.GH_APP_ENGINEERING_CONTRIB_CLIENT_ID }}
+          private-key: ${{ secrets.GH_APP_ENGINEERING_CONTRIB_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
 
       # We merge directly instead of using --auto because auto-merge is off in this repo.
       # The rulesets only need one approval and no status checks, so there is nothing else to wait for.
@@ -84,7 +85,7 @@ jobs:
       - name: "CI red again - notify maintainers"
         if: steps.retry.outputs.decision == 'escalate'
         env:
-          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          GH_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}
           PR: ${{ steps.pr.outputs.number }}
           RUN_URL: ${{ github.event.workflow_run.html_url }}

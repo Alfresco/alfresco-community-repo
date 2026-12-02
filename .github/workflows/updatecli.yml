@@ -23,8 +23,7 @@ permissions:
 jobs:
   updatecli:
     name: "Run updatecli (${{ matrix.manifest }})"
-    # Set the Actions variable UPDATECLI_ENABLED to 'false' (repo or org level) to stop
-    # this workflow and updatecli-automerge.yml.
+    # Set the Actions variable UPDATECLI_ENABLED to 'false' (repo or org level) to stop this workflow.
     if: vars.UPDATECLI_ENABLED != 'false'
     runs-on: ubuntu-latest
     permissions:

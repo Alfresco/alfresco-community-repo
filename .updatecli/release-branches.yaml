@@ -100,5 +100,8 @@ actions:
       labels:
         - dependencies
       draft: false
+      merge:
+        strategy: auto
+      mergemethod: squash
       reviewers:
         - "Alfresco/alfresco-dependency-maintainers"

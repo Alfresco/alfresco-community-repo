@@ -47,7 +47,7 @@ public class RestSyncServiceConfigFiltersModel extends TestModel
     public RestSyncServiceConfigFiltersModel()
     {}
 
-    @JsonProperty(required = true)
+    @JsonProperty
     private String[] nodeAspects;
 
     @JsonProperty

@@ -44,7 +44,7 @@ jobs:
             deployments/values/supported-matrix.yaml
           sparse-checkout-cone-mode: false
           path: alfresco-updatecli
-      - uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+      - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         id: app-token
         if: github.event_name != 'pull_request'
         with:
@@ -110,7 +110,7 @@ jobs:
           sparse-checkout-cone-mode: false
           path: alfresco-updatecli
       # App token, not GITHUB_TOKEN, otherwise the PRs updatecli opens won't trigger CI.
-      - uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+      - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         id: app-token
         if: github.event_name != 'pull_request'
         with:

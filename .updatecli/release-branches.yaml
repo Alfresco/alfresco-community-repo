@@ -1,8 +1,11 @@
 ---
 name: 'Bump Alfresco component versions on {{ requiredEnv "UPDATECLI_TARGET_BRANCH" }}'
 
-# The values come from scripts/ci/updatecli-branch-values.sh. It only allows newer
-# versions on the same minor line the branch already uses.
+{{- $tier := index .matrix (requiredEnv "UPDATECLI_MATRIX_KEY") }}
+{{- $tengineAio := index $tier "tengine-aio" }}
+{{- $trouter := $tier.trouter }}
+# Search Services is not in the ACS 26 tier but release/26.N still carries SOLR6_TAG.
+{{- $search := or $tier.search (index .matrix "25.N").search }}
 
 scms:
   default:
@@ -24,9 +27,9 @@ sources:
       groupid: org.alfresco
       artifactid: alfresco-transform-model
       versionfilter:
-        kind: regex/semver
-        pattern: '{{ index . "transform-core" "version" }}'
-        regex: '{{ index . "transform-core" "regex" }}'
+        kind: '{{ $tengineAio.versionFilterKind }}'
+        pattern: '{{ $tengineAio.version }}'
+        regex: '{{ $tengineAio.regex }}'
 
   transform-service:
     name: Alfresco Transform Service version
@@ -36,19 +39,19 @@ sources:
       groupid: org.alfresco
       artifactid: alfresco-transform-service
       versionfilter:
-        kind: regex/semver
-        pattern: '{{ index . "transform-service" "version" }}'
-        regex: '{{ index . "transform-service" "regex" }}'
+        kind: '{{ $trouter.versionFilterKind }}'
+        pattern: '{{ $trouter.version }}'
+        regex: '{{ $trouter.regex }}'
 
   search:
     name: Alfresco Search Services image tag
     kind: dockerimage
     spec:
-      image: '{{ .search.image }}'
+      image: docker.io/alfresco/alfresco-search-services
       versionfilter:
-        kind: regex/semver
-        pattern: '{{ .search.version }}'
-        regex: '{{ .search.regex }}'
+        kind: '{{ $search.versionFilterKind }}'
+        pattern: '{{ $search.version }}'
+        regex: '{{ $search.regex }}'
 
 targets:
   transform-core-pom:

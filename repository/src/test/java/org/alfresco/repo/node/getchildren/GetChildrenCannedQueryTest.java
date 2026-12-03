@@ -81,6 +81,7 @@ import org.alfresco.service.cmr.repository.MimetypeService;
 import org.alfresco.service.cmr.repository.NodeRef;
 import org.alfresco.service.cmr.repository.NodeService;
 import org.alfresco.service.cmr.security.AccessStatus;
+import org.alfresco.service.cmr.security.AuthorityService;
 import org.alfresco.service.cmr.security.MutableAuthenticationService;
 import org.alfresco.service.cmr.security.PermissionService;
 import org.alfresco.service.cmr.security.PersonService;
@@ -192,6 +193,7 @@ public class GetChildrenCannedQueryTest extends TestCase
         getChildrenCannedQueryFactory.setNodeService(nodeService);
         getChildrenCannedQueryFactory.setQnameDAO((QNameDAO) ctx.getBean("qnameDAO"));
         getChildrenCannedQueryFactory.setHiddenAspect((HiddenAspect) ctx.getBean("hiddenAspect"));
+        getChildrenCannedQueryFactory.setAuthorityService((AuthorityService) ctx.getBean("authorityService"));
 
         getChildrenCannedQueryFactory.setMethodSecurity((MethodSecurityBean<NodeRef>) ctx.getBean("FileFolderService_security_list"));
 

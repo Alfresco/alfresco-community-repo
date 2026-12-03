@@ -11,14 +11,6 @@
 
     <context:component-scan base-package="org.alfresco.messaging.camel.configuration"/>
 
-    <bean id="messagingObjectMapper" class="org.alfresco.messaging.jackson.ObjectMapperFactory"
-        factory-method="createInstance" />
-        
-    <bean id="defaultDataFormat" class="org.apache.camel.component.jackson.JacksonDataFormat">
-        <constructor-arg ref="messagingObjectMapper" />
-        <constructor-arg value="java.lang.Object" />
-    </bean>
-
     <bean id="pooledConnectionFactory" class="org.messaginghub.pooled.jms.JmsPoolConnectionFactory"
           init-method="start" destroy-method="stop">
         <property name="maxConnections" value="${messaging.broker.connections.max}" />

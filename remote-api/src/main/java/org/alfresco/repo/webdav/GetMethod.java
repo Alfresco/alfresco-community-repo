@@ -336,7 +336,6 @@ public class GetMethod extends WebDAVMethod
 
             if (m_returnContent)
             {
-                m_davHelper.publishReadEvent(realNodeInfo, reader.getMimetype(), reader.getSize(), byteRanges.substring(6), reader.getEncoding());
                 rangeProcessor.processRange(
                         m_response,
                         reader,
@@ -354,7 +353,6 @@ public class GetMethod extends WebDAVMethod
                 // there is content associated with the node
                 m_response.setHeader(WebDAV.HEADER_CONTENT_LENGTH, Long.toString(reader.getSize()));
                 m_response.setHeader(WebDAV.HEADER_CONTENT_TYPE, reader.getMimetype());
-                m_davHelper.publishReadEvent(realNodeInfo, reader.getMimetype(), reader.getSize(), null, reader.getEncoding());
                 // copy the content to the response output stream
                 reader.getContent(m_response.getOutputStream());
             }

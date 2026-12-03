@@ -122,10 +122,6 @@ import org.alfresco.service.cmr.tagging.TaggingService;
 import org.alfresco.service.namespace.NamespaceService;
 import org.alfresco.service.namespace.QName;
 import org.alfresco.service.transaction.TransactionService;
-import org.alfresco.sync.events.types.Event;
-import org.alfresco.sync.events.types.SiteManagementEvent;
-import org.alfresco.sync.repo.events.EventPreparator;
-import org.alfresco.sync.repo.events.EventPublisher;
 import org.alfresco.util.GUID;
 import org.alfresco.util.Pair;
 import org.alfresco.util.PropertyCheck;
@@ -203,7 +199,6 @@ public class SiteServiceImpl extends AbstractLifecycleBean implements SiteServic
     private PolicyComponent policyComponent;
     private PublicServiceAccessService publicServiceAccessService;
     private NodeDAO nodeDAO;
-    private EventPublisher eventPublisher;
 
     private NamedObjectRegistry<CannedQueryFactory<? extends Object>> cannedQueryRegistry;
 
@@ -587,14 +582,6 @@ public class SiteServiceImpl extends AbstractLifecycleBean implements SiteServic
         // Create the relevant groups and assign permissions
         setupSitePermissions(siteNodeRef, shortName, visibility, null);
 
-        eventPublisher.publishEvent(new EventPreparator() {
-            @Override
-            public Event prepareEvent(String user, String networkId, String transactionId)
-            {
-                return new SiteManagementEvent("site.create", transactionId, networkId, new Date().getTime(),
-                        user, shortName, title, description, visibility.toString(), sitePreset);
-            }
-        });
         // Return created site information
         Map<QName, Serializable> customProperties = getSiteCustomProperties(siteNodeRef);
         SiteInfo siteInfo = new SiteInfoImpl(sitePreset, shortName, title, description, visibility, customProperties, siteNodeRef);
@@ -1613,18 +1600,6 @@ public class SiteServiceImpl extends AbstractLifecycleBean implements SiteServic
 
         // Set the updated properties back onto the site node reference
         this.nodeService.setProperties(siteNodeRef, properties);
-
-        final SiteVisibility visibility = siteInfo.getVisibility();
-        final String sitePreset = siteInfo.getSitePreset();
-
-        eventPublisher.publishEvent(new EventPreparator() {
-            @Override
-            public Event prepareEvent(String user, String networkId, String transactionId)
-            {
-                return new SiteManagementEvent("site.update", transactionId, networkId, new Date().getTime(),
-                        user, shortName, title, description, visibility.toString(), sitePreset);
-            }
-        });
     }
 
     /**
@@ -3368,11 +3343,6 @@ public class SiteServiceImpl extends AbstractLifecycleBean implements SiteServic
         return this.authorityService.isAdminAuthority(userName)
                 || this.authorityService.getAuthoritiesForUser(userName).contains(
                         GROUP_SITE_ADMINISTRATORS_AUTHORITY);
-    }
-
-    public void setEventPublisher(EventPublisher eventPublisher)
-    {
-        this.eventPublisher = eventPublisher;
     }
 
     @Override

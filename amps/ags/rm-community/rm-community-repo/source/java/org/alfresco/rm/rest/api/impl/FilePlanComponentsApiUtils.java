@@ -1040,8 +1040,7 @@ public class FilePlanComponentsApiUtils
         if (activityType != null)
         {
             activityPoster.postFileFolderActivity(activityType, null, TenantUtil.getCurrentDomain(), activityInfo.getSiteId(),
-                    activityInfo.getParentNodeRef(), activityInfo.getNodeRef(), activityInfo.getFileName(), Activities.APP_TOOL,
-                    Activities.RESTAPI_CLIENT, activityInfo.getFileInfo());
+                    activityInfo.getParentNodeRef(), activityInfo.getNodeRef(), activityInfo.getFileName(), Activities.APP_TOOL);
         }
     }
 

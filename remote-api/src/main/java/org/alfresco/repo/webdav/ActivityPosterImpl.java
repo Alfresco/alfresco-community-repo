@@ -35,8 +35,6 @@ import org.alfresco.repo.activities.ActivityType;
 import org.alfresco.service.cmr.activities.ActivityPoster;
 import org.alfresco.service.cmr.model.FileInfo;
 import org.alfresco.service.cmr.repository.NodeRef;
-import org.alfresco.sync.repo.Client;
-import org.alfresco.sync.repo.Client.ClientType;
 
 /**
  * WebDAV methods may use an instance of this class to post activity data.
@@ -129,7 +127,7 @@ public class ActivityPosterImpl implements WebDAVActivityPoster
         {
             poster.postFileFolderActivity(activityType, path, tenantDomain, siteId,
                     parentNodeRef, nodeRef, fileName,
-                    appTool, Client.asType(ClientType.webdav), contentNodeInfo);
+                    appTool);
         }
         catch (AlfrescoRuntimeException are)
         {

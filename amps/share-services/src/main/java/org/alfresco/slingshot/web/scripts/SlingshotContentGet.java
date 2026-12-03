@@ -35,8 +35,6 @@ import org.alfresco.service.cmr.activities.ActivityPoster;
 import org.alfresco.service.cmr.repository.NodeRef;
 import org.alfresco.service.cmr.site.SiteInfo;
 import org.alfresco.service.cmr.site.SiteService;
-import org.alfresco.sync.repo.Client;
-import org.alfresco.sync.repo.Client.ClientType;
 
 /**
  * Share specific ContentGet implementation.
@@ -119,7 +117,7 @@ public class SlingshotContentGet extends ContentGet
                         {
                             // post an activity - mirror the mechanism as if from the Share application
                             poster.postFileFolderActivity(ActivityPoster.DOWNLOADED, null, null,
-                                    siteName, null, nodeRef, strFilename, "documentlibrary", Client.asType(ClientType.webclient), null);
+                                    siteName, null, nodeRef, strFilename, "documentlibrary");
                             return null;
                         }
                     }, false, true);

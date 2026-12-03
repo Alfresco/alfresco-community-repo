@@ -73,7 +73,6 @@ import org.springframework.dao.ConcurrencyFailureException;
 import org.alfresco.repo.content.MimetypeMap;
 import org.alfresco.repo.content.filestore.FileContentWriter;
 import org.alfresco.repo.domain.node.ContentDataWithId;
-import org.alfresco.repo.events.EventPublisherForTestingOnly;
 import org.alfresco.repo.security.authentication.AuthenticationComponent;
 import org.alfresco.service.ServiceRegistry;
 import org.alfresco.service.cmr.coci.CheckOutCheckInService;
@@ -84,10 +83,8 @@ import org.alfresco.service.cmr.repository.ContentWriter;
 import org.alfresco.service.cmr.repository.NodeRef;
 import org.alfresco.service.cmr.repository.NodeService;
 import org.alfresco.service.namespace.QName;
-import org.alfresco.sync.events.types.ContentEventImpl;
 import org.alfresco.test_category.OwnJVMTestsCategory;
 import org.alfresco.util.ApplicationContextHelper;
-import org.alfresco.util.FileFilterMode.Client;
 import org.alfresco.util.GUID;
 import org.alfresco.util.TempFileProvider;
 import org.alfresco.util.TestHelper;
@@ -110,7 +107,6 @@ public class OpenCmisLocalTest extends TestCase
     private static final String BEAN_NAME_AUTHENTICATION_COMPONENT = "authenticationComponent";
     private static final String MIME_PLAIN_TEXT = "text/plain";
     private TempStoreOutputStreamFactory streamFactory;
-    private EventPublisherForTestingOnly eventPublisher;
 
     /**
      * Test class to provide the service factory
@@ -165,7 +161,6 @@ public class OpenCmisLocalTest extends TestCase
         ctx = ApplicationContextHelper.getApplicationContext(CONFIG_LOCATIONS);
         File tempDir = new File(TempFileProvider.getTempDir(), GUID.generate());
         this.streamFactory = TempStoreOutputStreamFactory.newInstance(tempDir, 1024, 1024, false);
-        this.eventPublisher = (EventPublisherForTestingOnly) ctx.getBean("eventPublisher");
     }
 
     public void testVoid()
@@ -234,13 +229,6 @@ public class OpenCmisLocalTest extends TestCase
         // range request
         content = doc1.getContentStream(BigInteger.valueOf(2), BigInteger.valueOf(4));
         assertNotNull(content);
-    }
-
-    private void commonAsserts(byte[] byteContent, ContentEventImpl cre)
-    {
-        assertEquals(Client.cmis, cre.getClient());
-        assertEquals(byteContent.length, cre.getSize());
-        assertEquals("text/plain", cre.getMimeType());
     }
 
     /**

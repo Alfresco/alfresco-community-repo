@@ -9,7 +9,6 @@
       <property name="postDAO" ref="postDAO"/>
       <property name="tenantService" ref="tenantService"/>
       <property name="userNamesAreCaseSensitive" value="${user.name.caseSensitive}"/>
-      <property name="eventPublisher" ref="eventPublisher" />
       <property name="ignoredActivityTypes" value="${activities.post.ignored-types}"/>
    </bean>
    

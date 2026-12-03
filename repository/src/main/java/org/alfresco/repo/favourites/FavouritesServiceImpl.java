@@ -68,12 +68,6 @@ import org.alfresco.service.cmr.site.SiteInfo;
 import org.alfresco.service.cmr.site.SiteService;
 import org.alfresco.service.namespace.NamespaceService;
 import org.alfresco.service.namespace.QName;
-import org.alfresco.sync.events.types.ActivityEvent;
-import org.alfresco.sync.events.types.Event;
-import org.alfresco.sync.repo.Client;
-import org.alfresco.sync.repo.Client.ClientType;
-import org.alfresco.sync.repo.events.EventPreparator;
-import org.alfresco.sync.repo.events.EventPublisher;
 import org.alfresco.util.ISO8601DateFormat;
 import org.alfresco.util.Pair;
 
@@ -97,7 +91,6 @@ public class FavouritesServiceImpl implements FavouritesService, InitializingBea
     private PolicyComponent policyComponent;
     private PermissionService permissionService;
     private PersonService personService;
-    private EventPublisher eventPublisher;
 
     /** Authentication Service */
     private AuthenticationContext authenticationContext;
@@ -685,19 +678,6 @@ public class FavouritesServiceImpl implements FavouritesService, InitializingBea
             updateFavouriteNodes(userName, type, personFavourites);
 
             QName nodeClass = nodeService.getType(nodeRef);
-            final String finalRef = nodeRef.getId();
-            final QName nodeType = nodeClass;
-
-            eventPublisher.publishEvent(new EventPreparator() {
-                @Override
-                public Event prepareEvent(String user, String networkId, String transactionId)
-                {
-                    return new ActivityEvent("favorite.added", transactionId, networkId, user, finalRef,
-                            null, nodeType == null ? null : nodeType.toString(), Client.asType(ClientType.script), null,
-                            name, null, 0l, null);
-                }
-            });
-
             OnAddFavouritePolicy policy = onAddFavouriteDelegate.get(nodeRef, nodeClass);
             policy.onAddFavourite(userName, nodeRef);
         }
@@ -756,19 +736,6 @@ public class FavouritesServiceImpl implements FavouritesService, InitializingBea
         updateFavouriteNodes(userName, type, personFavourites);
 
         QName nodeClass = nodeService.getType(nodeRef);
-        final String finalRef = nodeRef.getId();
-        final QName nodeType = nodeClass;
-
-        eventPublisher.publishEvent(new EventPreparator() {
-            @Override
-            public Event prepareEvent(String user, String networkId, String transactionId)
-            {
-                return new ActivityEvent("favorite.removed", transactionId, networkId, user, finalRef,
-                        null, nodeType == null ? null : nodeType.toString(), Client.asType(ClientType.script), null,
-                        null, null, 0l, null);
-            }
-        });
-
         OnRemoveFavouritePolicy policy = onRemoveFavouriteDelegate.get(nodeRef, nodeClass);
         policy.onRemoveFavourite(userName, nodeRef);
 
@@ -979,10 +946,5 @@ public class FavouritesServiceImpl implements FavouritesService, InitializingBea
     {
         Type type = getType(nodeRef);
         return getPersonFavourite(userName, type, nodeRef);
-    }
-
-    public void setEventPublisher(EventPublisher eventPublisher)
-    {
-        this.eventPublisher = eventPublisher;
     }
 }

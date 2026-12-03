@@ -36,8 +36,6 @@ import org.alfresco.service.cmr.activities.ActivityService;
 import org.alfresco.service.cmr.activities.FeedControl;
 import org.alfresco.service.cmr.repository.NodeRef;
 import org.alfresco.service.namespace.QName;
-import org.alfresco.sync.repo.Client;
-import org.alfresco.sync.repo.Client.ClientType;
 
 /**
  * Scripted Activity Service for posting activities.
@@ -86,7 +84,7 @@ public final class Activity extends BaseScopableProcessorExtension
      */
     public void postActivity(String activityType, String siteId, String appTool, String jsonActivityData)
     {
-        activityService.postActivity(activityType, siteId, appTool, jsonActivityData, Client.asType(ClientType.webclient));
+        activityService.postActivity(activityType, siteId, appTool, jsonActivityData);
     }
 
     /**

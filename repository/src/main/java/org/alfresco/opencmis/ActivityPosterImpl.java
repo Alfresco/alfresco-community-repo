@@ -48,8 +48,6 @@ import org.alfresco.service.cmr.repository.NodeService;
 import org.alfresco.service.cmr.site.SiteInfo;
 import org.alfresco.service.cmr.site.SiteService;
 import org.alfresco.service.namespace.QName;
-import org.alfresco.sync.repo.Client;
-import org.alfresco.sync.repo.Client.ClientType;
 import org.alfresco.util.PropertyCheck;
 
 /**
@@ -213,9 +211,8 @@ public class ActivityPosterImpl implements CmisActivityPoster, InitializingBean
                         }
                     }
                 }
-                FileInfo fileInfo = fileFolderService.getFileInfo(nodeRef);
                 poster.postFileFolderActivity((isFolder ? ActivityType.FOLDER_ADDED : ActivityType.FILE_ADDED), path, getCurrentTenantDomain(),
-                        siteId, parentNodeRef, nodeRef, name, APP_TOOL, Client.asType(ClientType.cmis), fileInfo);
+                        siteId, parentNodeRef, nodeRef, name, APP_TOOL);
 
             }
         }
@@ -238,9 +235,8 @@ public class ActivityPosterImpl implements CmisActivityPoster, InitializingBean
 
                 if (!isFolder)
                 {
-                    FileInfo fileInfo = fileFolderService.getFileInfo(nodeRef);
                     poster.postFileFolderActivity(ActivityType.FILE_UPDATED, null, getCurrentTenantDomain(),
-                            siteId, null, nodeRef, fileName, APP_TOOL, Client.asType(ClientType.cmis), fileInfo);
+                            siteId, null, nodeRef, fileName, APP_TOOL);
                 }
             }
         }
@@ -255,7 +251,7 @@ public class ActivityPosterImpl implements CmisActivityPoster, InitializingBean
         if (activitiesEnabled && activityInfo.getSiteId() != null)
         {
             poster.postFileFolderActivity((activityInfo.isFolder() ? ActivityType.FOLDER_DELETED : ActivityType.FILE_DELETED), activityInfo.getParentPath(), getCurrentTenantDomain(),
-                    activityInfo.getSiteId(), activityInfo.getParentNodeRef(), activityInfo.getNodeRef(), activityInfo.getFileName(), APP_TOOL, Client.asType(ClientType.cmis), null);
+                    activityInfo.getSiteId(), activityInfo.getParentNodeRef(), activityInfo.getNodeRef(), activityInfo.getFileName(), APP_TOOL);
         }
     }
 

@@ -33,12 +33,10 @@ import org.alfresco.repo.domain.activities.ActivityFeedEntity;
 import org.alfresco.rest.api.model.Activity;
 import org.alfresco.rest.framework.resource.parameters.CollectionWithPagingInfo;
 import org.alfresco.rest.framework.resource.parameters.Parameters;
-import org.alfresco.sync.repo.Client;
 
 public interface Activities
 {
     static final String APP_TOOL = "restapi";
-    static final Client RESTAPI_CLIENT = Client.asType(Client.ClientType.restapi);
 
     public static enum ActivityWho
     {

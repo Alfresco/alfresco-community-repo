@@ -48,7 +48,6 @@ import org.alfresco.service.cmr.repository.NodeRef;
 import org.alfresco.service.cmr.repository.NodeService;
 import org.alfresco.service.cmr.site.SiteInfo;
 import org.alfresco.service.cmr.site.SiteService;
-import org.alfresco.sync.repo.Client;
 import org.alfresco.util.registry.NamedObjectRegistry;
 
 /**
@@ -229,7 +228,7 @@ public abstract class AbstractRatingScheme implements RatingScheme, Initializing
         JSONObject activityData = getActivityData(nodeRef, siteId);
         if (activityData != null)
         {
-            activityService.postActivity(activityType, siteId, "nodeRatings", activityData.toString(), Client.asType(Client.ClientType.restapi));
+            activityService.postActivity(activityType, siteId, "nodeRatings", activityData.toString());
         }
     }
 }

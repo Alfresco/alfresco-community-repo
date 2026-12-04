@@ -96,7 +96,7 @@ public class ElasticsearchHighlightBuilder
 
             prefix.ifPresent(highlightBuilder::preTags);
             postfix.ifPresentOrElse(highlightBuilder::postTags, () -> prefix.ifPresent(ignore -> highlightBuilder.postTags(DEFAULT_POSTFIX)));
-            snippetCount.ifPresent(highlightBuilder::numberOfFragments);
+            snippetCount.filter(c -> c >= 0).ifPresent(highlightBuilder::numberOfFragments);
             fragmentSize.ifPresent(highlightBuilder::fragmentSize);
 
             HighlightField field = createField(fieldHighlightParameters);
@@ -120,7 +120,7 @@ public class ElasticsearchHighlightBuilder
         HighlightField.Builder field = new HighlightField.Builder();
         prefix.ifPresent(field::preTags);
         postfix.ifPresentOrElse(field::postTags, () -> prefix.ifPresent(ignore -> field.postTags(DEFAULT_POSTFIX)));
-        snippetCount.ifPresent(field::numberOfFragments);
+        snippetCount.filter(c -> c >= 0).ifPresent(field::numberOfFragments);
         fragmentSize.ifPresent(field::fragmentSize);
 
         return field.build();

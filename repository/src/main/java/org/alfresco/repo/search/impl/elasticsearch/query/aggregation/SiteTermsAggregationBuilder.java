@@ -119,7 +119,7 @@ public class SiteTermsAggregationBuilder
                 .name(aggregationName)
                 .field(PRIMARY_HIERARCHY_FIELD)
                 .include(new TermsInclude.Builder().terms(includeUUIDs).build())
-                .minDocCount(specs.getMinCount())
+                .minDocCount((long) specs.getMinCount())
                 .size(includeUUIDs.size());
 
         ofNullable(specs.getSort()).filter(sort -> sort == SearchParameters.FieldFacetSort.INDEX)

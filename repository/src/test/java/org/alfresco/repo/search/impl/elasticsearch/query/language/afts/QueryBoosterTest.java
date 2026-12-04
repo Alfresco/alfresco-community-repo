@@ -27,11 +27,9 @@ package org.alfresco.repo.search.impl.elasticsearch.query.language.afts;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
 import static org.reflections.scanners.Scanners.SubTypes;
 
 import java.lang.reflect.Modifier;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -44,6 +42,9 @@ import org.opensearch.client.json.JsonData;
 import org.opensearch.client.opensearch._types.*;
 import org.opensearch.client.opensearch._types.query_dsl.*;
 import org.reflections.Reflections;
+import org.reflections.util.ClasspathHelper;
+import org.reflections.util.ConfigurationBuilder;
+import org.reflections.util.FilterBuilder;
 
 @SuppressWarnings({"PMD.ExcessivePublicCount", "PMD.TooManyMethods"})
 public class QueryBoosterTest
@@ -54,10 +55,12 @@ public class QueryBoosterTest
     @BeforeClass
     public static void identifyChildClassesOfQueryBaseClass()
     {
-        Reflections reflections = new Reflections("org.opensearch.client");
-        baseQuerySubtypes = reflections.get(SubTypes.of(QueryBase.class).asClass())
+        Reflections reflections = new Reflections(new ConfigurationBuilder()
+                .setUrls(ClasspathHelper.forClass(QueryVariant.class))
+                .filterInputsBy(new FilterBuilder().includePackage("org.opensearch.client")));
+        baseQuerySubtypes = reflections.get(SubTypes.of(QueryVariant.class).asClass())
                 .stream()
-                .filter(clazz -> !Modifier.isAbstract(clazz.getModifiers()))
+                .filter(clazz -> !clazz.isInterface() && !Modifier.isAbstract(clazz.getModifiers()))
                 .collect(Collectors.toSet());
     }
 
@@ -124,8 +127,7 @@ public class QueryBoosterTest
         Query boostedQuery = QueryBooster.boost(query, 2.0f);
 
         // then
-        // Should not boost if the query builder does not allow it
-        assertNull(((MatchAllQuery) boostedQuery._get()).boost());
+        assertEquals(2.0f, ((MatchAllQuery) boostedQuery._get()).boost(), 0.1);
     }
 
     @Test
@@ -133,7 +135,7 @@ public class QueryBoosterTest
     {
         // given
         var originalQuery = new BoostingQuery.Builder()
-                .negativeBoost(3.25)
+                .negativeBoost(3.25f)
                 .negative(new BoolQuery.Builder().build().toQuery())
                 .positive(new BoolQuery.Builder().build().toQuery())
                 .build();
@@ -206,7 +208,7 @@ public class QueryBoosterTest
     public void testDistanceFeatureQuery()
     {
         // given
-        var originalQuery = new DistanceFeatureQuery.Builder().origin(JsonData.of("{}")).pivot(JsonData.of("{}")).field("field").build();
+        var originalQuery = new DistanceFeatureQuery.Builder().origin(JsonData.of("{}")).pivot("1km").field("field").build();
         TESTED_SUB_CLASSES.add(originalQuery.getClass());
 
         // when
@@ -279,7 +281,7 @@ public class QueryBoosterTest
     public void testGeoDistanceQuery()
     {
         // given
-        var originalQuery = new GeoDistanceQuery.Builder().field("field").location(new GeoLocation.Builder().coords(Collections.emptyList()).build()).build();
+        var originalQuery = new GeoDistanceQuery.Builder().field("field").distance("1km").location(new GeoLocation.Builder().coords(Collections.emptyList()).build()).build();
         TESTED_SUB_CLASSES.add(originalQuery.getClass());
 
         // when
@@ -300,14 +302,14 @@ public class QueryBoosterTest
         Query boostedQuery = QueryBooster.boost(originalQuery.toQuery(), 2.0f);
 
         // then
-        assertNull(((GeoPolygonQuery) boostedQuery._get()).boost());
+        assertEquals(2.0f, ((GeoPolygonQuery) boostedQuery._get()).boost(), 0.1);
     }
 
     @Test
     public void testGeoShapeQuery()
     {
         // given
-        var originalQuery = new GeoShapeQuery.Builder().field("field").shape(new GeoShapeFieldQuery.Builder().build()).build();
+        var originalQuery = new GeoShapeQuery.Builder().field("field").shape(new GeoShapeQueryField.Builder().shape(s -> s.type("point").coordinates(Collections.emptyList())).build()).build();
         TESTED_SUB_CLASSES.add(originalQuery.getClass());
 
         // when
@@ -391,7 +393,7 @@ public class QueryBoosterTest
     public void testKnnQuery()
     {
         // given
-        var originalQuery = new KnnQuery.Builder().field("field").vector(new float[]{}).k(41).build();
+        var originalQuery = new KnnQuery.Builder().field("field").vector(Collections.emptyList()).k(41).build();
         TESTED_SUB_CLASSES.add(originalQuery.getClass());
 
         // when
@@ -426,7 +428,7 @@ public class QueryBoosterTest
         Query boostedQuery = QueryBooster.boost(originalQuery.toQuery(), 2.0f);
 
         // then
-        assertNull(((MatchNoneQuery) boostedQuery._get()).boost());
+        assertEquals(2.0f, ((MatchNoneQuery) boostedQuery._get()).boost(), 0.1);
     }
 
     @Test
@@ -553,21 +555,7 @@ public class QueryBoosterTest
 
         // then
         assertEquals(2.0f, ((PercolateQuery) boostedQuery._get()).boost(), 0.1);
-    }
 
-    @Test
-    public void testBoostPinnedQuery()
-    {
-        // given
-        var originalQuery = new PinnedQuery.Builder().ids(Arrays.asList("1", "2")).organic(new Query.Builder().matchAll(new MatchAllQuery.Builder().build()).build()).build();
-        TESTED_SUB_CLASSES.add(originalQuery.getClass());
-        // when
-
-        Query boostedQuery = QueryBooster.boost(originalQuery.toQuery(), 2.0f);
-
-        // then
-        // Should not boost if the query builder does not allow it
-        assertNull(((PinnedQuery) boostedQuery._get()).boost());
     }
 
     @Test
@@ -861,6 +849,48 @@ public class QueryBoosterTest
     }
 
     @Test
+    public void testStoredLtrQuery()
+    {
+        // given
+        var originalQuery = new StoredLtrQuery.Builder().model("model").params(Collections.emptyMap()).build();
+        TESTED_SUB_CLASSES.add(originalQuery.getClass());
+
+        // when
+        Query boostedQuery = QueryBooster.boost(originalQuery.toQuery(), 2.0f);
+
+        // then
+        assertEquals(2.0f, ((StoredLtrQuery) boostedQuery._get()).boost(), 0.1);
+    }
+
+    @Test
+    public void testNeuralSparseQuery()
+    {
+        // given
+        var originalQuery = new NeuralSparseQuery.Builder().field("field").queryText("text").build();
+        TESTED_SUB_CLASSES.add(originalQuery.getClass());
+
+        // when
+        Query boostedQuery = QueryBooster.boost(originalQuery.toQuery(), 2.0f);
+
+        // then
+        assertEquals(2.0f, ((NeuralSparseQuery) boostedQuery._get()).boost(), 0.1);
+    }
+
+    @Test
+    public void testAgenticQuery()
+    {
+        // given
+        var originalQuery = new AgenticQuery.Builder().queryText("text").build();
+        TESTED_SUB_CLASSES.add(originalQuery.getClass());
+
+        // when
+        Query boostedQuery = QueryBooster.boost(originalQuery.toQuery(), 2.0f);
+
+        // then
+        assertEquals(2.0f, ((AgenticQuery) boostedQuery._get()).boost(), 0.1);
+    }
+
+    @Test
     public void testTermsSetQuery()
     {
         // given
@@ -920,7 +950,7 @@ public class QueryBoosterTest
     public void testXyShapeQuery()
     {
         // given
-        var originalQuery = new XyShapeQuery.Builder().field("field").xyShape(new XyShapeFieldQuery.Builder().build()).build();
+        var originalQuery = new XyShapeQuery.Builder().field("field").xyShape(new XyShapeQueryField.Builder().shape(s -> s.type("point").coordinates(Collections.emptyList())).build()).build();
         TESTED_SUB_CLASSES.add(originalQuery.getClass());
 
         // when

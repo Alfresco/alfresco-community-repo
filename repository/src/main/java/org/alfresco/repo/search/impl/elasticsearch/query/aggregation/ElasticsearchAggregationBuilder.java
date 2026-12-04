@@ -137,7 +137,7 @@ public class ElasticsearchAggregationBuilder
             final TermsAggregation.Builder termsBuilder = AggregationBuilders.terms()
                     .name(aggregationName)
                     .field(fieldNameFrom(specs, parameters))
-                    .minDocCount(specs.getMinCount())
+                    .minDocCount((long) specs.getMinCount())
                     .size(defaultFacetLimit);
 
             ofNullable(specs.getSort()).filter(sort -> sort == SearchParameters.FieldFacetSort.INDEX)

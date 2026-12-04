@@ -307,7 +307,7 @@ public class AggregationHandlerTest
                 .toList();
         StringTermsAggregate sterms = StringTermsAggregate.of(s -> s
                 .buckets(bk -> bk.array(buckets))
-                .sumOtherDocCount(0));
+                .sumOtherDocCount(0L));
         return Aggregate.of(a -> a.sterms(sterms));
     }
 }

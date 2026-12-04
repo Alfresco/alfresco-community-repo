@@ -58,7 +58,7 @@ public class QueryBooster extends QueryBase
     public static Query boost(Query query, float boost)
     {
         return getQueryBuilder(query)
-                .map(queryBuilder -> boost((ObjectBuilder<? extends QueryBase>) queryBuilder, boost))
+                .flatMap(queryBuilder -> boost(queryBuilder, boost))
                 .or(() -> findBoostField(query).map(boostField -> boost(boostField, query, boost)))
                 .orElse(query);
     }
@@ -68,9 +68,7 @@ public class QueryBooster extends QueryBase
         Object originalQuery = query._get();
         return Optional.ofNullable(originalQuery)
                 .filter(QueryVariant.class::isInstance)
-                .filter(QueryBase.class::isInstance)
                 .map(Object::getClass)
-                .filter(QueryBase.class::isAssignableFrom)
                 .flatMap(QueryBooster::findToBuilderMethod)
                 .map(method -> invokeToBuilder(method, originalQuery))
                 .filter(ObjectBuilder.class::isInstance);
@@ -89,10 +87,23 @@ public class QueryBooster extends QueryBase
         }
     }
 
-    private static Query boost(ObjectBuilder<? extends QueryBase> originalBuilder, float boost)
+    private static Optional<Query> boost(Object originalBuilder, float boost)
     {
-        ((QueryBase.AbstractBuilder<?>) originalBuilder).boost(boost);
-        return ((QueryVariant) originalBuilder.build()).toQuery();
+        if (originalBuilder instanceof QueryBase.AbstractBuilder<?> queryBaseBuilder)
+        {
+            queryBaseBuilder.boost(boost);
+        }
+        else
+        {
+            // Some variants (e.g. TermsQuery) do not extend QueryBase but still have their own boost(Float).
+            Method boostMethod = ReflectionUtils.findMethod(originalBuilder.getClass(), "boost", Float.class);
+            if (boostMethod == null)
+            {
+                return Optional.empty();
+            }
+            ReflectionUtils.invokeMethod(boostMethod, originalBuilder, boost);
+        }
+        return Optional.of(((QueryVariant) ((ObjectBuilder<?>) originalBuilder).build()).toQuery());
     }
 
     private static Query boost(Field boostField, Query query, float boost)

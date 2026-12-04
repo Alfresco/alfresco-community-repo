@@ -266,6 +266,54 @@ public class ElasticsearchHighlightBuilderTest
     }
 
     @Test
+    public void testGetHighlightBuilder_negativeGeneralSnippetCount_isOmitted()
+    {
+        given(searchParameters.getHighlight()).willReturn(generalHighlightParameters);
+        given(generalHighlightParameters.getFields()).willReturn(List.of(fieldHighlightParametersA, fieldHighlightParametersB));
+        given(generalHighlightParameters.getSnippetCount()).willReturn(-1);
+
+        Highlight highlightBuilder = elasticsearchHighlightBuilder.getHighlightBuilder(searchParameters);
+
+        assertNull(highlightBuilder.numberOfFragments());
+    }
+
+    @Test
+    public void testGetHighlightBuilder_zeroGeneralSnippetCount_isRetained()
+    {
+        given(searchParameters.getHighlight()).willReturn(generalHighlightParameters);
+        given(generalHighlightParameters.getFields()).willReturn(List.of(fieldHighlightParametersA, fieldHighlightParametersB));
+        given(generalHighlightParameters.getSnippetCount()).willReturn(0);
+
+        Highlight highlightBuilder = elasticsearchHighlightBuilder.getHighlightBuilder(searchParameters);
+
+        assertEquals(0, highlightBuilder.numberOfFragments().intValue());
+    }
+
+    @Test
+    public void testGetHighlightBuilder_negativeFieldSnippetCount_isOmitted()
+    {
+        given(searchParameters.getHighlight()).willReturn(generalHighlightParameters);
+        given(generalHighlightParameters.getFields()).willReturn(List.of(fieldHighlightParametersA, fieldHighlightParametersB));
+        given(fieldHighlightParametersA.getSnippetCount()).willReturn(-1);
+
+        Highlight highlightBuilder = elasticsearchHighlightBuilder.getHighlightBuilder(searchParameters);
+
+        assertNull(highlightBuilder.fields().get("cm%3AfieldA").numberOfFragments());
+    }
+
+    @Test
+    public void testGetHighlightBuilder_zeroFieldSnippetCount_isRetained()
+    {
+        given(searchParameters.getHighlight()).willReturn(generalHighlightParameters);
+        given(generalHighlightParameters.getFields()).willReturn(List.of(fieldHighlightParametersA, fieldHighlightParametersB));
+        given(fieldHighlightParametersA.getSnippetCount()).willReturn(0);
+
+        Highlight highlightBuilder = elasticsearchHighlightBuilder.getHighlightBuilder(searchParameters);
+
+        assertEquals(0, highlightBuilder.fields().get("cm%3AfieldA").numberOfFragments().intValue());
+    }
+
+    @Test
     public void testGetHighlightBuilder_generalFragmentSize()
     {
         given(searchParameters.getHighlight()).willReturn(generalHighlightParameters);

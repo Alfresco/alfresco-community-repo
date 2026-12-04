@@ -3,14 +3,13 @@ name: Bump Alfresco Maven dependency versions
 
 {{- $tengineAio := index .matrix.next "tengine-aio" }}
 {{- $trouter := .matrix.next.trouter }}
-{{- $nexusHost := trimPrefix "https://" (requiredEnv "NEXUS_URL") }}
+# Same version line as batch indexing.
+{{- $searchIndexModel := index .matrix "community-next" "batch-indexing" }}
 
 scms:
   default:
     kind: github
     spec:
-      user: '{{ requiredEnv "GITHUB_ACTOR" }}'
-      email: '{{ requiredEnv "GITHUB_ACTOR" }}@users.noreply.github.com'
       owner: "Alfresco"
       repository: "alfresco-community-repo"
       token: '{{ requiredEnv "GITHUB_TOKEN" }}'
@@ -23,7 +22,7 @@ sources:
     name: Alfresco Transform Core version
     kind: maven
     spec:
-      repository: '{{ requiredEnv "NEXUS_URL" }}/content/groups/public'
+      repository: 'https://artifacts.hyland.dev/public/alfresco-public/maven'
       groupid: org.alfresco
       artifactid: alfresco-transform-model
       versionfilter:
@@ -35,13 +34,25 @@ sources:
     name: Alfresco Transform Service version
     kind: maven
     spec:
-      repository: 'https://{{ requiredEnv "NEXUS_USERNAME" }}:{{ requiredEnv "NEXUS_PASSWORD" }}@{{ $nexusHost }}/content/groups/internal'
+      repository: 'https://{{ requiredEnv "CLOUDSMITH_USERNAME" }}:{{ requiredEnv "CLOUDSMITH_API_KEY" }}@artifacts.hyland.dev/basic/alfresco-internal/maven'
       groupid: org.alfresco
       artifactid: alfresco-transform-service
       versionfilter:
         kind: '{{ $trouter.versionFilterKind }}'
         pattern: '{{ $trouter.version }}'
         regex: '{{ $trouter.regex }}'
+
+  search-index-model:
+    name: Alfresco Search Index Model version
+    kind: maven
+    spec:
+      repository: 'https://artifacts.hyland.dev/public/alfresco-public/maven'
+      groupid: org.alfresco
+      artifactid: alfresco-search-index-model
+      versionfilter:
+        kind: '{{ $searchIndexModel.versionFilterKind }}'
+        pattern: '{{ $searchIndexModel.version }}'
+        regex: '{{ $searchIndexModel.regex }}'
 
 targets:
   transform-core-pom:
@@ -64,6 +75,16 @@ targets:
       matchpattern: '(?m)^(\s*<dependency\.alfresco-transform-service\.version>)[^<]*(</dependency\.alfresco-transform-service\.version>)$'
       replacepattern: '${1}{{ source "transform-service" }}${2}'
 
+  search-index-model-pom:
+    name: "Update dependency.alfresco-search-index-model.version in pom.xml"
+    kind: file
+    sourceid: search-index-model
+    scmid: default
+    spec:
+      file: pom.xml
+      matchpattern: '(?m)^(\s*<dependency\.alfresco-search-index-model\.version>)[^<]*(</dependency\.alfresco-search-index-model\.version>)$'
+      replacepattern: '${1}{{ source "search-index-model" }}${2}'
+
 actions:
   default:
     kind: github/pullrequest
@@ -73,5 +94,8 @@ actions:
       labels:
         - dependencies
       draft: false
+      merge:
+        strategy: auto
+      mergemethod: squash
       reviewers:
         - "Alfresco/alfresco-dependency-maintainers"

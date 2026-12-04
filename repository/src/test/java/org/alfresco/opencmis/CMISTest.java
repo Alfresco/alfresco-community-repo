@@ -57,6 +57,8 @@ import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import org.apache.chemistry.opencmis.commons.PropertyIds;
 import org.apache.chemistry.opencmis.commons.data.Ace;
@@ -105,6 +107,7 @@ import org.junit.Before;
 import org.junit.Test;
 import org.junit.experimental.categories.Category;
 import org.springframework.context.ApplicationContext;
+import org.springframework.dao.ConcurrencyFailureException;
 import org.springframework.extensions.webscripts.GUID;
 
 import org.alfresco.model.ContentModel;
@@ -119,6 +122,7 @@ import org.alfresco.repo.audit.AuditComponentImpl;
 import org.alfresco.repo.audit.AuditServiceImpl;
 import org.alfresco.repo.audit.UserAuditFilter;
 import org.alfresco.repo.audit.model.AuditModelRegistryImpl;
+import org.alfresco.repo.coci.CheckOutCheckInServicePolicies;
 import org.alfresco.repo.content.MimetypeMap;
 import org.alfresco.repo.dictionary.DictionaryDAO;
 import org.alfresco.repo.dictionary.M2Model;
@@ -127,6 +131,8 @@ import org.alfresco.repo.domain.node.ContentDataWithId;
 import org.alfresco.repo.domain.node.NodeDAO;
 import org.alfresco.repo.model.Repository;
 import org.alfresco.repo.node.archive.NodeArchiveService;
+import org.alfresco.repo.policy.JavaBehaviour;
+import org.alfresco.repo.policy.PolicyComponent;
 import org.alfresco.repo.security.authentication.AuthenticationComponent;
 import org.alfresco.repo.security.authentication.AuthenticationContext;
 import org.alfresco.repo.security.authentication.AuthenticationUtil;
@@ -145,6 +151,7 @@ import org.alfresco.service.cmr.action.ActionCondition;
 import org.alfresco.service.cmr.action.ActionService;
 import org.alfresco.service.cmr.audit.AuditQueryParameters;
 import org.alfresco.service.cmr.audit.AuditService.AuditQueryCallback;
+import org.alfresco.service.cmr.coci.CheckOutCheckInService;
 import org.alfresco.service.cmr.dictionary.AspectDefinition;
 import org.alfresco.service.cmr.dictionary.DictionaryService;
 import org.alfresco.service.cmr.lock.LockService;
@@ -193,6 +200,7 @@ public class CMISTest
     private static final QName TEST_START_TASK = QName.createQName("http://www.alfresco.org/model/workflow/test/1.0", "startTaskVarScriptAssign");
     private static final QName TEST_WORKFLOW_TASK = QName.createQName("http://www.alfresco.org/model/workflow/test/1.0", "assignVarTask");
     private static final int MAX_ASYNC_TIMEOUT = 20;
+    private static final AtomicBoolean FAIL_ONCE_ON_CHECKOUT_BOUND = new AtomicBoolean(false);
 
     private static ApplicationContext ctx = ApplicationContextHelper.getApplicationContext(new String[]{ApplicationContextHelper.CONFIG_LOCATIONS[0], "classpath:test-cmisinteger_modell-context.xml"});
 
@@ -1063,6 +1071,118 @@ public class CMISTest
         }
 
         assertNotNull(cmisEx ? "CmisRuntimeException was thrown. Please, take a look on ALF-20389" : "No CMIS repository information was retrieved", infoDataList);
+    }
+
+    /**
+     * MNT-25839: fails the next {@code onCheckOut} once with a {@link ConcurrencyFailureException} while armed, which forces the CMIS checkOut transaction to be retried. It does nothing while disarmed.
+     */
+    public static class FailOnceOnCheckOut implements CheckOutCheckInServicePolicies.OnCheckOut
+    {
+        static final AtomicBoolean ARMED = new AtomicBoolean(false);
+        static final AtomicInteger FAILURES = new AtomicInteger(0);
+
+        @Override
+        public void onCheckOut(NodeRef workingCopy)
+        {
+            if (ARMED.compareAndSet(true, false))
+            {
+                FAILURES.incrementAndGet();
+                throw new ConcurrencyFailureException("MNT-25839: simulated concurrency failure during checkOut");
+            }
+        }
+    }
+
+    /**
+     * MNT-25839: when the CMIS checkOut transaction is retried, checkOut must still return the PWC id, not the id of the source version.
+     */
+    @Test
+    public void testCheckOutReturnsPwcIdWhenTransactionIsRetried()
+    {
+        if (FAIL_ONCE_ON_CHECKOUT_BOUND.compareAndSet(false, true))
+        {
+            PolicyComponent policyComponent = (PolicyComponent) ctx.getBean("policyComponent");
+            policyComponent.bindClassBehaviour(CheckOutCheckInServicePolicies.OnCheckOut.QNAME, ContentModel.TYPE_CONTENT,
+                    new JavaBehaviour(new FailOnceOnCheckOut(), "onCheckOut"));
+        }
+        final CheckOutCheckInService checkOutCheckInService = (CheckOutCheckInService) ctx.getBean("CheckOutCheckInService");
+        final String folderName = "testfolder." + GUID.generate();
+        final String docName = "testdoc.txt." + GUID.generate();
+
+        AuthenticationUtil.pushAuthentication();
+        AuthenticationUtil.setFullyAuthenticatedUser(AuthenticationUtil.getAdminUserName());
+        try
+        {
+            final NodeRef docNodeRef = transactionService.getRetryingTransactionHelper().doInTransaction(() -> {
+                NodeRef companyHomeNodeRef = repositoryHelper.getCompanyHome();
+                FileInfo folderInfo = fileFolderService.create(companyHomeNodeRef, folderName, ContentModel.TYPE_FOLDER);
+                return fileFolderService.create(folderInfo.getNodeRef(), docName, ContentModel.TYPE_CONTENT).getNodeRef();
+            });
+
+            final int failuresBefore = FailOnceOnCheckOut.FAILURES.get();
+            final Holder<String> inputId = new Holder<>();
+            final Holder<String> objectId = withCmisService(cmisService -> {
+                String repositoryId = cmisService.getRepositoryInfos(null).get(0).getId();
+                ObjectData objectData = cmisService.getObjectByPath(repositoryId, "/" + folderName + "/" + docName, null, true,
+                        IncludeRelationships.NONE, null, false, true, null);
+                assertFalse("Precondition: the input id must not be a PWC id", objectData.getId().endsWith(";pwc"));
+                inputId.setValue(objectData.getId());
+
+                Holder<String> holder = new Holder<>(objectData.getId());
+                FailOnceOnCheckOut.ARMED.set(true);
+                try
+                {
+                    cmisService.checkOut(repositoryId, holder, null, new Holder<Boolean>());
+                }
+                finally
+                {
+                    FailOnceOnCheckOut.ARMED.set(false);
+                }
+                return holder;
+            });
+
+            assertEquals("The checkOut transaction should have been retried exactly once", failuresBefore + 1, FailOnceOnCheckOut.FAILURES.get());
+            NodeRef workingCopy = transactionService.getRetryingTransactionHelper().doInTransaction(
+                    () -> checkOutCheckInService.getWorkingCopy(docNodeRef), true);
+            assertNotNull("The PWC should have been created", workingCopy);
+            // the PWC id is the input id with the version label replaced by "pwc", e.g. <node>;1.0 -> <node>;pwc
+            String expectedPwcId = inputId.getValue().substring(0, inputId.getValue().lastIndexOf(';')) + ";pwc";
+            assertEquals("checkOut must return the PWC id after a retried transaction", expectedPwcId, objectId.getValue());
+
+            transactionService.getRetryingTransactionHelper().doInTransaction(() -> {
+                checkOutCheckInService.cancelCheckout(workingCopy);
+                return null;
+            });
+        }
+        finally
+        {
+            AuthenticationUtil.popAuthentication();
+        }
+    }
+
+    /**
+     * MNT-25839: the value set in the attempt that commits must reach the wrapped holder, even if an earlier attempt rolled back.
+     */
+    @Test
+    public void testTransactionAwareHolderPropagatesValueAfterRetry()
+    {
+        final Holder<String> original = new Holder<>("source;1.0");
+        final TransactionAwareHolder<String> txHolder = new TransactionAwareHolder<>(original);
+        final AtomicInteger attempt = new AtomicInteger(0);
+
+        transactionService.getRetryingTransactionHelper().doInTransaction(() -> {
+            int n = attempt.incrementAndGet();
+            assertEquals("Each attempt must start from the original value", "source;1.0", txHolder.getValue());
+            txHolder.setValue("attempt-" + n + ";pwc");
+            assertEquals("The wrapped holder must not change before commit", "source;1.0", original.getValue());
+            if (n == 1)
+            {
+                throw new ConcurrencyFailureException("MNT-25839: simulated concurrency failure");
+            }
+            return null;
+        });
+
+        assertEquals("The transaction should have been retried once", 2, attempt.get());
+        assertEquals("The value from the committed attempt must be propagated", "attempt-2;pwc", original.getValue());
     }
 
     private static class TestContext

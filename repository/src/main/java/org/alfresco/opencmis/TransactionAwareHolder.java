@@ -86,28 +86,32 @@ public class TransactionAwareHolder<T> extends Holder<T>
     }
 
     // MNT-21800 CMIS Web Service Check Out returns error
+    // MNT-25839 Bind on every call (not only once): a retried transaction drops the listeners of the failed attempt.
     private void registerTxListenerIfNeeded()
     {
-        if (this.txListener == null && TransactionSynchronizationManager.isSynchronizationActive())
+        if (TransactionSynchronizationManager.isSynchronizationActive())
         {
-            TxAwareHolderListener listener = new TxAwareHolderListener();
-            AlfrescoTransactionSupport.bindListener(listener);
-            this.txListener = listener;
+            if (this.txListener == null)
+            {
+                this.txListener = new TxAwareHolderListener();
+            }
+            AlfrescoTransactionSupport.bindListener(this.txListener);
         }
     }
 
     private class TxAwareHolderListener extends TransactionListenerAdapter
     {
+        // Access the field directly: getValue()/setValue() would try to bind the listener while the transaction completes.
         @Override
         public void afterCommit()
         {
-            internalHolder.setValue(getValue());
+            internalHolder.setValue(value);
         }
 
         @Override
         public void afterRollback()
         {
-            setValue(internalHolder.getValue());
+            value = internalHolder.getValue();
         }
     }
 }

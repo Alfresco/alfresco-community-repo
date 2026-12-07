@@ -28,7 +28,6 @@ package org.alfresco.repo.search.impl.solr;
 import static java.util.Arrays.asList;
 import static java.util.Collections.emptySet;
 
-import static org.codehaus.groovy.runtime.InvokerHelper.asList;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;

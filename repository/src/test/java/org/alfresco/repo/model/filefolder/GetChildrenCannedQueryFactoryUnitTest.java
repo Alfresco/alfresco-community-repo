@@ -34,50 +34,110 @@ import static org.alfresco.repo.node.getchildren.GetChildrenCannedQuery.SORT_QNA
 
 import java.util.List;
 
+import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 
 import org.alfresco.model.ContentModel;
 import org.alfresco.query.CannedQuery;
 import org.alfresco.query.PagingRequest;
+import org.alfresco.repo.security.authentication.AuthenticationUtil;
 import org.alfresco.repo.tenant.TenantService;
 import org.alfresco.service.cmr.repository.NodeRef;
+import org.alfresco.service.cmr.security.AuthorityService;
 import org.alfresco.service.namespace.QName;
 import org.alfresco.util.Pair;
 
 /**
- * Checks that {@link GetChildrenCannedQueryFactory} always picks the permission-checking query (ACS-13428), never the database-sorted one.
+ * Checks which query {@link GetChildrenCannedQueryFactory} picks (ACS-13428): the database-sorted query only for users who can read every child.
  */
 public class GetChildrenCannedQueryFactoryUnitTest
 {
     private static final NodeRef PARENT = new NodeRef("workspace://SpacesStore/parent");
+    private static final List<Pair<QName, Boolean>> DEFAULT_SORT = List.of(new Pair<>(SORT_QNAME_NODE_IS_FOLDER, false), new Pair<>(ContentModel.PROP_NAME, true));
+    private static final List<Pair<QName, Boolean>> OTHER_SORT = List.of(new Pair<>(ContentModel.PROP_MODIFIED, false));
 
     private GetChildrenCannedQueryFactory factory;
+    private AuthorityService authorityService;
 
     @Before
-    public void setUp()
+    public void setUp() throws Exception
     {
+        new AuthenticationUtil().afterPropertiesSet();
+
         TenantService tenantService = mock(TenantService.class);
         when(tenantService.getName(any(NodeRef.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        authorityService = mock(AuthorityService.class);
 
         factory = new GetChildrenCannedQueryFactory();
         factory.setTenantService(tenantService);
+        factory.setAuthorityService(authorityService);
+    }
+
+    @After
+    public void tearDown()
+    {
+        AuthenticationUtil.clearCurrentSecurityContext();
     }
 
     @Test
-    public void defaultSortingUsesPermissionCheckingQuery()
+    public void adminWithDefaultSortingUsesDbSortingQuery()
     {
-        List<Pair<QName, Boolean>> defaultSort = List.of(new Pair<>(SORT_QNAME_NODE_IS_FOLDER, false), new Pair<>(ContentModel.PROP_NAME, true));
+        AuthenticationUtil.setFullyAuthenticatedUser("admin");
+        when(authorityService.hasAdminAuthority()).thenReturn(true);
 
-        assertSame(GetChildrenCannedQuery.class, query(defaultSort).getClass());
+        assertSame(DbSortingGetChildrenCannedQuery.class, query(DEFAULT_SORT).getClass());
     }
 
     @Test
-    public void otherSortingUsesPermissionCheckingQuery()
+    public void systemWithDefaultSortingUsesDbSortingQuery()
     {
-        List<Pair<QName, Boolean>> otherSort = List.of(new Pair<>(ContentModel.PROP_MODIFIED, false));
+        AuthenticationUtil.setRunAsUserSystem();
 
-        assertSame(GetChildrenCannedQuery.class, query(otherSort).getClass());
+        assertSame(DbSortingGetChildrenCannedQuery.class, query(DEFAULT_SORT).getClass());
+    }
+
+    @Test
+    public void normalUserWithDefaultSortingUsesPermissionCheckingQuery()
+    {
+        AuthenticationUtil.setFullyAuthenticatedUser("user3");
+        when(authorityService.hasAdminAuthority()).thenReturn(false);
+
+        assertSame(GetChildrenCannedQuery.class, query(DEFAULT_SORT).getClass());
+    }
+
+    @Test
+    public void adminWithOtherSortingUsesPermissionCheckingQuery()
+    {
+        AuthenticationUtil.setFullyAuthenticatedUser("admin");
+        when(authorityService.hasAdminAuthority()).thenReturn(true);
+
+        assertSame(GetChildrenCannedQuery.class, query(OTHER_SORT).getClass());
+    }
+
+    @Test
+    public void withoutAuthorityServiceOnlySystemUsesDbSortingQuery()
+    {
+        factory.setAuthorityService(null);
+
+        AuthenticationUtil.setFullyAuthenticatedUser("admin");
+        assertSame(GetChildrenCannedQuery.class, query(DEFAULT_SORT).getClass());
+
+        AuthenticationUtil.setRunAsUserSystem();
+        assertSame(DbSortingGetChildrenCannedQuery.class, query(DEFAULT_SORT).getClass());
+    }
+
+    @Test
+    public void dbSortingDisabledAlwaysUsesPermissionCheckingQuery()
+    {
+        factory.setDbSortingEnabled(false);
+
+        AuthenticationUtil.setFullyAuthenticatedUser("admin");
+        when(authorityService.hasAdminAuthority()).thenReturn(true);
+        assertSame(GetChildrenCannedQuery.class, query(DEFAULT_SORT).getClass());
+
+        AuthenticationUtil.setRunAsUserSystem();
+        assertSame(GetChildrenCannedQuery.class, query(DEFAULT_SORT).getClass());
     }
 
     private CannedQuery<NodeRef> query(List<Pair<QName, Boolean>> sortProps)

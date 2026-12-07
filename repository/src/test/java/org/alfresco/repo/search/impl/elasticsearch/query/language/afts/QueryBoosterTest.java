@@ -27,6 +27,7 @@ package org.alfresco.repo.search.impl.elasticsearch.query.language.afts;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertSame;
 import static org.reflections.scanners.Scanners.SubTypes;
 
 import java.lang.reflect.Modifier;
@@ -50,24 +51,25 @@ import org.reflections.util.FilterBuilder;
 public class QueryBoosterTest
 {
     private static final Set<Class<?>> TESTED_SUB_CLASSES = ConcurrentHashMap.newKeySet();
-    private static Set<Class<?>> baseQuerySubtypes;
+    private static Set<Class<?>> queryVariantTypes;
 
     @BeforeClass
-    public static void identifyChildClassesOfQueryBaseClass()
+    public static void identifyQueryVariants()
     {
         Reflections reflections = new Reflections(new ConfigurationBuilder()
                 .setUrls(ClasspathHelper.forClass(QueryVariant.class))
                 .filterInputsBy(new FilterBuilder().includePackage("org.opensearch.client")));
-        baseQuerySubtypes = reflections.get(SubTypes.of(QueryVariant.class).asClass())
+        queryVariantTypes = reflections.get(SubTypes.of(QueryVariant.class).asClass())
                 .stream()
                 .filter(clazz -> !clazz.isInterface() && !Modifier.isAbstract(clazz.getModifiers()))
                 .collect(Collectors.toSet());
+        assertThat(queryVariantTypes).as("classpath scan found no QueryVariant implementations").isNotEmpty();
     }
 
     @AfterClass
-    public static void verifyAllQueryBaseSubClassesAreTested()
+    public static void verifyAllQueryVariantsAreTested()
     {
-        assertThat(TESTED_SUB_CLASSES).containsExactlyInAnyOrderElementsOf(baseQuerySubtypes);
+        assertThat(TESTED_SUB_CLASSES).containsExactlyInAnyOrderElementsOf(queryVariantTypes);
     }
 
     @Test
@@ -555,7 +557,6 @@ public class QueryBoosterTest
 
         // then
         assertEquals(2.0f, ((PercolateQuery) boostedQuery._get()).boost(), 0.1);
-
     }
 
     @Test
@@ -958,6 +959,29 @@ public class QueryBoosterTest
 
         // then
         assertEquals(2.0f, ((XyShapeQuery) boostedQuery._get()).boost(), 0.1);
+    }
+
+    @Test
+    public void testBoostLeavesQueryUnchangedWhenVariantHasNoBuilder()
+    {
+        // given
+        Query originalQuery = new NoBuilderVariant().toQuery();
+
+        // when
+        Query boostedQuery = QueryBooster.boost(originalQuery, 2.0f);
+
+        // then
+        assertSame(originalQuery, boostedQuery);
+    }
+
+    /** Variant with no builder. The kind is arbitrary: QueryBooster never reads it. */
+    public static class NoBuilderVariant implements QueryVariant
+    {
+        @Override
+        public Query.Kind _queryKind()
+        {
+            return Query.Kind.MatchAll;
+        }
     }
 
 }

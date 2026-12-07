@@ -85,6 +85,7 @@
       <property name="methodSecurity" ref="FileFolderService_security_list"/>
       <property name="hiddenAspect" ref="hiddenAspect"/>
       <property name="authorityService" ref="authorityService"/>
+      <property name="dbSortingEnabled" value="${system.filefolderservice.listChildren.dbSorting.enabled}"/>
    </bean>
 
    <bean name="documentLinkService" class="org.alfresco.repo.doclink.DocumentLinkServiceImpl" init-method="init">

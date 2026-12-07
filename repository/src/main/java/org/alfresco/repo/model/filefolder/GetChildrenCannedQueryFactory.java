@@ -56,6 +56,7 @@ public class GetChildrenCannedQueryFactory extends org.alfresco.repo.node.getchi
     private HiddenAspect hiddenAspect;
     private Set<QName> ignoreAspectQNames;
     private AuthorityService authorityService;
+    private boolean dbSortingEnabled = true;
 
     public void setHiddenAspect(HiddenAspect hiddenAspect)
     {
@@ -65,6 +66,15 @@ public class GetChildrenCannedQueryFactory extends org.alfresco.repo.node.getchi
     public void setAuthorityService(AuthorityService authorityService)
     {
         this.authorityService = authorityService;
+    }
+
+    /**
+     * @param dbSortingEnabled
+     *            false to never use the database-sorted query, even for admins and the System user
+     */
+    public void setDbSortingEnabled(boolean dbSortingEnabled)
+    {
+        this.dbSortingEnabled = dbSortingEnabled;
     }
 
     public CannedQuery<NodeRef> getCannedQuery(NodeRef parentRef, String pattern, Set<QName> assocTypeQNames, Set<QName> childTypeQNames, Set<QName> ignoreAspectQNames, List<FilterProp> filterProps, List<Pair<QName, Boolean>> sortProps, PagingRequest pagingRequest)
@@ -79,7 +89,7 @@ public class GetChildrenCannedQueryFactory extends org.alfresco.repo.node.getchi
     {
         NodePropertyHelper nodePropertyHelper = new NodePropertyHelper(dictionaryService, qnameDAO, localeDAO, contentDataDAO);
 
-        if (isDefaultSorting(parameters) && userBypassesPermissions())
+        if (dbSortingEnabled && isDefaultSorting(parameters) && userBypassesPermissions())
         {
             return new DbSortingGetChildrenCannedQuery(nodeDAO, qnameDAO, cannedQueryDAO, nodePropertyHelper, tenantService, nodeService, methodSecurity, parameters, hiddenAspect, dictionaryService, ignoreAspectQNames);
         }

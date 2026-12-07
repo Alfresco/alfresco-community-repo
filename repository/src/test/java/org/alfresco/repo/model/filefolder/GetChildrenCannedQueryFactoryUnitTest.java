@@ -127,6 +127,19 @@ public class GetChildrenCannedQueryFactoryUnitTest
         assertSame(DbSortingGetChildrenCannedQuery.class, query(DEFAULT_SORT).getClass());
     }
 
+    @Test
+    public void dbSortingDisabledAlwaysUsesPermissionCheckingQuery()
+    {
+        factory.setDbSortingEnabled(false);
+
+        AuthenticationUtil.setFullyAuthenticatedUser("admin");
+        when(authorityService.hasAdminAuthority()).thenReturn(true);
+        assertSame(GetChildrenCannedQuery.class, query(DEFAULT_SORT).getClass());
+
+        AuthenticationUtil.setRunAsUserSystem();
+        assertSame(GetChildrenCannedQuery.class, query(DEFAULT_SORT).getClass());
+    }
+
     private CannedQuery<NodeRef> query(List<Pair<QName, Boolean>> sortProps)
     {
         return factory.getCannedQuery(PARENT, null, null, null, null, null, sortProps, new PagingRequest(0, 100));

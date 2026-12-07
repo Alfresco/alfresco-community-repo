@@ -96,7 +96,7 @@
         <dependency.httpcomponents-httpcore5-h2.version>5.4.4</dependency.httpcomponents-httpcore5-h2.version>
         <dependency.commons-httpclient.version>3.1-HTTPCLIENT-1265</dependency.commons-httpclient.version>
         <dependency.xercesImpl.version>2.12.2</dependency.xercesImpl.version>
-        <dependency.google-cloud-libraries-bom.version>26.95.0</dependency.google-cloud-libraries-bom.version>
+        <dependency.google-cloud-libraries-bom.version>26.94.0</dependency.google-cloud-libraries-bom.version>
         <dependency.google-api-services-drive.version>v3-rev20250511-2.0.0</dependency.google-api-services-drive.version>
         <dependency.google-api-services-oauth2.version>v2-rev20200213-2.0.0</dependency.google-api-services-oauth2.version>
         <dependency.opencensus.version>0.31.1</dependency.opencensus.version>

@@ -140,7 +140,6 @@ import org.springframework.context.ApplicationEvent;
 import org.springframework.context.ApplicationListener;
 import org.springframework.context.event.ApplicationContextEvent;
 import org.springframework.extensions.surf.util.AbstractLifecycleBean;
-import org.springframework.util.StringUtils;
 
 import org.alfresco.error.AlfrescoRuntimeException;
 import org.alfresco.model.ContentModel;
@@ -232,14 +231,6 @@ import org.alfresco.service.namespace.NamespaceService;
 import org.alfresco.service.namespace.QName;
 import org.alfresco.service.namespace.RegexQNamePattern;
 import org.alfresco.service.transaction.TransactionService;
-import org.alfresco.sync.events.types.ContentEvent;
-import org.alfresco.sync.events.types.ContentEventImpl;
-import org.alfresco.sync.events.types.ContentReadRangeEvent;
-import org.alfresco.sync.events.types.Event;
-import org.alfresco.sync.repo.Client;
-import org.alfresco.sync.repo.Client.ClientType;
-import org.alfresco.sync.repo.events.EventPreparator;
-import org.alfresco.sync.repo.events.EventPublisher;
 import org.alfresco.util.FileFilterMode;
 import org.alfresco.util.Pair;
 import org.alfresco.util.TempFileProvider;
@@ -334,7 +325,6 @@ public class CMISConnector implements ApplicationContextAware, ApplicationListen
     @Deprecated
     private ThumbnailService thumbnailService;
     private ServiceRegistry serviceRegistry;
-    private EventPublisher eventPublisher;
 
     private CmisActivityPoster activityPoster;
 
@@ -637,14 +627,6 @@ public class CMISConnector implements ApplicationContextAware, ApplicationListen
     public ContentService getContentService()
     {
         return contentService;
-    }
-
-    /**
-     * Sets the event publisher
-     */
-    public void setEventPublisher(EventPublisher eventPublisher)
-    {
-        this.eventPublisher = eventPublisher;
     }
 
     /**
@@ -1767,7 +1749,6 @@ public class CMISConnector implements ApplicationContextAware, ApplicationListen
             {
                 result.setStream(contentReader.getContentInputStream());
                 result.setLength(BigInteger.valueOf(contentSize));
-                publishReadEvent(streamNodeRef, info.getName(), result.getMimeType(), contentSize, contentReader.getEncoding(), null);
             }
             else
             {
@@ -1780,7 +1761,6 @@ public class CMISConnector implements ApplicationContextAware, ApplicationListen
 
                 result.setStream(new RangeInputStream(contentReader.getContentInputStream(), off, len));
                 result.setLength(BigInteger.valueOf(len));
-                publishReadEvent(streamNodeRef, info.getName(), result.getMimeType(), contentSize, contentReader.getEncoding(), off + " - " + len);
             }
         }
         catch (Exception e)
@@ -1807,44 +1787,6 @@ public class CMISConnector implements ApplicationContextAware, ApplicationListen
             ContentDownloadContext.clear();
         }
         return result;
-    }
-
-    /**
-     * Notifies listeners that a read has taken place.
-     *
-     * @param nodeRef
-     *            NodeRef
-     * @param name
-     *            String
-     * @param mimeType
-     *            String
-     * @param contentSize
-     *            long
-     * @param encoding
-     *            String
-     * @param range
-     *            String
-     */
-    protected void publishReadEvent(final NodeRef nodeRef, final String name, final String mimeType, final long contentSize, final String encoding, final String range)
-    {
-        final QName nodeType = nodeRef == null ? null : nodeService.getType(nodeRef);
-
-        eventPublisher.publishEvent(new EventPreparator() {
-            @Override
-            public Event prepareEvent(String user, String networkId, String transactionId)
-            {
-                if (StringUtils.hasText(range))
-                {
-                    return new ContentReadRangeEvent(user, networkId, transactionId,
-                            nodeRef.getId(), null, nodeType.toString(), Client.asType(ClientType.cmis), name, mimeType, contentSize, encoding, range);
-                }
-                else
-                {
-                    return new ContentEventImpl(ContentEvent.DOWNLOAD, user, networkId, transactionId,
-                            nodeRef.getId(), null, nodeType.toString(), Client.asType(ClientType.cmis), name, mimeType, contentSize, encoding);
-                }
-            }
-        });
     }
 
     public void appendContent(CMISNodeInfo nodeInfo, ContentStream contentStream, boolean isLastChunk) throws IOException

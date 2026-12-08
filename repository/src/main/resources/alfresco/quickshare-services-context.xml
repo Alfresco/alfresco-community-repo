@@ -63,7 +63,6 @@
         <property name="policyComponent" ref="policyComponent"/>
         <property name="tenantService" ref="tenantService"/>
         <property name="thumbnailService" ref="ThumbnailService"/>
-        <property name="eventPublisher" ref="eventPublisher" />
         <property name="behaviourFilter" ref="policyBehaviourFilter" />
         <property name="actionService" ref="ActionService" />
         <property name="defaultEmailSender" value="${system.quickshare.email.from.default}" />

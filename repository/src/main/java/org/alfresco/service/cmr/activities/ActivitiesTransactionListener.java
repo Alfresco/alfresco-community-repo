@@ -27,7 +27,6 @@ package org.alfresco.service.cmr.activities;
 
 import org.alfresco.repo.transaction.RetryingTransactionHelper;
 import org.alfresco.repo.transaction.TransactionListener;
-import org.alfresco.sync.repo.Client;
 
 /**
  * A Transaction Listener to post activities once the transaction has been committed, or at the end of a read-only transaction.
@@ -41,16 +40,14 @@ public class ActivitiesTransactionListener implements TransactionListener
     private final ActivityPoster poster;
     private final RetryingTransactionHelper retryingTransactionHelper;
     private final String appTool;
-    private final Client client;
     private final String tenantDomain;
 
-    public ActivitiesTransactionListener(String activityType, ActivityInfo activityInfo, String tenantDomain, String appTool, Client client, ActivityPoster poster, RetryingTransactionHelper retryingTransactionHelper)
+    public ActivitiesTransactionListener(String activityType, ActivityInfo activityInfo, String tenantDomain, String appTool, ActivityPoster poster, RetryingTransactionHelper retryingTransactionHelper)
     {
         // Data
         this.activityType = activityType;
         this.activityInfo = activityInfo;
         this.appTool = appTool;
-        this.client = client;
         this.tenantDomain = tenantDomain;
 
         // Services
@@ -71,7 +68,7 @@ public class ActivitiesTransactionListener implements TransactionListener
                 {
                     poster.postFileFolderActivity(activityType, null, tenantDomain,
                             activityInfo.getSiteId(), activityInfo.getParentNodeRef(), activityInfo.getNodeRef(),
-                            activityInfo.getFileName(), appTool, client, activityInfo.getFileInfo());
+                            activityInfo.getFileName(), appTool);
                 }
                 return null;
             }

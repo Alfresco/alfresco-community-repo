@@ -283,7 +283,6 @@ import org.alfresco.util.testing.category.NonBuildTests;
         org.alfresco.util.BeanExtenderUnitTest.class,
         org.alfresco.util.bean.HierarchicalBeanLoaderTest.class,
         org.alfresco.util.resource.HierarchicalResourceLoaderTest.class,
-        org.alfresco.repo.events.ClientUtilTest.class,
         org.alfresco.repo.rendition2.RenditionService2Test.class,
         org.alfresco.repo.rendition2.TransformationOptionsConverterTest.class,
 

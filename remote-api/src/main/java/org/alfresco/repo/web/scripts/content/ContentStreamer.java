@@ -67,7 +67,6 @@ import org.alfresco.service.cmr.repository.NodeRef;
 import org.alfresco.service.cmr.repository.NodeService;
 import org.alfresco.service.cmr.site.SiteService;
 import org.alfresco.service.namespace.QName;
-import org.alfresco.sync.repo.events.EventPublisher;
 import org.alfresco.util.TempFileProvider;
 
 /**
@@ -104,7 +103,6 @@ public class ContentStreamer implements ResourceLoaderAware
     protected ContentService contentService;
     protected MimetypeService mimetypeService;
     protected ResourceLoader resourceLoader;
-    protected EventPublisher eventPublisher;
     protected SiteService siteService;
 
     /**
@@ -123,15 +121,6 @@ public class ContentStreamer implements ResourceLoaderAware
     public void setNodeService(NodeService nodeService)
     {
         this.nodeService = nodeService;
-    }
-
-    /**
-     * @param eventPublisher
-     *            EventPublisher
-     */
-    public void setEventPublisher(EventPublisher eventPublisher)
-    {
-        this.eventPublisher = eventPublisher;
     }
 
     /**
@@ -414,22 +403,6 @@ public class ContentStreamer implements ResourceLoaderAware
             String range = req.getHeader(HEADER_CONTENT_RANGE);
             final long size = reader.getSize();
             final String encoding = reader.getEncoding();
-
-            // if (attach)
-            // {
-            // final String finalMimetype = mimetype;
-            //
-            // eventPublisher.publishEvent(new EventPreparator(){
-            // @Override
-            // public Event prepareEvent(String user, String networkId, String transactionId)
-            // {
-            // String siteId = siteService.getSiteShortName(nodeRef);
-            //
-            // return new ContentEventImpl(ContentEvent.DOWNLOAD, user, networkId, transactionId,
-            // nodeRef.getId(), siteId, propertyQName.toString(), Client.asType(ClientType.webclient), attachFileName, finalMimetype, size, encoding);
-            // }
-            // });
-            // }
 
             if (range == null)
             {

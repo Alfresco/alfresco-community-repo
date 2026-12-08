@@ -30,9 +30,7 @@ import org.json.JSONObject;
 
 import org.alfresco.error.AlfrescoRuntimeException;
 import org.alfresco.repo.tenant.TenantService;
-import org.alfresco.service.cmr.model.FileInfo;
 import org.alfresco.service.cmr.repository.NodeRef;
-import org.alfresco.sync.repo.Client;
 
 /**
  * A consolidated services for posting file folder activities. Some code was moved from webdav.ActivityPosterImpl and opencmis.ActivityPosterImpl.
@@ -52,9 +50,7 @@ public class FileFolderActivityPosterImpl implements ActivityPoster
             NodeRef parentNodeRef,
             NodeRef nodeRef,
             String fileName,
-            String appTool,
-            Client client,
-            FileInfo fileInfo)
+            String appTool)
     {
 
         JSONObject json;
@@ -71,9 +67,7 @@ public class FileFolderActivityPosterImpl implements ActivityPoster
                 activityType,
                 siteId,
                 appTool,
-                json.toString(),
-                client,
-                fileInfo);
+                json.toString());
     }
 
     /**

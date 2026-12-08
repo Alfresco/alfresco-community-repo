@@ -2596,7 +2596,7 @@ public class NodesImpl implements Nodes
             if (aSync)
             {
                 ActivitiesTransactionListener txListener = new ActivitiesTransactionListener(activityType, activityInfo,
-                        TenantUtil.getCurrentDomain(), Activities.APP_TOOL, Activities.RESTAPI_CLIENT,
+                        TenantUtil.getCurrentDomain(), Activities.APP_TOOL,
                         poster, retryingTransactionHelper);
                 AlfrescoTransactionSupport.bindListener(txListener);
             }
@@ -2604,8 +2604,7 @@ public class NodesImpl implements Nodes
             {
                 poster.postFileFolderActivity(activityType, null, TenantUtil.getCurrentDomain(),
                         activityInfo.getSiteId(), activityInfo.getParentNodeRef(), activityInfo.getNodeRef(),
-                        activityInfo.getFileName(), Activities.APP_TOOL, Activities.RESTAPI_CLIENT,
-                        activityInfo.getFileInfo());
+                        activityInfo.getFileName(), Activities.APP_TOOL);
             }
         }
     }

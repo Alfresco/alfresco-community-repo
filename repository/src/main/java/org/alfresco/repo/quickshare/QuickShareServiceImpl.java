@@ -100,12 +100,6 @@ import org.alfresco.service.cmr.site.SiteService;
 import org.alfresco.service.cmr.thumbnail.ThumbnailService;
 import org.alfresco.service.namespace.NamespaceService;
 import org.alfresco.service.namespace.QName;
-import org.alfresco.sync.events.types.ActivityEvent;
-import org.alfresco.sync.events.types.Event;
-import org.alfresco.sync.repo.Client;
-import org.alfresco.sync.repo.Client.ClientType;
-import org.alfresco.sync.repo.events.EventPreparator;
-import org.alfresco.sync.repo.events.EventPublisher;
 import org.alfresco.util.EmailHelper;
 import org.alfresco.util.EqualsHelper;
 import org.alfresco.util.Pair;
@@ -148,7 +142,6 @@ public class QuickShareServiceImpl implements QuickShareService,
     private PolicyComponent policyComponent;
     private TenantService tenantService;
     private ThumbnailService thumbnailService;
-    private EventPublisher eventPublisher;
     private ActionService actionService;
     /** Component to determine which behaviours are active and which not */
     private BehaviourFilter behaviourFilter;
@@ -228,14 +221,6 @@ public class QuickShareServiceImpl implements QuickShareService,
     public void setThumbnailService(ThumbnailService thumbnailService)
     {
         this.thumbnailService = thumbnailService;
-    }
-
-    /**
-     * Set the eventPublisher
-     */
-    public void setEventPublisher(EventPublisher eventPublisher)
-    {
-        this.eventPublisher = eventPublisher;
     }
 
     /**
@@ -382,7 +367,6 @@ public class QuickShareServiceImpl implements QuickShareService,
         PropertyCheck.mandatory(this, "policyComponent", policyComponent);
         PropertyCheck.mandatory(this, "tenantService", tenantService);
         PropertyCheck.mandatory(this, "thumbnailService", thumbnailService);
-        PropertyCheck.mandatory(this, "eventPublisher", eventPublisher);
         PropertyCheck.mandatory(this, "actionService", actionService);
         PropertyCheck.mandatory(this, "behaviourFilter", behaviourFilter);
         PropertyCheck.mandatory(this, "defaultEmailSender", defaultEmailSender);
@@ -478,19 +462,6 @@ public class QuickShareServiceImpl implements QuickShareService,
                 {
                     attributeService.setAttribute(tenantNodeRef, ATTR_KEY_SHAREDIDS_ROOT, sharedId);
                     return null;
-                }
-            });
-
-            final StringBuffer sb = new StringBuffer();
-            sb.append("{").append("\"sharedId\":\"").append(sharedId).append("\"").append("}");
-
-            eventPublisher.publishEvent(new EventPreparator() {
-                @Override
-                public Event prepareEvent(String user, String networkId, String transactionId)
-                {
-                    return new ActivityEvent("quickshare", transactionId, networkId, user, nodeRef.getId(),
-                            null, typeQName.toString(), Client.asType(ClientType.webclient), sb.toString(),
-                            null, null, 0l, null);
                 }
             });
 

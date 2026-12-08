@@ -690,11 +690,6 @@ interface javax.servlet.ServletConfig {
 +  getServletName()  :  String
 
 }
-interface org.alfresco.sync.repo.events.EventPreparator {
---
-+  prepareEvent(c String, c String, c String)  :  Event
-
-}
 class org.alfresco.repo.webdav.CopyMethod {
 --
 +   CopyMethod() 
@@ -772,7 +767,6 @@ class org.alfresco.repo.webdav.WebDAVHelper {
 +  PathSeperatorChar : char
 -  HTTPS_SCHEME : c String
 -  HTTP_SCHEME : c String
--  eventPublisher : i EventPublisher
 -  m_actionService : i ActionService
 -  m_authService : i AuthenticationService
 -  m_dictionaryService : i DictionaryService
@@ -795,7 +789,6 @@ class org.alfresco.repo.webdav.WebDAVHelper {
 --
 +   WebDAVHelper() 
 #  makeETagString(i FileInfo, c StringBuilder)  : void
-#  publishReadEvent(i FileInfo, c String, c Long, c String, c String)  : void
 +  checkDestinationURL(i HttpServletRequest, c String)  : void
 +  createFile(i FileInfo, c String)  :  FileInfo
 +  decodeURL(c String)  :  String
@@ -841,7 +834,6 @@ class org.alfresco.repo.webdav.WebDAVHelper {
 +  setActionService(i ActionService)  : void
 +  setAuthenticationService(i AuthenticationService)  : void
 +  setDictionaryService(i DictionaryService)  : void
-+  setEventPublisher(i EventPublisher)  : void
 +  setFileFolderService(i FileFolderService)  : void
 +  setHiddenAspect(c HiddenAspect)  : void
 +  setLockService(i WebDAVLockService)  : void
@@ -1460,7 +1452,6 @@ org.alfresco.repo.webdav.WebDAV "1"  o-left-  "1" org.apache.commons.logging.Log
 org.alfresco.repo.webdav.WebDAVMethod "1"  o-left-  "1" org.alfresco.service.cmr.repository.NodeRef  : m_rootNodeRef: c NodeRef
 org.alfresco.repo.webdav.WebDAVHelper "1"  o-left-  "1" org.alfresco.repo.policy.BehaviourFilter  : m_policyBehaviourFilter: i BehaviourFilter
 org.alfresco.repo.webdav.MTNodesCache2 "1"  o-left-  "1" org.alfresco.service.cmr.repository.NodeRef  : defaultNode: c NodeRef
-org.alfresco.repo.webdav.WebDAVHelper "1"  o-left-  "1" org.alfresco.sync.repo.events.EventPublisher  : eventPublisher: i EventPublisher
 org.alfresco.repo.webdav.WebDAVHelper "1"  o-left-  "1" org.apache.commons.logging.Log  : logger: i Log
 org.alfresco.repo.webdav.ExceptionHandler "1"  o-left-  "1" javax.servlet.http.HttpServletRequest  : request: i HttpServletRequest
 org.alfresco.repo.webdav.WebDAVServlet "1"  o-left-  "1" org.alfresco.repo.tenant.TenantService  : tenantService: i TenantService

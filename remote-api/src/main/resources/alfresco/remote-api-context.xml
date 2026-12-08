@@ -78,7 +78,6 @@
       <property name="urlPathPrefix">
          <value>${system.webdav.url.path.prefix}</value>
       </property>
-      <property name="eventPublisher" ref="eventPublisher" />
       <property name="downloadPolicy" value="${audit.content.downloadPolicy}" />
     </bean>
    
@@ -89,7 +88,6 @@
       <property name="nodeService" ref="NodeService" />
       <property name="mimetypeService" ref="MimetypeService" />
       <property name="contentService" ref="ContentService" />
-      <property name="eventPublisher" ref="eventPublisher" />
       <property name="siteService" ref="SiteService" />
    </bean>
 </beans>

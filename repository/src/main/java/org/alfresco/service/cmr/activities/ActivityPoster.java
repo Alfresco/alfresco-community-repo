@@ -25,9 +25,7 @@
  */
 package org.alfresco.service.cmr.activities;
 
-import org.alfresco.service.cmr.model.FileInfo;
 import org.alfresco.service.cmr.repository.NodeRef;
-import org.alfresco.sync.repo.Client;
 
 /**
  * A consolidated services for posting file folder activities.
@@ -58,13 +56,9 @@ public interface ActivityPoster
      *            required
      * @param appTool
      *            required
-     * @param client
-     *            required
-     * @param fileInfo
-     *            optional
      */
     void postFileFolderActivity(String activityType, String path, String tenantDomain,
             String siteId, NodeRef parentNodeRef, NodeRef nodeRef, String fileName,
-            String appTool, Client client, FileInfo fileInfo);
+            String appTool);
 
 }

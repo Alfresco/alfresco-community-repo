@@ -581,12 +581,6 @@
             </exclusions>
         </dependency>
 
-        <!-- Events dependencies -->
-        <dependency>
-            <groupId>org.alfresco</groupId>
-            <artifactId>alfresco-sync-events</artifactId>
-            <version>1.2.14</version>
-        </dependency>
         <dependency>
             <groupId>org.apache.camel</groupId>
             <artifactId>camel-core</artifactId>

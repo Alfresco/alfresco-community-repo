@@ -25,7 +25,6 @@
  */
 package org.alfresco.repo.web.scripts.bean;
 
-import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 import jakarta.servlet.http.HttpServletResponse;
@@ -38,10 +37,6 @@ import org.springframework.extensions.webscripts.WebScriptRequest;
 import org.alfresco.repo.security.authentication.AuthenticationException;
 import org.alfresco.repo.security.authentication.AuthenticationUtil;
 import org.alfresco.service.cmr.security.AuthenticationService;
-import org.alfresco.sync.events.types.Event;
-import org.alfresco.sync.events.types.RepositoryEventImpl;
-import org.alfresco.sync.repo.events.EventPreparator;
-import org.alfresco.sync.repo.events.EventPublisher;
 
 /**
  * Common code between Get based login and POST based login
@@ -50,7 +45,6 @@ import org.alfresco.sync.repo.events.EventPublisher;
 {
     // dependencies
     private AuthenticationService authenticationService;
-    protected EventPublisher eventPublisher;
 
     /**
      * @param authenticationService
@@ -59,15 +53,6 @@ import org.alfresco.sync.repo.events.EventPublisher;
     public void setAuthenticationService(AuthenticationService authenticationService)
     {
         this.authenticationService = authenticationService;
-    }
-
-    /**
-     * @param eventPublisher
-     *            EventPublisher
-     */
-    public void setEventPublisher(EventPublisher eventPublisher)
-    {
-        this.eventPublisher = eventPublisher;
     }
 
     /* (non-Javadoc)
@@ -85,16 +70,6 @@ import org.alfresco.sync.repo.events.EventPublisher;
         {
             // get ticket
             authenticationService.authenticate(username, password.toCharArray());
-
-            eventPublisher.publishEvent(new EventPreparator() {
-                @Override
-                public Event prepareEvent(String user, String networkId, String transactionId)
-                {
-                    // TODO need to fix up to pass correct seqNo and alfrescoClientId
-                    return new RepositoryEventImpl(-1l, "login", transactionId, networkId, new Date().getTime(),
-                            username, null);
-                }
-            });
 
             // add ticket to model for javascript and template access
             Map<String, Object> model = new HashMap<String, Object>(7, 1.0f);

@@ -70,13 +70,6 @@ import org.alfresco.service.cmr.security.AuthenticationService;
 import org.alfresco.service.cmr.security.PermissionService;
 import org.alfresco.service.cmr.site.SiteService;
 import org.alfresco.service.namespace.NamespaceService;
-import org.alfresco.sync.events.types.ContentEvent;
-import org.alfresco.sync.events.types.ContentEventImpl;
-import org.alfresco.sync.events.types.Event;
-import org.alfresco.sync.repo.Client;
-import org.alfresco.sync.repo.Client.ClientType;
-import org.alfresco.sync.repo.events.EventPreparator;
-import org.alfresco.sync.repo.events.EventPublisher;
 import org.alfresco.util.EqualsHelper;
 
 /**
@@ -119,7 +112,6 @@ public class WebDAVHelper
     private PermissionService m_permissionService;
     private TenantService m_tenantService;
     private HiddenAspect m_hiddenAspect;
-    private EventPublisher eventPublisher;
     private ActivityPoster poster;
 
     /** The download auditing policy – determines whether WebDAV reads are treated as downloads. */
@@ -342,15 +334,6 @@ public class WebDAVHelper
     public void setNamespaceService(NamespaceService namespaceService)
     {
         this.m_namespaceService = namespaceService;
-    }
-
-    /**
-     * @param eventPublisher
-     *            the eventPublisher service
-     */
-    public void setEventPublisher(EventPublisher eventPublisher)
-    {
-        this.eventPublisher = eventPublisher;
     }
 
     public void setDownloadPolicy(String downloadPolicy)
@@ -1171,39 +1154,6 @@ public class WebDAVHelper
         }
 
         return urlStr.toString();
-    }
-
-    /**
-     * Notifies listeners that a read has taken place
-     * 
-     * @param realNodeInfo
-     *            FileInfo
-     * @param mimetype
-     *            String
-     * @param size
-     *            Long
-     * @param contentEncoding
-     *            String
-     * @param range
-     *            String
-     */
-    protected void publishReadEvent(final FileInfo realNodeInfo, final String mimetype, final Long size, final String contentEncoding, final String range)
-    {
-
-        if (!StringUtils.hasText(range))
-        {
-            // Its not a range request
-            eventPublisher.publishEvent(new EventPreparator() {
-                @Override
-                public Event prepareEvent(String user, String networkId, String transactionId)
-                {
-                    return new ContentEventImpl(ContentEvent.DOWNLOAD, user, networkId, transactionId, realNodeInfo.getNodeRef().getId(), null,
-                            realNodeInfo.getType().toString(), Client.asType(ClientType.webdav), realNodeInfo.getName(), mimetype,
-                            size, contentEncoding);
-                }
-            });
-
-        }
     }
 
     public String getRepositoryPath(HttpServletRequest request)

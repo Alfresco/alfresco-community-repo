@@ -72,8 +72,6 @@ import org.alfresco.util.testing.category.NonBuildTests;
         org.alfresco.repo.rawevents.EventBehaviourTest.class,
         org.alfresco.repo.rawevents.TransactionAwareEventProducerTest.class,
         org.alfresco.repo.event2.RepoEvent2ITSuite.class,
-
-        org.alfresco.repo.events.EventGenerationBehavioursTest.class,
 })
 public class AppContext06TestSuite
 {}

@@ -201,6 +201,7 @@
             <groupId>org.apache.tika</groupId>
             <artifactId>tika-parsers-standard-package</artifactId>
             <version>${dependency.tika.version}</version>
+            <type>pom</type>
             <exclusions>
                 <exclusion>
                     <groupId>asm</groupId>
@@ -224,6 +225,12 @@
                     <artifactId>jbig2-imageio</artifactId>
                 </exclusion>
             </exclusions>
+        </dependency>
+        <!-- Tika 4: ICU4J CharsetDetector used by TikaCharsetFinder is no longer in tika-parsers-standard-package -->
+        <dependency>
+            <groupId>org.apache.tika</groupId>
+            <artifactId>tika-encoding-detector-icu4j</artifactId>
+            <version>${dependency.tika.version}</version>
         </dependency>
         <dependency>
             <groupId>com.fasterxml.jackson.core</groupId>

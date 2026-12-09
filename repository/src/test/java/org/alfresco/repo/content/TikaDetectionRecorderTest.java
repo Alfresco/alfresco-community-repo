@@ -27,7 +27,6 @@ package org.alfresco.repo.content;
 
 import java.io.BufferedInputStream;
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.InputStream;
 import java.net.URL;
 import java.nio.charset.Charset;
@@ -40,9 +39,11 @@ import java.util.Arrays;
 import java.util.List;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import org.apache.tika.config.TikaConfig;
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
 import org.junit.BeforeClass;
 import org.junit.Test;
+import org.junit.experimental.categories.Category;
 import org.springframework.extensions.config.source.UrlConfigSource;
 import org.springframework.extensions.config.xml.XMLConfigService;
 
@@ -50,6 +51,7 @@ import org.alfresco.encoding.GuessEncodingCharsetFinder;
 import org.alfresco.encoding.TikaCharsetFinder;
 import org.alfresco.repo.content.encoding.ContentCharsetFinder;
 import org.alfresco.repo.content.filestore.FileContentReader;
+import org.alfresco.util.testing.category.DebugTests;
 
 /**
  * ACS-13746 Tika 4 PoC: records what the Repository's Tika-based detection returns for every file in {@code quick/}, so the results of two Tika versions can be compared.
@@ -64,8 +66,10 @@ import org.alfresco.repo.content.filestore.FileContentReader;
  * <p>
  * The {@link MimetypeMap} is wired as in {@code content-services-context.xml}.
  */
+@Category(DebugTests.class)
 public class TikaDetectionRecorderTest
 {
+    private static final Log LOG = LogFactory.getLog(TikaDetectionRecorderTest.class);
     private static final String OUTPUT_PROPERTY = "tika.detection.output";
     private static final String DEFAULT_OUTPUT = "tika-detection.csv";
     private static final String HEADER = "file,guessWithName,guessContentOnly,strictCheck,charset,tikaCharset";
@@ -93,10 +97,6 @@ public class TikaDetectionRecorderTest
         mimetypeMap.setConfigService(configService);
         mimetypeMap.setContentCharsetFinder(charsetFinder);
         mimetypeMap.setJsonObjectMapper(new ObjectMapper());
-        try (InputStream tikaConfig = TikaDetectionRecorderTest.class.getResourceAsStream("/alfresco/tika/tika-config.xml"))
-        {
-            mimetypeMap.setTikaConfig(new TikaConfig(tikaConfig));
-        }
         mimetypeMap.init();
         charsetFinder.setMimetypeService(mimetypeMap);
     }
@@ -127,12 +127,12 @@ public class TikaDetectionRecorderTest
                 : Paths.get(quickDir.toURI()).getParent().getParent().resolve(DEFAULT_OUTPUT);
         Files.createDirectories(output.toAbsolutePath().getParent());
         Files.write(output, lines, StandardCharsets.UTF_8);
-        System.out.println("Recorded " + files.length + " files to " + output.toAbsolutePath());
+        LOG.info("Recorded " + files.length + " files to " + output.toAbsolutePath());
     }
 
     private static String guess(String filename, File file) throws Exception
     {
-        try (InputStream is = new BufferedInputStream(new FileInputStream(file)))
+        try (InputStream is = new BufferedInputStream(Files.newInputStream(file.toPath())))
         {
             return mimetypeMap.guessMimetype(filename, is);
         }
@@ -148,7 +148,7 @@ public class TikaDetectionRecorderTest
 
     private static String charset(File file, String mimetype) throws Exception
     {
-        try (InputStream is = new BufferedInputStream(new FileInputStream(file)))
+        try (InputStream is = new BufferedInputStream(Files.newInputStream(file.toPath())))
         {
             return name(charsetFinder.getCharset(is, mimetype));
         }
@@ -156,7 +156,7 @@ public class TikaDetectionRecorderTest
 
     private static String tikaCharset(File file) throws Exception
     {
-        try (InputStream is = new BufferedInputStream(new FileInputStream(file)))
+        try (InputStream is = new BufferedInputStream(Files.newInputStream(file.toPath())))
         {
             return name(tikaCharsetFinder.detectCharset(is));
         }

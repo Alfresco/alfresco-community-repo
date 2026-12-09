@@ -31,7 +31,7 @@ import java.util.List;
 import org.opensearch.client.opensearch._types.ErrorCause;
 import org.opensearch.client.opensearch._types.ErrorResponse;
 import org.opensearch.client.opensearch._types.OpenSearchException;
-import org.opensearch.client.opensearch._types.ShardFailure;
+import org.opensearch.client.opensearch._types.ShardSearchFailure;
 import org.opensearch.client.opensearch._types.query_dsl.Query;
 import org.opensearch.client.opensearch.core.SearchResponse;
 import org.slf4j.Logger;
@@ -62,14 +62,14 @@ public abstract class SearchExecutionStrategy implements SearchStrategy
             return; // No shard failures, nothing to validate
         }
 
-        List<ShardFailure> failures = searchResponse.shards().failures();
+        List<ShardSearchFailure> failures = searchResponse.shards().failures();
 
         if (failures == null)
         {
             return;
         }
 
-        for (ShardFailure failure : failures)
+        for (ShardSearchFailure failure : failures)
         {
             ErrorCause cause = failure.reason();
             if (cause.reason() != null)

@@ -3,7 +3,7 @@
     <modelVersion>4.0.0</modelVersion>
     <groupId>org.alfresco</groupId>
     <artifactId>alfresco-community-repo</artifactId>
-    <version>27.1.0.13-SNAPSHOT</version>
+    <version>27.1.0.14-SNAPSHOT</version>
     <packaging>pom</packaging>
     <name>Alfresco Community Repo Parent</name>
     <url>http://www.alfresco.org/</url>
@@ -117,7 +117,8 @@
         <dependency.owasp-java-html-sanitizer.version>20261102.1</dependency.owasp-java-html-sanitizer.version>
 
         <!-- Elasticsearch / OpenSearch search support -->
-        <dependency.opensearch.version>2.26.0</dependency.opensearch.version>
+        <dependency.opensearch.version>3.11.0</dependency.opensearch.version>
+        <dependency.reactive-streams.version>1.0.4</dependency.reactive-streams.version>
         <dependency.alfresco-search-index-model.version>5.11.0-A.4</dependency.alfresco-search-index-model.version>
         <dependency.lucene.version>9.7.0</dependency.lucene.version>
         <dependency.swagger-ui.version>4.1.3</dependency.swagger-ui.version>
@@ -370,6 +371,13 @@
                         <artifactId>yasson</artifactId>
                     </exclusion>
                 </exclusions>
+            </dependency>
+            <!-- OpenSearchClient references org.reactivestreams but opensearch-java does not declare it. -->
+            <!-- TODO: Remove this dependency once opensearch-java 3.11.1 is released and adopted. -->
+            <dependency>
+                <groupId>org.reactivestreams</groupId>
+                <artifactId>reactive-streams</artifactId>
+                <version>${dependency.reactive-streams.version}</version>
             </dependency>
 
             <dependency>

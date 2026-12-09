@@ -123,7 +123,7 @@ public class ScrollSearchStrategyTest
                 .took(1).timedOut(false)
                 .shards(new ShardStatistics.Builder().total(1).successful(1).skipped(0).failed(0).build())
                 .hits(hb -> hb.total(new TotalHits.Builder().value(2).relation(TotalHitsRelation.Eq).build())
-                        .maxScore(1.0).hits(hits))
+                        .maxScore(1.0F).hits(hits))
                 .scrollId(null)
                 .build();
 
@@ -162,7 +162,7 @@ public class ScrollSearchStrategyTest
                 .took(1).timedOut(false)
                 .shards(new ShardStatistics.Builder().total(1).successful(1).skipped(0).failed(0).build())
                 .hits(hb -> hb.total(new TotalHits.Builder().value(3).relation(TotalHitsRelation.Eq).build())
-                        .maxScore(1.0).hits(batch1))
+                        .maxScore(1.0F).hits(batch1))
                 .scrollId("scroll-1")
                 .build();
 
@@ -170,7 +170,7 @@ public class ScrollSearchStrategyTest
                 .took(1L).timedOut(false)
                 .shards(new ShardStatistics.Builder().total(1).successful(1).skipped(0).failed(0).build())
                 .hits(hb -> hb.total(new TotalHits.Builder().value(3).relation(TotalHitsRelation.Eq).build())
-                        .maxScore(1.0).hits(batch2))
+                        .maxScore(1.0F).hits(batch2))
                 .scrollId("scroll-2")
                 .build();
 
@@ -213,7 +213,7 @@ public class ScrollSearchStrategyTest
                 .took(1).timedOut(false)
                 .shards(new ShardStatistics.Builder().total(1).successful(1).skipped(0).failed(0).build())
                 .hits(hb -> hb.total(new TotalHits.Builder().value(3).relation(TotalHitsRelation.Eq).build())
-                        .maxScore(1.0).hits(hits))
+                        .maxScore(1.0F).hits(hits))
                 .scrollId("dummy-scroll-id")
                 .build();
 
@@ -255,7 +255,7 @@ public class ScrollSearchStrategyTest
                 .shards(new ShardStatistics.Builder().total(1).successful(1).skipped(0).failed(0).build())
                 .hits(h -> h
                         .total(new TotalHits.Builder().value(0).relation(TotalHitsRelation.Eq).build())
-                        .maxScore(1.0)
+                        .maxScore(1.0F)
                         .hits(hits))
                 .scrollId(null)
                 .build();

@@ -105,7 +105,7 @@ public class TikaDetectionRecorderTest
     public void recordDetectionResults() throws Exception
     {
         URL quickDir = getClass().getClassLoader().getResource("quick");
-        File[] files = new File(quickDir.toURI()).listFiles(f -> f.isFile() && !f.getName().endsWith(".json"));
+        File[] files = new File(quickDir.toURI()).listFiles(File::isFile);
         Arrays.sort(files);
 
         List<String> lines = new ArrayList<>();

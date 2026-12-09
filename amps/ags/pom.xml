@@ -42,6 +42,7 @@
                   <argLine>
                      --illegal-access=permit
                      --add-opens=java.base/java.lang=ALL-UNNAMED
+                     ${jdk29.test.argLine}
                   </argLine>
                </configuration>
             </plugin>
@@ -52,6 +53,7 @@
                   <argLine>
                      --illegal-access=permit
                      --add-opens=java.base/java.lang=ALL-UNNAMED
+                     ${jdk29.test.argLine}
                   </argLine>
                </configuration>
             </plugin>

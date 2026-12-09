@@ -372,6 +372,7 @@
                 </exclusions>
             </dependency>
             <!-- OpenSearchClient references org.reactivestreams but opensearch-java does not declare it. -->
+            <!-- TODO: Remove this dependency once opensearch-java 3.11.1 is released and adopted. -->
             <dependency>
                 <groupId>org.reactivestreams</groupId>
                 <artifactId>reactive-streams</artifactId>

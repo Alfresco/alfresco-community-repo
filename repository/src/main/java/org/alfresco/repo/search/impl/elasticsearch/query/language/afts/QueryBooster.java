@@ -31,10 +31,12 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
+import org.opensearch.client.opensearch._types.query_dsl.IntervalsQuery;
 import org.opensearch.client.opensearch._types.query_dsl.Query;
 import org.opensearch.client.opensearch._types.query_dsl.QueryBase;
 import org.opensearch.client.opensearch._types.query_dsl.QueryVariant;
 import org.opensearch.client.util.ObjectBuilder;
+import org.opensearch.client.util.ToCopyableBuilder;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.util.ReflectionUtils;
@@ -47,7 +49,7 @@ import org.alfresco.error.AlfrescoRuntimeException;
 public class QueryBooster extends QueryBase
 {
     private static final Logger LOGGER = LoggerFactory.getLogger(QueryBooster.class);
-    private static final Map<Class<?>, Method> QUERY_TO_BUILDER_CACHE = new ConcurrentHashMap<>();
+    private static final Map<Class<?>, Optional<Method>> BOOST_SETTER_CACHE = new ConcurrentHashMap<>();
 
     private QueryBooster()
     {
@@ -58,41 +60,59 @@ public class QueryBooster extends QueryBase
     public static Query boost(Query query, float boost)
     {
         return getQueryBuilder(query)
-                .map(queryBuilder -> boost((ObjectBuilder<? extends QueryBase>) queryBuilder, boost))
+                .flatMap(builder -> applyBoost(builder, boost))
                 .or(() -> findBoostField(query).map(boostField -> boost(boostField, query, boost)))
                 .orElse(query);
     }
 
-    private static Optional<Object> getQueryBuilder(Query query)
+    private static Optional<ObjectBuilder<?>> getQueryBuilder(Query query)
     {
-        Object originalQuery = query._get();
-        return Optional.ofNullable(originalQuery)
-                .filter(QueryVariant.class::isInstance)
-                .filter(QueryBase.class::isInstance)
-                .map(Object::getClass)
-                .filter(QueryBase.class::isAssignableFrom)
-                .flatMap(QueryBooster::findToBuilderMethod)
-                .map(method -> invokeToBuilder(method, originalQuery))
-                .filter(ObjectBuilder.class::isInstance);
+        Object variant = query._get();
+        if (variant instanceof ToCopyableBuilder<?, ?> copyable)
+        {
+            return Optional.of(copyable.toBuilder());
+        }
+        // IntervalsQuery has toBuilder() but does not implement ToCopyableBuilder.
+        if (variant instanceof IntervalsQuery intervals)
+        {
+            return Optional.of(intervals.toBuilder());
+        }
+        return Optional.empty();
     }
 
-    private static Object invokeToBuilder(Method method, Object originalQuery)
+    private static Optional<Query> applyBoost(ObjectBuilder<?> builder, float boost)
     {
+        if (builder instanceof QueryBase.AbstractBuilder<?> queryBaseBuilder)
+        {
+            queryBaseBuilder.boost(boost);
+        }
+        else if (!invokeBoostSetter(builder, boost))
+        {
+            return Optional.empty();
+        }
+        return Optional.of(((QueryVariant) builder.build()).toQuery());
+    }
+
+    private static boolean invokeBoostSetter(ObjectBuilder<?> builder, float boost)
+    {
+        // Variants outside QueryBase (e.g. TermsQuery) declare their own boost(Float).
+        Optional<Method> setter = BOOST_SETTER_CACHE.computeIfAbsent(builder.getClass(),
+                clazz -> Optional.ofNullable(ReflectionUtils.findMethod(clazz, "boost", Float.class)));
+        if (setter.isEmpty())
+        {
+            LOGGER.debug("No boost(Float) on {}; query left unboosted.", builder.getClass().getName());
+            return false;
+        }
         try
         {
-            return ReflectionUtils.invokeMethod(method, originalQuery);
+            ReflectionUtils.invokeMethod(setter.get(), builder, boost);
+            return true;
         }
-        catch (Exception e)
+        catch (RuntimeException e)
         {
-            LOGGER.debug("Failed to invoke toBuilder() on existing query to set boost field value.", e);
-            return null;
+            LOGGER.warn("Failed to set boost on {}; query left unboosted.", builder.getClass().getName(), e);
+            return false;
         }
-    }
-
-    private static Query boost(ObjectBuilder<? extends QueryBase> originalBuilder, float boost)
-    {
-        ((QueryBase.AbstractBuilder<?>) originalBuilder).boost(boost);
-        return ((QueryVariant) originalBuilder.build()).toQuery();
     }
 
     private static Query boost(Field boostField, Query query, float boost)
@@ -107,12 +127,6 @@ public class QueryBooster extends QueryBase
         }
 
         return query;
-    }
-
-    private static Optional<Method> findToBuilderMethod(Class<?> queryClass)
-    {
-        return Optional.ofNullable(
-                QUERY_TO_BUILDER_CACHE.computeIfAbsent(queryClass, clazz -> ReflectionUtils.findMethod(clazz, "toBuilder")));
     }
 
     private static Optional<Field> findBoostField(Query query)

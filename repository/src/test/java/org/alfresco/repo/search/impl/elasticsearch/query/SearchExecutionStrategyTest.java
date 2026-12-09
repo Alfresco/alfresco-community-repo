@@ -34,7 +34,7 @@ import java.util.List;
 import org.junit.Test;
 import org.opensearch.client.opensearch._types.ErrorCause;
 import org.opensearch.client.opensearch._types.OpenSearchException;
-import org.opensearch.client.opensearch._types.ShardFailure;
+import org.opensearch.client.opensearch._types.ShardSearchFailure;
 import org.opensearch.client.opensearch._types.ShardStatistics;
 import org.opensearch.client.opensearch._types.query_dsl.Query;
 import org.opensearch.client.opensearch.core.SearchResponse;
@@ -64,7 +64,7 @@ public class SearchExecutionStrategyTest
                 .timedOut(false)
                 .shards(new ShardStatistics.Builder()
                         .total(1).successful(1).skipped(0).failed(0).build())
-                .hits(h -> h.maxScore(1.0).hits(List.of()))
+                .hits(h -> h.maxScore(1.0F).hits(List.of()))
                 .build();
 
         // Should not throw
@@ -79,7 +79,7 @@ public class SearchExecutionStrategyTest
                 .type("illegal_argument_exception")
                 .reason("index.highlight.max_analyzed_offset: Highlight error")
                 .build();
-        ShardFailure failure = new ShardFailure.Builder()
+        ShardSearchFailure failure = new ShardSearchFailure.Builder()
                 .reason(cause)
                 .shard(0)
                 .build();
@@ -89,7 +89,7 @@ public class SearchExecutionStrategyTest
                 .shards(new ShardStatistics.Builder()
                         .total(1).successful(0).skipped(0).failed(1)
                         .failures(List.of(failure)).build())
-                .hits(h -> h.maxScore(1.0).hits(List.of()))
+                .hits(h -> h.maxScore(1.0F).hits(List.of()))
                 .build();
 
         try
@@ -110,7 +110,7 @@ public class SearchExecutionStrategyTest
                 .type("some_other_type")
                 .reason("some other error")
                 .build();
-        ShardFailure failure = new ShardFailure.Builder()
+        ShardSearchFailure failure = new ShardSearchFailure.Builder()
                 .reason(cause)
                 .shard(0)
                 .build();
@@ -120,7 +120,7 @@ public class SearchExecutionStrategyTest
                 .shards(new ShardStatistics.Builder()
                         .total(1).successful(0).skipped(0).failed(1)
                         .failures(List.of(failure)).build())
-                .hits(h -> h.maxScore(1.0).hits(List.of()))
+                .hits(h -> h.maxScore(1.0F).hits(List.of()))
                 .build();
 
         // Should not throw

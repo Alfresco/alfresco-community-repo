@@ -101,9 +101,7 @@ public class ElasticsearchHighlightBuilderTest
 
         Highlight highlightBuilder = elasticsearchHighlightBuilder.getHighlightBuilder(searchParameters);
 
-        HighlightField fieldA = new HighlightField.Builder().field("cm%3AfieldA").build();
-        HighlightField fieldB = new HighlightField.Builder().field("cm%3AfieldB").build();
-        assertEquals("Unexpected list of fields without pre- and postfix to highlight.", List.of(fieldA.field(), fieldB.field()), List.of(highlightBuilder.fields().keySet().stream().toList().get(0), highlightBuilder.fields().keySet().stream().toList().get(1)));
+        assertEquals("Unexpected list of fields without pre- and postfix to highlight.", List.of("cm%3AfieldA", "cm%3AfieldB"), List.of(highlightBuilder.fields().keySet().stream().toList().get(0), highlightBuilder.fields().keySet().stream().toList().get(1)));
     }
 
     @Test
@@ -134,8 +132,8 @@ public class ElasticsearchHighlightBuilderTest
 
         Highlight highlightBuilder = elasticsearchHighlightBuilder.getHighlightBuilder(searchParameters);
 
-        HighlightField fieldA = new HighlightField.Builder().field("cm%3AfieldA").preTags("(").postTags(")").build();
-        HighlightField fieldB = new HighlightField.Builder().field("cm%3AfieldB").build();
+        HighlightField fieldA = new HighlightField.Builder().preTags("(").postTags(")").build();
+        HighlightField fieldB = new HighlightField.Builder().build();
         assertTrue(highlightBuilder.preTags().isEmpty());
         assertTrue(highlightBuilder.postTags().isEmpty());
         assertEquals("Unexpected list of pre- and postfixes in fields to highlight.", List.of(fieldA.preTags().get(0), fieldA.postTags().get(0)), List.of(highlightBuilder.fields().values().stream().toList().get(0).preTags().get(0), highlightBuilder.fields().values().stream().toList().get(0).postTags().get(0)));
@@ -154,9 +152,9 @@ public class ElasticsearchHighlightBuilderTest
 
         Highlight highlightBuilder = elasticsearchHighlightBuilder.getHighlightBuilder(searchParameters);
 
-        HighlightField fieldA = new HighlightField.Builder().field("cm%3AfieldA").preTags("(").postTags(")").build();
+        HighlightField fieldA = new HighlightField.Builder().preTags("(").postTags(")").build();
 
-        HighlightField fieldB = new HighlightField.Builder().field("cm%3AfieldB").preTags("¿").postTags("?").build();
+        HighlightField fieldB = new HighlightField.Builder().preTags("¿").postTags("?").build();
 
         assertTrue(highlightBuilder.preTags().isEmpty());
         assertTrue(highlightBuilder.postTags().isEmpty());
@@ -174,11 +172,9 @@ public class ElasticsearchHighlightBuilderTest
 
         Highlight highlightBuilder = elasticsearchHighlightBuilder.getHighlightBuilder(searchParameters);
 
-        HighlightField fieldA = new HighlightField.Builder().field("cm%3AfieldA").build();
-        HighlightField fieldB = new HighlightField.Builder().field("cm%3AfieldB").build();
         assertEquals("(", highlightBuilder.preTags().get(0));
         assertEquals(")", highlightBuilder.postTags().get(0));
-        assertEquals("Unexpected list of fields without pre- and postfix to highlight.", List.of(fieldA.field(), fieldB.field()), List.of(highlightBuilder.fields().keySet().stream().toList().get(0), highlightBuilder.fields().keySet().stream().toList().get(1)));
+        assertEquals("Unexpected list of fields without pre- and postfix to highlight.", List.of("cm%3AfieldA", "cm%3AfieldB"), List.of(highlightBuilder.fields().keySet().stream().toList().get(0), highlightBuilder.fields().keySet().stream().toList().get(1)));
     }
 
     @Test
@@ -191,9 +187,9 @@ public class ElasticsearchHighlightBuilderTest
 
         Highlight highlightBuilder = elasticsearchHighlightBuilder.getHighlightBuilder(searchParameters);
 
-        HighlightField fieldA = new HighlightField.Builder().field("cm%3AfieldA").preTags(StringUtils.EMPTY).postTags(StringUtils.EMPTY).build();
+        HighlightField fieldA = new HighlightField.Builder().preTags(StringUtils.EMPTY).postTags(StringUtils.EMPTY).build();
 
-        HighlightField fieldB = new HighlightField.Builder().field("cm%3AfieldB").build();
+        HighlightField fieldB = new HighlightField.Builder().build();
 
         assertEquals("Unexpected list of fields without pre- and postfix to highlight.", List.of(fieldA.preTags().get(0), fieldA.postTags().get(0)), List.of(highlightBuilder.fields().values().stream().toList().get(0).preTags().get(0), highlightBuilder.fields().values().stream().toList().get(0).postTags().get(0)));
         assertEquals("Unexpected list of fields without pre- and postfix to highlight.", List.of(fieldB.preTags(), fieldA.postTags()), List.of(highlightBuilder.fields().values().stream().toList().get(1).preTags(), highlightBuilder.fields().values().stream().toList().get(0).postTags()));
@@ -210,11 +206,9 @@ public class ElasticsearchHighlightBuilderTest
 
         Highlight highlightBuilder = elasticsearchHighlightBuilder.getHighlightBuilder(searchParameters);
 
-        HighlightField fieldA = new HighlightField.Builder().field("cm%3AfieldA").build();
-        HighlightField fieldB = new HighlightField.Builder().field("cm%3AfieldB").build();
         assertEquals(StringUtils.EMPTY, highlightBuilder.preTags().get(0));
         assertEquals(StringUtils.EMPTY, highlightBuilder.postTags().get(0));
-        assertEquals("Unexpected list of fields without pre- and postfix to highlight.", List.of(fieldA.field(), fieldB.field()), List.of(highlightBuilder.fields().keySet().stream().toList().get(0), highlightBuilder.fields().keySet().stream().toList().get(1)));
+        assertEquals("Unexpected list of fields without pre- and postfix to highlight.", List.of("cm%3AfieldA", "cm%3AfieldB"), List.of(highlightBuilder.fields().keySet().stream().toList().get(0), highlightBuilder.fields().keySet().stream().toList().get(1)));
     }
 
     @Test
@@ -227,11 +221,9 @@ public class ElasticsearchHighlightBuilderTest
 
         Highlight highlightBuilder = elasticsearchHighlightBuilder.getHighlightBuilder(searchParameters);
 
-        HighlightField fieldA = new HighlightField.Builder().field("cm%3AfieldA").build();
-        HighlightField fieldB = new HighlightField.Builder().field("cm%3AfieldB").build();
         assertTrue(highlightBuilder.preTags().isEmpty());
         assertTrue(highlightBuilder.postTags().isEmpty());
-        assertEquals("Unexpected list of fields without pre- and postfix to highlight.", List.of(fieldA.field(), fieldB.field()), List.of(highlightBuilder.fields().keySet().stream().toList().get(0), highlightBuilder.fields().keySet().stream().toList().get(1)));
+        assertEquals("Unexpected list of fields without pre- and postfix to highlight.", List.of("cm%3AfieldA", "cm%3AfieldB"), List.of(highlightBuilder.fields().keySet().stream().toList().get(0), highlightBuilder.fields().keySet().stream().toList().get(1)));
     }
 
     @Test
@@ -243,10 +235,8 @@ public class ElasticsearchHighlightBuilderTest
 
         Highlight highlightBuilder = elasticsearchHighlightBuilder.getHighlightBuilder(searchParameters);
 
-        HighlightField fieldA = new HighlightField.Builder().field("cm%3AfieldA").build();
-        HighlightField fieldB = new HighlightField.Builder().field("cm%3AfieldB").build();
         assertEquals(5, highlightBuilder.numberOfFragments().intValue());
-        assertEquals("Unexpected list of fields without pre- and postfix to highlight.", List.of(fieldA.field(), fieldB.field()), List.of(highlightBuilder.fields().keySet().stream().toList().get(0), highlightBuilder.fields().keySet().stream().toList().get(1)));
+        assertEquals("Unexpected list of fields without pre- and postfix to highlight.", List.of("cm%3AfieldA", "cm%3AfieldB"), List.of(highlightBuilder.fields().keySet().stream().toList().get(0), highlightBuilder.fields().keySet().stream().toList().get(1)));
     }
 
     @Test
@@ -258,11 +248,59 @@ public class ElasticsearchHighlightBuilderTest
 
         Highlight highlightBuilder = elasticsearchHighlightBuilder.getHighlightBuilder(searchParameters);
 
-        HighlightField fieldA = new HighlightField.Builder().field("cm%3AfieldA").numberOfFragments(5).build();
-        HighlightField fieldB = new HighlightField.Builder().field("cm%3AfieldB").build();
+        HighlightField fieldA = new HighlightField.Builder().numberOfFragments(5).build();
+        HighlightField fieldB = new HighlightField.Builder().build();
         assertNull(highlightBuilder.numberOfFragments());
         assertEquals("Unexpected list of fields without pre- and postfix to highlight.", fieldA.numberOfFragments(), highlightBuilder.fields().values().stream().toList().get(0).numberOfFragments());
         assertEquals("Unexpected list of fields without pre- and postfix to highlight.", fieldB.numberOfFragments(), highlightBuilder.fields().values().stream().toList().get(1).numberOfFragments());
+    }
+
+    @Test
+    public void testGetHighlightBuilder_negativeGeneralSnippetCount_isOmitted()
+    {
+        given(searchParameters.getHighlight()).willReturn(generalHighlightParameters);
+        given(generalHighlightParameters.getFields()).willReturn(List.of(fieldHighlightParametersA, fieldHighlightParametersB));
+        given(generalHighlightParameters.getSnippetCount()).willReturn(-1);
+
+        Highlight highlightBuilder = elasticsearchHighlightBuilder.getHighlightBuilder(searchParameters);
+
+        assertNull(highlightBuilder.numberOfFragments());
+    }
+
+    @Test
+    public void testGetHighlightBuilder_zeroGeneralSnippetCount_isRetained()
+    {
+        given(searchParameters.getHighlight()).willReturn(generalHighlightParameters);
+        given(generalHighlightParameters.getFields()).willReturn(List.of(fieldHighlightParametersA, fieldHighlightParametersB));
+        given(generalHighlightParameters.getSnippetCount()).willReturn(0);
+
+        Highlight highlightBuilder = elasticsearchHighlightBuilder.getHighlightBuilder(searchParameters);
+
+        assertEquals(0, highlightBuilder.numberOfFragments().intValue());
+    }
+
+    @Test
+    public void testGetHighlightBuilder_negativeFieldSnippetCount_isOmitted()
+    {
+        given(searchParameters.getHighlight()).willReturn(generalHighlightParameters);
+        given(generalHighlightParameters.getFields()).willReturn(List.of(fieldHighlightParametersA, fieldHighlightParametersB));
+        given(fieldHighlightParametersA.getSnippetCount()).willReturn(-1);
+
+        Highlight highlightBuilder = elasticsearchHighlightBuilder.getHighlightBuilder(searchParameters);
+
+        assertNull(highlightBuilder.fields().get("cm%3AfieldA").numberOfFragments());
+    }
+
+    @Test
+    public void testGetHighlightBuilder_zeroFieldSnippetCount_isRetained()
+    {
+        given(searchParameters.getHighlight()).willReturn(generalHighlightParameters);
+        given(generalHighlightParameters.getFields()).willReturn(List.of(fieldHighlightParametersA, fieldHighlightParametersB));
+        given(fieldHighlightParametersA.getSnippetCount()).willReturn(0);
+
+        Highlight highlightBuilder = elasticsearchHighlightBuilder.getHighlightBuilder(searchParameters);
+
+        assertEquals(0, highlightBuilder.fields().get("cm%3AfieldA").numberOfFragments().intValue());
     }
 
     @Test
@@ -274,10 +312,8 @@ public class ElasticsearchHighlightBuilderTest
 
         Highlight highlightBuilder = elasticsearchHighlightBuilder.getHighlightBuilder(searchParameters);
 
-        HighlightField fieldA = new HighlightField.Builder().field("cm%3AfieldA").build();
-        HighlightField fieldB = new HighlightField.Builder().field("cm%3AfieldB").build();
         assertEquals(50, highlightBuilder.fragmentSize().intValue());
-        assertEquals("Unexpected list of fields without pre- and postfix to highlight.", List.of(fieldA.field(), fieldB.field()), List.of(highlightBuilder.fields().keySet().stream().toList().get(0), highlightBuilder.fields().keySet().stream().toList().get(1)));
+        assertEquals("Unexpected list of fields without pre- and postfix to highlight.", List.of("cm%3AfieldA", "cm%3AfieldB"), List.of(highlightBuilder.fields().keySet().stream().toList().get(0), highlightBuilder.fields().keySet().stream().toList().get(1)));
     }
 
     @Test
@@ -289,8 +325,8 @@ public class ElasticsearchHighlightBuilderTest
 
         Highlight highlightBuilder = elasticsearchHighlightBuilder.getHighlightBuilder(searchParameters);
 
-        HighlightField fieldA = new HighlightField.Builder().field("cm%3AfieldA").build();
-        HighlightField fieldB = new HighlightField.Builder().field("cm%3AfieldB").fragmentSize(50).build();
+        HighlightField fieldA = new HighlightField.Builder().build();
+        HighlightField fieldB = new HighlightField.Builder().fragmentSize(50).build();
         assertNull(highlightBuilder.fragmentSize());
         assertEquals("Unexpected list of fields without pre- and postfix to highlight.", fieldA.fragmentSize(), highlightBuilder.fields().values().stream().toList().get(0).fragmentSize());
         assertEquals("Unexpected list of fields without pre- and postfix to highlight.", fieldB.fragmentSize().intValue(), highlightBuilder.fields().values().stream().toList().get(1).fragmentSize().intValue());

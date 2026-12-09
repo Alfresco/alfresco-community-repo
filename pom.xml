@@ -84,8 +84,6 @@
         <dependency.mockito-core.version>5.25.0</dependency.mockito-core.version>
         <!-- Overridden to a JDK 29 compatible version by the jdk29 profile -->
         <dependency.lombok.version>1.18.38</dependency.lombok.version>
-        <!-- Extra test JVM options; set by the jdk29 profile, appended by modules with an explicit argLine -->
-        <jdk29.test.argLine></jdk29.test.argLine>
         <dependency.test-parameter-injector.version>1.18</dependency.test-parameter-injector.version>
         <dependency.assertj.version>3.27.7</dependency.assertj.version>
         <dependency.org-json.version>20260814</dependency.org-json.version>
@@ -1685,12 +1683,6 @@
                 <maven.compiler.proc>full</maven.compiler.proc>
                 <!-- Lombok 1.18.38 fails on JDK 29 -->
                 <dependency.lombok.version>1.18.48</dependency.lombok.version>
-                <!-- JDK-8393262: ReflectionFactory.newConstructorForSerialization is disabled by default, which breaks -->
-                <!-- Objenesis (used by Mockito) when mocking classes without a no-arg constructor. Test-only -->
-                <!-- workaround until Objenesis #555 is fixed. -->
-                <jdk29.test.argLine>-Djdk.reflect.allowNonSerializableConstruction=true</jdk29.test.argLine>
-                <!-- Default surefire/failsafe argLine; modules with an explicit argLine append ${jdk29.test.argLine} -->
-                <argLine>${jdk29.test.argLine}</argLine>
             </properties>
             <build>
                 <pluginManagement>

@@ -2,7 +2,7 @@
  * #%L
  * Alfresco Repository
  * %%
- * Copyright (C) 2005 - 2026 Alfresco Software Limited
+ * Copyright (C) 2026 Alfresco Software Limited
  * %%
  * This file is part of the Alfresco software. 
  * If the software was purchased under a paid Alfresco license, the terms of 
@@ -54,17 +54,7 @@ import org.alfresco.repo.content.filestore.FileContentReader;
 import org.alfresco.util.testing.category.DebugTests;
 
 /**
- * ACS-13746 Tika 4 PoC: records what the Repository's Tika-based detection returns for every file in {@code quick/}, so the results of two Tika versions can be compared.
- * <p>
- * Not part of any test suite. Run it on demand:
- *
- * <pre>
- * mvn -pl repository test -Dtest=TikaDetectionRecorderTest
- * </pre>
- *
- * The CSV is written to {@code repository/target/tika-detection.csv} (override with {@code -Dtika.detection.output=...}).
- * <p>
- * The {@link MimetypeMap} is wired as in {@code content-services-context.xml}.
+ * Records the mimetype and charset detected for every file in {@code quick/} to a CSV, to compare detection results between Tika versions.
  */
 @Category(DebugTests.class)
 public class TikaDetectionRecorderTest

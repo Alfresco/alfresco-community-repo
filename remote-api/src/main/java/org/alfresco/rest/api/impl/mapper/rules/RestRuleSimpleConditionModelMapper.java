@@ -31,8 +31,8 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
-import com.rometools.utils.Strings;
 import org.apache.commons.collections.MapUtils;
+import org.apache.commons.lang3.StringUtils;
 
 import org.alfresco.model.ContentModel;
 import org.alfresco.repo.action.ActionConditionImpl;
@@ -182,7 +182,7 @@ public class RestRuleSimpleConditionModelMapper implements RestModelMapper<Simpl
 
     private void checkStringNotBlank(final String string, final String message)
     {
-        if (Strings.isBlank(string))
+        if (StringUtils.isBlank(string))
         {
             throw new InvalidArgumentException(message);
         }

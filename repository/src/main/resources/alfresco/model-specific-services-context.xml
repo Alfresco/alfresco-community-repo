@@ -84,6 +84,9 @@
       <property name="cannedQueryDAO" ref="cannedQueryDAO"/>
       <property name="methodSecurity" ref="FileFolderService_security_list"/>
       <property name="hiddenAspect" ref="hiddenAspect"/>
+      <property name="permissionService" ref="permissionServiceImpl"/>
+      <property name="authorityService" ref="authorityService"/>
+      <property name="maxAclFilterSize" value="${system.filefolderservice.listChildren.maxAclFilterSize}"/>
    </bean>
 
    <bean name="documentLinkService" class="org.alfresco.repo.doclink.DocumentLinkServiceImpl" init-method="init">

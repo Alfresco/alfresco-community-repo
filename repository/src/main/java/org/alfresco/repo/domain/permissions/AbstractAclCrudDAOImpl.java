@@ -27,6 +27,8 @@ package org.alfresco.repo.domain.permissions;
 
 import java.io.Serializable;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -211,6 +213,25 @@ public abstract class AbstractAclCrudDAOImpl implements AclCrudDAO
     }
 
     @Override
+    public List<Acl> getAcls(List<Long> ids)
+    {
+        if (ids == null || ids.isEmpty())
+        {
+            return Collections.emptyList();
+        }
+        List<Pair<Long, AclEntity>> entityPairs = aclEntityCache.getByKeys(ids);
+        List<Acl> acls = new ArrayList<>(entityPairs.size());
+        for (Pair<Long, AclEntity> entityPair : entityPairs)
+        {
+            if (entityPair.getSecond() != null)
+            {
+                acls.add(entityPair.getSecond());
+            }
+        }
+        return acls;
+    }
+
+    @Override
     public void setCheckAclConsistency()
     {
         aclEntityTransactionalCache.setDisableSharedCacheReadForTransaction(true);
@@ -391,7 +412,15 @@ public abstract class AbstractAclCrudDAOImpl implements AclCrudDAO
         @Override
         public List<Pair<Long, AclEntity>> findByKeys(List<Long> keys)
         {
-            throw new UnsupportedOperationException("Batch lookup not supported for ACLs.");
+            List<Pair<Long, AclEntity>> results = new ArrayList<>(keys.size());
+            for (List<Long> batch : partition(keys, batchSize))
+            {
+                for (AclEntity entity : getAclEntities(batch))
+                {
+                    results.add(convertEntityToPair(entity));
+                }
+            }
+            return results;
         }
 
         public Pair<Long, AclEntity> findByValue(AclEntity value)
@@ -428,6 +457,13 @@ public abstract class AbstractAclCrudDAOImpl implements AclCrudDAO
     protected abstract AclEntity createAclEntity(AclEntity entity);
 
     protected abstract AclEntity getAclEntity(long id);
+
+    /**
+     * @param ids
+     *            ACL entity ids, at most {@link #setBatchSize(int) batchSize} of them
+     * @return the ACL entities that exist, in no particular order
+     */
+    protected abstract List<AclEntity> getAclEntities(List<Long> ids);
 
     protected abstract List<Long> getAclEntitiesThatInheritFromAcl(long idOfAcl);
 
@@ -702,6 +738,35 @@ public abstract class AbstractAclCrudDAOImpl implements AclCrudDAO
         return getAceAndAuthorityEntitiesByAcl(idOfAcl);
     }
 
+    @Override
+    public Map<Long, List<Map<String, Object>>> getAcesAndAuthoritiesByAcls(List<Long> aclIds)
+    {
+        if (aclIds == null || aclIds.isEmpty())
+        {
+            return Collections.emptyMap();
+        }
+        Map<Long, List<Map<String, Object>>> results = new HashMap<>();
+        for (List<Long> batch : partition(aclIds, batchSize))
+        {
+            for (Map<String, Object> row : getAceAndAuthorityEntitiesByAcls(batch))
+            {
+                Long aclId = (Long) row.get("aclId");
+                results.computeIfAbsent(aclId, k -> new ArrayList<>()).add(row);
+            }
+        }
+        return results;
+    }
+
+    private static <T> List<List<T>> partition(List<T> list, int size)
+    {
+        List<List<T>> batches = new ArrayList<>((list.size() + size - 1) / size);
+        for (int i = 0; i < list.size(); i += size)
+        {
+            batches.add(list.subList(i, Math.min(i + size, list.size())));
+        }
+        return batches;
+    }
+
     public int deleteAces(List<Long> aceIds)
     {
         int totalDeletedCount = 0;
@@ -746,6 +811,13 @@ public abstract class AbstractAclCrudDAOImpl implements AclCrudDAO
     protected abstract List<Ace> getAceEntitiesByAuthority(long authorityId);
 
     protected abstract List<Map<String, Object>> getAceAndAuthorityEntitiesByAcl(long idOfAcl);
+
+    /**
+     * @param aclIds
+     *            ACL entity ids, at most {@link #setBatchSize(int) batchSize} of them
+     * @return the rows of {@link #getAceAndAuthorityEntitiesByAcl(long)} for all the ACLs, each with an extra <tt>aclId</tt> entry
+     */
+    protected abstract List<Map<String, Object>> getAceAndAuthorityEntitiesByAcls(List<Long> aclIds);
 
     protected abstract int deleteAceEntities(List<Long> aceIds);
 

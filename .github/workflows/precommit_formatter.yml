@@ -35,10 +35,10 @@ jobs:
         with:
           token: ${{ steps.app-token.outputs.token }}
       # The check-format-and-headers hook runs Maven, so it needs the CI settings and credentials.
-      - uses: Alfresco/alfresco-build-tools/.github/actions/setup-java-build@89f740b969c2bbea6e99ecb57a6a68b5eb3a4342 # v19.17.0
+      - uses: Alfresco/alfresco-build-tools/.github/actions/setup-java-build@4830389c264afb68f5a973a080492f9670abda96 # v19.20.0
         with:
           java-version: "21"
-      - uses: Alfresco/alfresco-build-tools/.github/actions/cloudsmith-auth@89f740b969c2bbea6e99ecb57a6a68b5eb3a4342 # v19.17.0
+      - uses: Alfresco/alfresco-build-tools/.github/actions/cloudsmith-auth@4830389c264afb68f5a973a080492f9670abda96 # v19.20.0
         with:
           oidc-namespace: ${{ vars.CLOUDSMITH_NAMESPACE }}
       - name: Set up Python

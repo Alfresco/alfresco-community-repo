@@ -25,10 +25,13 @@
  */
 package org.alfresco.repo.event2;
 
+import java.util.HashMap;
 import java.util.Map;
 
 import org.apache.camel.ExchangePattern;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
 import org.springframework.beans.factory.InitializingBean;
 
 import org.alfresco.error.AlfrescoRuntimeException;
@@ -42,6 +45,7 @@ import org.alfresco.util.PropertyCheck;
  */
 public class Event2MessageProducer extends AbstractEventProducer implements InitializingBean
 {
+    private static final Log LOGGER = LogFactory.getLog(Event2MessageProducer.class);
 
     @Override
     public void afterPropertiesSet() throws Exception
@@ -61,6 +65,30 @@ public class Event2MessageProducer extends AbstractEventProducer implements Init
         send(this.endpoint, null, event, null);
     }
 
+    /**
+     * Sends an event with its JMS headers ({@link Event2MessageHeaders}).
+     *
+     * @param message
+     *            the event and the headers worked out when it was created
+     */
+    public void send(Event2Message message)
+    {
+        send(this.endpoint, null, message.getEvent(), new HashMap<>(message.getHeaders()));
+    }
+
+    /**
+     * Sends an event that is already JSON, e.g. read back from the Enterprise outbox, with its JMS headers.
+     *
+     * @param eventJson
+     *            the event as JSON, sent unchanged
+     * @param headers
+     *            the headers worked out when the event was created; may be {@code null}
+     */
+    public void sendJson(String eventJson, Map<String, Object> headers)
+    {
+        send(this.endpoint, null, eventJson, headers == null ? null : new HashMap<>(headers));
+    }
+
     @Override
     public void send(String endpointUri, ExchangePattern exchangePattern, Object event, Map<String, Object> headers)
     {
@@ -75,7 +103,12 @@ public class Event2MessageProducer extends AbstractEventProducer implements Init
                 exchangePattern = ExchangePattern.InOnly;
             }
 
-            this.producer.sendBodyAndHeaders(endpointUri, exchangePattern, event, this.addHeaders(headers));
+            final Map<String, Object> messageHeaders = this.addHeaders(headers);
+            if (LOGGER.isDebugEnabled())
+            {
+                LOGGER.debug("Sending event2 message to " + endpointUri + " with headers " + messageHeaders);
+            }
+            this.producer.sendBodyAndHeaders(endpointUri, exchangePattern, event, messageHeaders);
         }
         catch (Exception e)
         {

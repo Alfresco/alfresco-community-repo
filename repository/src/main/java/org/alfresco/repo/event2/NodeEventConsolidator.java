@@ -63,6 +63,7 @@ public class NodeEventConsolidator extends EventConsolidator<NodeRef, NodeResour
     private Map<QName, Serializable> propertiesBefore;
     private Map<QName, Serializable> propertiesAfter;
     private QName nodeType;
+    private Set<String> allAspectNames;
     private QName nodeTypeBefore;
     private List<String> primaryHierarchyBefore;
     private List<String> secondaryParentsBefore;
@@ -112,6 +113,7 @@ public class NodeEventConsolidator extends EventConsolidator<NodeRef, NodeResour
             this.resourceBuilder = helper.createNodeResourceBuilder(nodeRef);
             this.entityReference = nodeRef;
             this.nodeType = helper.getNodeType(nodeRef);
+            this.allAspectNames = helper.getAllAspectNames(nodeRef);
         }
     }
 
@@ -507,6 +509,14 @@ public class NodeEventConsolidator extends EventConsolidator<NodeRef, NodeResour
     public QName getEntityType()
     {
         return nodeType;
+    }
+
+    /**
+     * @return all aspects of the node, before stripping; captured together with the node type
+     */
+    public Set<String> getAllAspectNames()
+    {
+        return allAspectNames;
     }
 
     public List<QName> getAspectsAdded()

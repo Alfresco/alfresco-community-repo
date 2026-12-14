@@ -1,0 +1,936 @@
+UUIDMIX_STORE label=shape-s0-rep1 phase=after_create store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=56.9 rows=4 v7_rows=0
+UUIDMIX_STORE label=shape-s0-rep1 phase=after_create store=workspace://version2Store store_id=4 leaf_pages=222 density=67.0 rows=20001 v7_rows=0
+UUIDMIX_STORE label=shape-s0-rep1 phase=after_create store=archive://SpacesStore store_id=5 leaf_pages=1 density=96.3 rows=1 v7_rows=0
+UUIDMIX_STORE label=shape-s0-rep1 phase=after_create store=workspace://SpacesStore store_id=6 leaf_pages=160 density=71.7 rows=10727 v7_rows=0
+UUIDMIX_STORE label=shape-s0-rep1 phase=after_versions store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=85.5 rows=4 v7_rows=0
+UUIDMIX_STORE label=shape-s0-rep1 phase=after_versions store=workspace://version2Store store_id=4 leaf_pages=361 density=63.1 rows=30001 v7_rows=0
+UUIDMIX_STORE label=shape-s0-rep1 phase=after_versions store=archive://SpacesStore store_id=5 leaf_pages=1 density=84.0 rows=1 v7_rows=0
+UUIDMIX_STORE label=shape-s0-rep1 phase=after_versions store=workspace://SpacesStore store_id=6 leaf_pages=163 density=54.3 rows=10727 v7_rows=0
+UUIDMIX_STORE label=shape-s0-rep1 phase=before_delete store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=87.7 rows=4 v7_rows=0
+UUIDMIX_STORE label=shape-s0-rep1 phase=before_delete store=workspace://version2Store store_id=4 leaf_pages=371 density=66.2 rows=33001 v7_rows=0
+UUIDMIX_STORE label=shape-s0-rep1 phase=before_delete store=archive://SpacesStore store_id=5 leaf_pages=1 density=44.5 rows=1 v7_rows=0
+UUIDMIX_STORE label=shape-s0-rep1 phase=before_delete store=workspace://SpacesStore store_id=6 leaf_pages=166 density=52.7 rows=11727 v7_rows=0
+UUIDMIX_RESULT label=shape-s0-rep1 nodes=10000 create_s=124.2 version_s=95.3 copy_s=17.7 update_s=2.0 delete_s=10.1 idx_bytes=4677632 density=60.42 frag=48.94 table_bytes=10977280 all_idx_bytes=42328064 rows=45739 tup_ins=46739 tup_upd=59458 tup_hot_upd=0
+UUIDMIX_STORE label=shape-s0-rep1 phase=final store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=87.7 rows=4 v7_rows=0
+UUIDMIX_STORE label=shape-s0-rep1 phase=final store=workspace://version2Store store_id=4 leaf_pages=371 density=66.2 rows=33001 v7_rows=0
+UUIDMIX_STORE label=shape-s0-rep1 phase=final store=archive://SpacesStore store_id=5 leaf_pages=26 density=31.1 rows=1002 v7_rows=0
+UUIDMIX_STORE label=shape-s0-rep1 phase=final store=workspace://SpacesStore store_id=6 leaf_pages=166 density=52.7 rows=11727 v7_rows=0
+UUIDMIX_STORE label=shape-s1-rep1 phase=after_create store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=88.9 rows=4 v7_rows=0
+UUIDMIX_STORE label=shape-s1-rep1 phase=after_create store=workspace://version2Store store_id=4 leaf_pages=122 density=72.5 rows=20001 v7_rows=0
+UUIDMIX_STORE label=shape-s1-rep1 phase=after_create store=workspace://SpacesStore store_id=6 leaf_pages=98 density=68.6 rows=10727 v7_rows=0
+UUIDMIX_STORE label=shape-s1-rep1 phase=after_versions store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=71.3 rows=4 v7_rows=0
+UUIDMIX_STORE label=shape-s1-rep1 phase=after_versions store=workspace://version2Store store_id=4 leaf_pages=215 density=62.7 rows=30001 v7_rows=0
+UUIDMIX_STORE label=shape-s1-rep1 phase=after_versions store=workspace://SpacesStore store_id=6 leaf_pages=106 density=47.8 rows=10727 v7_rows=0
+UUIDMIX_STORE label=shape-s1-rep1 phase=before_delete store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=80.1 rows=4 v7_rows=0
+UUIDMIX_STORE label=shape-s1-rep1 phase=before_delete store=workspace://version2Store store_id=4 leaf_pages=216 density=67.8 rows=33001 v7_rows=0
+UUIDMIX_STORE label=shape-s1-rep1 phase=before_delete store=workspace://SpacesStore store_id=6 leaf_pages=106 density=49.5 rows=11727 v7_rows=0
+UUIDMIX_RESULT label=shape-s1-rep1 nodes=10000 create_s=122.0 version_s=94.2 copy_s=17.5 update_s=2.0 delete_s=9.8 idx_bytes=2826240 density=59.85 frag=51.18 table_bytes=9617408 all_idx_bytes=40452096 rows=45739 tup_ins=46739 tup_upd=59478 tup_hot_upd=0
+UUIDMIX_STORE label=shape-s1-rep1 phase=final store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=80.1 rows=4 v7_rows=0
+UUIDMIX_STORE label=shape-s1-rep1 phase=final store=workspace://version2Store store_id=4 leaf_pages=216 density=67.8 rows=33001 v7_rows=0
+UUIDMIX_STORE label=shape-s1-rep1 phase=final store=archive://SpacesStore store_id=5 leaf_pages=17 density=27.4 rows=1002 v7_rows=0
+UUIDMIX_STORE label=shape-s1-rep1 phase=final store=workspace://SpacesStore store_id=6 leaf_pages=106 density=49.5 rows=11727 v7_rows=0
+UUIDMIX_STORE label=shape-s3n-rep1 phase=after_create store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=50.6 rows=4 v7_rows=4
+UUIDMIX_STORE label=shape-s3n-rep1 phase=after_create store=workspace://version2Store store_id=4 leaf_pages=176 density=50.8 rows=20001 v7_rows=20001
+UUIDMIX_STORE label=shape-s3n-rep1 phase=after_create store=workspace://SpacesStore store_id=6 leaf_pages=114 density=51.2 rows=10727 v7_rows=10688
+UUIDMIX_STORE label=shape-s3n-rep1 phase=after_versions store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=50.6 rows=4 v7_rows=4
+UUIDMIX_STORE label=shape-s3n-rep1 phase=after_versions store=workspace://version2Store store_id=4 leaf_pages=265 density=61.2 rows=30001 v7_rows=30001
+UUIDMIX_STORE label=shape-s3n-rep1 phase=after_versions store=workspace://SpacesStore store_id=6 leaf_pages=114 density=70.5 rows=10727 v7_rows=10688
+UUIDMIX_STORE label=shape-s3n-rep1 phase=before_delete store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=50.6 rows=4 v7_rows=4
+UUIDMIX_STORE label=shape-s3n-rep1 phase=before_delete store=workspace://version2Store store_id=4 leaf_pages=291 density=50.7 rows=33001 v7_rows=33001
+UUIDMIX_STORE label=shape-s3n-rep1 phase=before_delete store=workspace://SpacesStore store_id=6 leaf_pages=129 density=40.8 rows=11727 v7_rows=11688
+UUIDMIX_RESULT label=shape-s3n-rep1 nodes=10000 create_s=121.8 version_s=93.4 copy_s=17.5 update_s=1.9 delete_s=10.9 idx_bytes=3612672 density=46.77 frag=2.29 table_bytes=9707520 all_idx_bytes=41132032 rows=45739 tup_ins=46739 tup_upd=59478 tup_hot_upd=0
+UUIDMIX_STORE label=shape-s3n-rep1 phase=final store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=50.6 rows=4 v7_rows=4
+UUIDMIX_STORE label=shape-s3n-rep1 phase=final store=workspace://version2Store store_id=4 leaf_pages=292 density=50.6 rows=33001 v7_rows=33001
+UUIDMIX_STORE label=shape-s3n-rep1 phase=final store=archive://SpacesStore store_id=5 leaf_pages=14 density=30.9 rows=1002 v7_rows=1002
+UUIDMIX_STORE label=shape-s3n-rep1 phase=final store=workspace://SpacesStore store_id=6 leaf_pages=129 density=40.8 rows=11727 v7_rows=11688
+UUIDMIX_STORE label=shape-s3low-rep1 phase=after_create store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=50.6 rows=4 v7_rows=4
+UUIDMIX_STORE label=shape-s3low-rep1 phase=after_create store=workspace://version2Store store_id=4 leaf_pages=176 density=50.9 rows=20001 v7_rows=20001
+UUIDMIX_STORE label=shape-s3low-rep1 phase=after_create store=workspace://SpacesStore store_id=6 leaf_pages=124 density=48.2 rows=10727 v7_rows=10688
+UUIDMIX_STORE label=shape-s3low-rep1 phase=after_versions store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=50.6 rows=4 v7_rows=4
+UUIDMIX_STORE label=shape-s3low-rep1 phase=after_versions store=workspace://version2Store store_id=4 leaf_pages=265 density=54.5 rows=30001 v7_rows=30001
+UUIDMIX_STORE label=shape-s3low-rep1 phase=after_versions store=workspace://SpacesStore store_id=6 leaf_pages=124 density=49.0 rows=10727 v7_rows=10688
+UUIDMIX_STORE label=shape-s3low-rep1 phase=before_delete store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=50.6 rows=4 v7_rows=4
+UUIDMIX_STORE label=shape-s3low-rep1 phase=before_delete store=workspace://version2Store store_id=4 leaf_pages=291 density=50.8 rows=33001 v7_rows=33001
+UUIDMIX_STORE label=shape-s3low-rep1 phase=before_delete store=workspace://SpacesStore store_id=6 leaf_pages=133 density=39.5 rows=11727 v7_rows=11688
+UUIDMIX_RESULT label=shape-s3low-rep1 nodes=10000 create_s=126.0 version_s=106.8 copy_s=18.6 update_s=2.0 delete_s=10.3 idx_bytes=3661824 density=46.14 frag=15.84 table_bytes=9117696 all_idx_bytes=41385984 rows=45739 tup_ins=46739 tup_upd=59521 tup_hot_upd=0
+UUIDMIX_STORE label=shape-s3low-rep1 phase=final store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=50.6 rows=4 v7_rows=4
+UUIDMIX_STORE label=shape-s3low-rep1 phase=final store=workspace://version2Store store_id=4 leaf_pages=292 density=50.6 rows=33001 v7_rows=33001
+UUIDMIX_STORE label=shape-s3low-rep1 phase=final store=archive://SpacesStore store_id=5 leaf_pages=16 density=29.2 rows=1002 v7_rows=1002
+UUIDMIX_STORE label=shape-s3low-rep1 phase=final store=workspace://SpacesStore store_id=6 leaf_pages=133 density=39.5 rows=11727 v7_rows=11688
+UUIDMIX_STORE label=shape-s1-rep2 phase=after_create store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=66.5 rows=4 v7_rows=0
+UUIDMIX_STORE label=shape-s1-rep2 phase=after_create store=workspace://version2Store store_id=4 leaf_pages=123 density=71.9 rows=20001 v7_rows=0
+UUIDMIX_STORE label=shape-s1-rep2 phase=after_create store=workspace://SpacesStore store_id=6 leaf_pages=93 density=65.4 rows=10727 v7_rows=0
+UUIDMIX_STORE label=shape-s1-rep2 phase=after_versions store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=56.3 rows=4 v7_rows=0
+UUIDMIX_STORE label=shape-s1-rep2 phase=after_versions store=workspace://version2Store store_id=4 leaf_pages=242 density=64.8 rows=30001 v7_rows=0
+UUIDMIX_STORE label=shape-s1-rep2 phase=after_versions store=workspace://SpacesStore store_id=6 leaf_pages=97 density=81.9 rows=10727 v7_rows=0
+UUIDMIX_STORE label=shape-s1-rep2 phase=before_delete store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=52.8 rows=4 v7_rows=0
+UUIDMIX_STORE label=shape-s1-rep2 phase=before_delete store=workspace://version2Store store_id=4 leaf_pages=243 density=60.5 rows=33001 v7_rows=0
+UUIDMIX_STORE label=shape-s1-rep2 phase=before_delete store=workspace://SpacesStore store_id=6 leaf_pages=98 density=53.6 rows=11727 v7_rows=0
+UUIDMIX_RESULT label=shape-s1-rep2 nodes=10000 create_s=131.7 version_s=103.1 copy_s=17.9 update_s=2.0 delete_s=11.0 idx_bytes=2965504 density=57.02 frag=49.3 table_bytes=9445376 all_idx_bytes=40435712 rows=45739 tup_ins=46739 tup_upd=59538 tup_hot_upd=0
+UUIDMIX_STORE label=shape-s1-rep2 phase=final store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=52.8 rows=4 v7_rows=0
+UUIDMIX_STORE label=shape-s1-rep2 phase=final store=workspace://version2Store store_id=4 leaf_pages=243 density=60.5 rows=33001 v7_rows=0
+UUIDMIX_STORE label=shape-s1-rep2 phase=final store=archive://SpacesStore store_id=5 leaf_pages=15 density=30.3 rows=1002 v7_rows=0
+UUIDMIX_STORE label=shape-s1-rep2 phase=final store=workspace://SpacesStore store_id=6 leaf_pages=98 density=53.6 rows=11727 v7_rows=0
+UUIDMIX_STORE label=shape-s3n-rep2 phase=after_create store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=50.6 rows=4 v7_rows=4
+UUIDMIX_STORE label=shape-s3n-rep2 phase=after_create store=workspace://version2Store store_id=4 leaf_pages=176 density=50.8 rows=20001 v7_rows=20001
+UUIDMIX_STORE label=shape-s3n-rep2 phase=after_create store=workspace://SpacesStore store_id=6 leaf_pages=113 density=55.0 rows=10727 v7_rows=10688
+UUIDMIX_STORE label=shape-s3n-rep2 phase=after_versions store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=50.6 rows=4 v7_rows=4
+UUIDMIX_STORE label=shape-s3n-rep2 phase=after_versions store=workspace://version2Store store_id=4 leaf_pages=265 density=55.9 rows=30001 v7_rows=30001
+UUIDMIX_STORE label=shape-s3n-rep2 phase=after_versions store=workspace://SpacesStore store_id=6 leaf_pages=113 density=56.4 rows=10727 v7_rows=10688
+UUIDMIX_STORE label=shape-s3n-rep2 phase=before_delete store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=50.6 rows=4 v7_rows=4
+UUIDMIX_STORE label=shape-s3n-rep2 phase=before_delete store=workspace://version2Store store_id=4 leaf_pages=291 density=50.7 rows=33001 v7_rows=33001
+UUIDMIX_STORE label=shape-s3n-rep2 phase=before_delete store=workspace://SpacesStore store_id=6 leaf_pages=128 density=41.1 rows=11727 v7_rows=11688
+UUIDMIX_RESULT label=shape-s3n-rep2 nodes=10000 create_s=138.3 version_s=107.3 copy_s=19.8 update_s=2.1 delete_s=11.0 idx_bytes=3588096 density=47.09 frag=1.85 table_bytes=9093120 all_idx_bytes=41639936 rows=45739 tup_ins=46739 tup_upd=59538 tup_hot_upd=0
+UUIDMIX_STORE label=shape-s3n-rep2 phase=final store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=50.6 rows=4 v7_rows=4
+UUIDMIX_STORE label=shape-s3n-rep2 phase=final store=workspace://version2Store store_id=4 leaf_pages=292 density=50.6 rows=33001 v7_rows=33001
+UUIDMIX_STORE label=shape-s3n-rep2 phase=final store=archive://SpacesStore store_id=5 leaf_pages=12 density=35.5 rows=1002 v7_rows=1002
+UUIDMIX_STORE label=shape-s3n-rep2 phase=final store=workspace://SpacesStore store_id=6 leaf_pages=128 density=41.1 rows=11727 v7_rows=11688
+UUIDMIX_STORE label=shape-s3low-rep2 phase=after_create store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=50.6 rows=4 v7_rows=4
+UUIDMIX_STORE label=shape-s3low-rep2 phase=after_create store=workspace://version2Store store_id=4 leaf_pages=176 density=50.9 rows=20001 v7_rows=20001
+UUIDMIX_STORE label=shape-s3low-rep2 phase=after_create store=workspace://SpacesStore store_id=6 leaf_pages=115 density=53.4 rows=10727 v7_rows=10688
+UUIDMIX_STORE label=shape-s3low-rep2 phase=after_versions store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=50.6 rows=4 v7_rows=4
+UUIDMIX_STORE label=shape-s3low-rep2 phase=after_versions store=workspace://version2Store store_id=4 leaf_pages=265 density=54.7 rows=30001 v7_rows=30001
+UUIDMIX_STORE label=shape-s3low-rep2 phase=after_versions store=workspace://SpacesStore store_id=6 leaf_pages=115 density=53.0 rows=10727 v7_rows=10688
+UUIDMIX_STORE label=shape-s3low-rep2 phase=before_delete store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=50.6 rows=4 v7_rows=4
+UUIDMIX_STORE label=shape-s3low-rep2 phase=before_delete store=workspace://version2Store store_id=4 leaf_pages=291 density=50.8 rows=33001 v7_rows=33001
+UUIDMIX_STORE label=shape-s3low-rep2 phase=before_delete store=workspace://SpacesStore store_id=6 leaf_pages=124 density=42.3 rows=11727 v7_rows=11688
+UUIDMIX_RESULT label=shape-s3low-rep2 nodes=10000 create_s=131.5 version_s=100.2 copy_s=18.7 update_s=2.1 delete_s=10.8 idx_bytes=3596288 density=46.98 frag=14.29 table_bytes=9281536 all_idx_bytes=41443328 rows=45739 tup_ins=46739 tup_upd=59581 tup_hot_upd=0
+UUIDMIX_STORE label=shape-s3low-rep2 phase=final store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=50.6 rows=4 v7_rows=4
+UUIDMIX_STORE label=shape-s3low-rep2 phase=final store=workspace://version2Store store_id=4 leaf_pages=292 density=50.6 rows=33001 v7_rows=33001
+UUIDMIX_STORE label=shape-s3low-rep2 phase=final store=archive://SpacesStore store_id=5 leaf_pages=17 density=27.5 rows=1002 v7_rows=1002
+UUIDMIX_STORE label=shape-s3low-rep2 phase=final store=workspace://SpacesStore store_id=6 leaf_pages=124 density=42.3 rows=11727 v7_rows=11688
+UUIDMIX_STORE label=shape-s0-rep2 phase=after_create store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=61.3 rows=4 v7_rows=0
+UUIDMIX_STORE label=shape-s0-rep2 phase=after_create store=workspace://version2Store store_id=4 leaf_pages=219 density=67.9 rows=20001 v7_rows=0
+UUIDMIX_STORE label=shape-s0-rep2 phase=after_create store=workspace://SpacesStore store_id=6 leaf_pages=165 density=72.5 rows=10727 v7_rows=0
+UUIDMIX_STORE label=shape-s0-rep2 phase=after_versions store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=97.9 rows=4 v7_rows=0
+UUIDMIX_STORE label=shape-s0-rep2 phase=after_versions store=workspace://version2Store store_id=4 leaf_pages=341 density=70.6 rows=30001 v7_rows=0
+UUIDMIX_STORE label=shape-s0-rep2 phase=after_versions store=workspace://SpacesStore store_id=6 leaf_pages=168 density=69.0 rows=10727 v7_rows=0
+UUIDMIX_STORE label=shape-s0-rep2 phase=before_delete store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=54.7 rows=4 v7_rows=0
+UUIDMIX_STORE label=shape-s0-rep2 phase=before_delete store=workspace://version2Store store_id=4 leaf_pages=350 density=70.2 rows=33001 v7_rows=0
+UUIDMIX_STORE label=shape-s0-rep2 phase=before_delete store=workspace://SpacesStore store_id=6 leaf_pages=170 density=51.8 rows=11727 v7_rows=0
+UUIDMIX_RESULT label=shape-s0-rep2 nodes=10000 create_s=127.5 version_s=109.3 copy_s=18.3 update_s=2.0 delete_s=10.5 idx_bytes=4521984 density=62.61 frag=49.26 table_bytes=10231808 all_idx_bytes=42401792 rows=45739 tup_ins=46739 tup_upd=59518 tup_hot_upd=0
+UUIDMIX_STORE label=shape-s0-rep2 phase=final store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=54.7 rows=4 v7_rows=0
+UUIDMIX_STORE label=shape-s0-rep2 phase=final store=workspace://version2Store store_id=4 leaf_pages=350 density=70.2 rows=33001 v7_rows=0
+UUIDMIX_STORE label=shape-s0-rep2 phase=final store=archive://SpacesStore store_id=5 leaf_pages=23 density=33.2 rows=1002 v7_rows=0
+UUIDMIX_STORE label=shape-s0-rep2 phase=final store=workspace://SpacesStore store_id=6 leaf_pages=170 density=51.8 rows=11727 v7_rows=0
+UUIDMIX_STORE label=shape-s3n-rep3 phase=after_create store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=50.6 rows=4 v7_rows=4
+UUIDMIX_STORE label=shape-s3n-rep3 phase=after_create store=workspace://version2Store store_id=4 leaf_pages=176 density=50.8 rows=20001 v7_rows=20001
+UUIDMIX_STORE label=shape-s3n-rep3 phase=after_create store=workspace://SpacesStore store_id=6 leaf_pages=113 density=53.6 rows=10727 v7_rows=10688
+UUIDMIX_STORE label=shape-s3n-rep3 phase=after_versions store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=50.6 rows=4 v7_rows=4
+UUIDMIX_STORE label=shape-s3n-rep3 phase=after_versions store=workspace://version2Store store_id=4 leaf_pages=265 density=52.6 rows=30001 v7_rows=30001
+UUIDMIX_STORE label=shape-s3n-rep3 phase=after_versions store=workspace://SpacesStore store_id=6 leaf_pages=113 density=47.5 rows=10727 v7_rows=10688
+UUIDMIX_STORE label=shape-s3n-rep3 phase=before_delete store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=50.6 rows=4 v7_rows=4
+UUIDMIX_STORE label=shape-s3n-rep3 phase=before_delete store=workspace://version2Store store_id=4 leaf_pages=291 density=50.7 rows=33001 v7_rows=33001
+UUIDMIX_STORE label=shape-s3n-rep3 phase=before_delete store=workspace://SpacesStore store_id=6 leaf_pages=128 density=41.1 rows=11727 v7_rows=11688
+UUIDMIX_RESULT label=shape-s3n-rep3 nodes=10000 create_s=127.7 version_s=95.4 copy_s=18.0 update_s=2.0 delete_s=10.0 idx_bytes=3629056 density=46.56 frag=2.51 table_bytes=9347072 all_idx_bytes=41246720 rows=45739 tup_ins=46739 tup_upd=59458 tup_hot_upd=0
+UUIDMIX_STORE label=shape-s3n-rep3 phase=final store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=50.6 rows=4 v7_rows=4
+UUIDMIX_STORE label=shape-s3n-rep3 phase=final store=workspace://version2Store store_id=4 leaf_pages=292 density=50.6 rows=33001 v7_rows=33001
+UUIDMIX_STORE label=shape-s3n-rep3 phase=final store=archive://SpacesStore store_id=5 leaf_pages=17 density=25.6 rows=1002 v7_rows=1002
+UUIDMIX_STORE label=shape-s3n-rep3 phase=final store=workspace://SpacesStore store_id=6 leaf_pages=128 density=41.1 rows=11727 v7_rows=11688
+UUIDMIX_STORE label=shape-s3low-rep3 phase=after_create store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=50.6 rows=4 v7_rows=4
+UUIDMIX_STORE label=shape-s3low-rep3 phase=after_create store=workspace://version2Store store_id=4 leaf_pages=176 density=50.9 rows=20001 v7_rows=20001
+UUIDMIX_STORE label=shape-s3low-rep3 phase=after_create store=workspace://SpacesStore store_id=6 leaf_pages=124 density=46.6 rows=10727 v7_rows=10688
+UUIDMIX_STORE label=shape-s3low-rep3 phase=after_versions store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=50.6 rows=4 v7_rows=4
+UUIDMIX_STORE label=shape-s3low-rep3 phase=after_versions store=workspace://version2Store store_id=4 leaf_pages=265 density=61.1 rows=30001 v7_rows=30001
+UUIDMIX_STORE label=shape-s3low-rep3 phase=after_versions store=workspace://SpacesStore store_id=6 leaf_pages=124 density=66.5 rows=10727 v7_rows=10688
+UUIDMIX_STORE label=shape-s3low-rep3 phase=before_delete store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=50.6 rows=4 v7_rows=4
+UUIDMIX_STORE label=shape-s3low-rep3 phase=before_delete store=workspace://version2Store store_id=4 leaf_pages=291 density=50.8 rows=33001 v7_rows=33001
+UUIDMIX_STORE label=shape-s3low-rep3 phase=before_delete store=workspace://SpacesStore store_id=6 leaf_pages=132 density=39.8 rows=11727 v7_rows=11688
+UUIDMIX_RESULT label=shape-s3low-rep3 nodes=10000 create_s=122.7 version_s=91.2 copy_s=17.2 update_s=1.9 delete_s=9.7 idx_bytes=3653632 density=46.24 frag=15.65 table_bytes=9814016 all_idx_bytes=41238528 rows=45739 tup_ins=46739 tup_upd=59481 tup_hot_upd=0
+UUIDMIX_STORE label=shape-s3low-rep3 phase=final store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=50.6 rows=4 v7_rows=4
+UUIDMIX_STORE label=shape-s3low-rep3 phase=final store=workspace://version2Store store_id=4 leaf_pages=292 density=50.6 rows=33001 v7_rows=33001
+UUIDMIX_STORE label=shape-s3low-rep3 phase=final store=archive://SpacesStore store_id=5 leaf_pages=16 density=28.8 rows=1002 v7_rows=1002
+UUIDMIX_STORE label=shape-s3low-rep3 phase=final store=workspace://SpacesStore store_id=6 leaf_pages=132 density=39.8 rows=11727 v7_rows=11688
+UUIDMIX_STORE label=shape-s0-rep3 phase=after_create store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=81.1 rows=4 v7_rows=0
+UUIDMIX_STORE label=shape-s0-rep3 phase=after_create store=workspace://version2Store store_id=4 leaf_pages=212 density=70.0 rows=20001 v7_rows=0
+UUIDMIX_STORE label=shape-s0-rep3 phase=after_create store=workspace://SpacesStore store_id=6 leaf_pages=167 density=72.9 rows=10727 v7_rows=0
+UUIDMIX_STORE label=shape-s0-rep3 phase=after_versions store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=59.1 rows=4 v7_rows=0
+UUIDMIX_STORE label=shape-s0-rep3 phase=after_versions store=workspace://version2Store store_id=4 leaf_pages=356 density=67.5 rows=30001 v7_rows=0
+UUIDMIX_STORE label=shape-s0-rep3 phase=after_versions store=workspace://SpacesStore store_id=6 leaf_pages=168 density=66.8 rows=10727 v7_rows=0
+UUIDMIX_STORE label=shape-s0-rep3 phase=before_delete store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=59.1 rows=4 v7_rows=0
+UUIDMIX_STORE label=shape-s0-rep3 phase=before_delete store=workspace://version2Store store_id=4 leaf_pages=369 density=66.6 rows=33001 v7_rows=0
+UUIDMIX_STORE label=shape-s0-rep3 phase=before_delete store=workspace://SpacesStore store_id=6 leaf_pages=169 density=52.1 rows=11727 v7_rows=0
+UUIDMIX_RESULT label=shape-s0-rep3 nodes=10000 create_s=132.6 version_s=102.9 copy_s=17.7 update_s=2.0 delete_s=10.5 idx_bytes=4718592 density=60 frag=48.77 table_bytes=10657792 all_idx_bytes=42500096 rows=45739 tup_ins=46739 tup_upd=59498 tup_hot_upd=0
+UUIDMIX_STORE label=shape-s0-rep3 phase=final store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=59.1 rows=4 v7_rows=0
+UUIDMIX_STORE label=shape-s0-rep3 phase=final store=workspace://version2Store store_id=4 leaf_pages=370 density=66.5 rows=33001 v7_rows=0
+UUIDMIX_STORE label=shape-s0-rep3 phase=final store=archive://SpacesStore store_id=5 leaf_pages=28 density=26.7 rows=1002 v7_rows=0
+UUIDMIX_STORE label=shape-s0-rep3 phase=final store=workspace://SpacesStore store_id=6 leaf_pages=169 density=52.1 rows=11727 v7_rows=0
+UUIDMIX_STORE label=shape-s1-rep3 phase=after_create store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=74.4 rows=4 v7_rows=0
+UUIDMIX_STORE label=shape-s1-rep3 phase=after_create store=workspace://version2Store store_id=4 leaf_pages=126 density=70.6 rows=20001 v7_rows=0
+UUIDMIX_STORE label=shape-s1-rep3 phase=after_create store=workspace://SpacesStore store_id=6 leaf_pages=98 density=70.7 rows=10727 v7_rows=0
+UUIDMIX_STORE label=shape-s1-rep3 phase=after_versions store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=57.7 rows=4 v7_rows=0
+UUIDMIX_STORE label=shape-s1-rep3 phase=after_versions store=workspace://version2Store store_id=4 leaf_pages=228 density=62.6 rows=30001 v7_rows=0
+UUIDMIX_STORE label=shape-s1-rep3 phase=after_versions store=workspace://SpacesStore store_id=6 leaf_pages=102 density=63.8 rows=10727 v7_rows=0
+UUIDMIX_STORE label=shape-s1-rep3 phase=before_delete store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=58.5 rows=4 v7_rows=0
+UUIDMIX_STORE label=shape-s1-rep3 phase=before_delete store=workspace://version2Store store_id=4 leaf_pages=232 density=63.4 rows=33001 v7_rows=0
+UUIDMIX_STORE label=shape-s1-rep3 phase=before_delete store=workspace://SpacesStore store_id=6 leaf_pages=103 density=50.6 rows=11727 v7_rows=0
+UUIDMIX_RESULT label=shape-s1-rep3 nodes=10000 create_s=133.2 version_s=103.6 copy_s=19.1 update_s=2.2 delete_s=11.4 idx_bytes=2899968 density=58.32 frag=50.43 table_bytes=9175040 all_idx_bytes=40648704 rows=45739 tup_ins=46739 tup_upd=59557 tup_hot_upd=0
+UUIDMIX_STORE label=shape-s1-rep3 phase=final store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=58.5 rows=4 v7_rows=0
+UUIDMIX_STORE label=shape-s1-rep3 phase=final store=workspace://version2Store store_id=4 leaf_pages=232 density=63.3 rows=33001 v7_rows=0
+UUIDMIX_STORE label=shape-s1-rep3 phase=final store=archive://SpacesStore store_id=5 leaf_pages=13 density=36.3 rows=1002 v7_rows=0
+UUIDMIX_STORE label=shape-s1-rep3 phase=final store=workspace://SpacesStore store_id=6 leaf_pages=103 density=50.6 rows=11727 v7_rows=0
+UUIDMIX_STORE label=noupd-s0-rep1 phase=after_create store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=57.7 rows=4 v7_rows=0
+UUIDMIX_STORE label=noupd-s0-rep1 phase=after_create store=workspace://SpacesStore store_id=6 leaf_pages=123 density=64.8 rows=10727 v7_rows=0
+UUIDMIX_STORE label=noupd-s0-rep1 phase=after_versions store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=57.7 rows=4 v7_rows=0
+UUIDMIX_STORE label=noupd-s0-rep1 phase=after_versions store=workspace://SpacesStore store_id=6 leaf_pages=123 density=64.8 rows=10727 v7_rows=0
+UUIDMIX_STORE label=noupd-s0-rep1 phase=before_delete store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=66.5 rows=4 v7_rows=0
+UUIDMIX_STORE label=noupd-s0-rep1 phase=before_delete store=workspace://SpacesStore store_id=6 leaf_pages=132 density=66.0 rows=11727 v7_rows=0
+UUIDMIX_RESULT label=noupd-s0-rep1 nodes=10000 create_s=22.2 version_s=0.1 copy_s=3.9 update_s=0.0 delete_s=8.7 idx_bytes=1335296 density=59.69 frag=49.06 table_bytes=3407872 all_idx_bytes=10887168 rows=12739 tup_ins=13739 tup_upd=5453 tup_hot_upd=0
+UUIDMIX_STORE label=noupd-s0-rep1 phase=final store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=42.3 rows=4 v7_rows=0
+UUIDMIX_STORE label=noupd-s0-rep1 phase=final store=archive://SpacesStore store_id=5 leaf_pages=24 density=30.7 rows=1002 v7_rows=0
+UUIDMIX_STORE label=noupd-s0-rep1 phase=final store=workspace://SpacesStore store_id=6 leaf_pages=134 density=65.3 rows=11727 v7_rows=0
+UUIDMIX_STORE label=noupd-s1-rep1 phase=after_create store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=92.6 rows=4 v7_rows=0
+UUIDMIX_STORE label=noupd-s1-rep1 phase=after_create store=workspace://SpacesStore store_id=6 leaf_pages=71 density=67.8 rows=10727 v7_rows=0
+UUIDMIX_STORE label=noupd-s1-rep1 phase=after_versions store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=92.6 rows=4 v7_rows=0
+UUIDMIX_STORE label=noupd-s1-rep1 phase=after_versions store=workspace://SpacesStore store_id=6 leaf_pages=71 density=67.8 rows=10727 v7_rows=0
+UUIDMIX_STORE label=noupd-s1-rep1 phase=before_delete store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=98.5 rows=4 v7_rows=0
+UUIDMIX_STORE label=noupd-s1-rep1 phase=before_delete store=workspace://SpacesStore store_id=6 leaf_pages=72 density=71.3 rows=11727 v7_rows=0
+UUIDMIX_RESULT label=noupd-s1-rep1 nodes=10000 create_s=22.2 version_s=0.0 copy_s=3.8 update_s=0.0 delete_s=9.0 idx_bytes=761856 density=62.26 frag=49.45 table_bytes=3031040 all_idx_bytes=10305536 rows=12739 tup_ins=13539 tup_upd=4953 tup_hot_upd=0
+UUIDMIX_STORE label=noupd-s1-rep1 phase=final store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=30.0 rows=4 v7_rows=0
+UUIDMIX_STORE label=noupd-s1-rep1 phase=final store=archive://SpacesStore store_id=5 leaf_pages=16 density=26.9 rows=1002 v7_rows=0
+UUIDMIX_STORE label=noupd-s1-rep1 phase=final store=workspace://SpacesStore store_id=6 leaf_pages=74 density=70.6 rows=11727 v7_rows=0
+UUIDMIX_STORE label=noupd-s3n-rep1 phase=after_create store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=95.9 rows=4 v7_rows=4
+UUIDMIX_STORE label=noupd-s3n-rep1 phase=after_create store=workspace://SpacesStore store_id=6 leaf_pages=94 density=51.0 rows=10727 v7_rows=10688
+UUIDMIX_STORE label=noupd-s3n-rep1 phase=after_versions store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=95.9 rows=4 v7_rows=4
+UUIDMIX_STORE label=noupd-s3n-rep1 phase=after_versions store=workspace://SpacesStore store_id=6 leaf_pages=94 density=51.0 rows=10727 v7_rows=10688
+UUIDMIX_STORE label=noupd-s3n-rep1 phase=before_delete store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=76.6 rows=4 v7_rows=4
+UUIDMIX_STORE label=noupd-s3n-rep1 phase=before_delete store=workspace://SpacesStore store_id=6 leaf_pages=103 density=50.3 rows=11727 v7_rows=11688
+UUIDMIX_RESULT label=noupd-s3n-rep1 nodes=10000 create_s=22.0 version_s=0.0 copy_s=3.8 update_s=0.0 delete_s=9.1 idx_bytes=991232 density=47.71 frag=8.4 table_bytes=3022848 all_idx_bytes=10502144 rows=12739 tup_ins=13539 tup_upd=4955 tup_hot_upd=0
+UUIDMIX_STORE label=noupd-s3n-rep1 phase=final store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=32.6 rows=4 v7_rows=4
+UUIDMIX_STORE label=noupd-s3n-rep1 phase=final store=archive://SpacesStore store_id=5 leaf_pages=14 density=32.0 rows=1002 v7_rows=1002
+UUIDMIX_STORE label=noupd-s3n-rep1 phase=final store=workspace://SpacesStore store_id=6 leaf_pages=104 density=50.3 rows=11727 v7_rows=11688
+UUIDMIX_STORE label=noupd-s3low-rep1 phase=after_create store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=90.6 rows=4 v7_rows=4
+UUIDMIX_STORE label=noupd-s3low-rep1 phase=after_create store=workspace://SpacesStore store_id=6 leaf_pages=52 density=90.2 rows=10727 v7_rows=10688
+UUIDMIX_STORE label=noupd-s3low-rep1 phase=after_versions store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=90.6 rows=4 v7_rows=4
+UUIDMIX_STORE label=noupd-s3low-rep1 phase=after_versions store=workspace://SpacesStore store_id=6 leaf_pages=52 density=90.2 rows=10727 v7_rows=10688
+UUIDMIX_STORE label=noupd-s3low-rep1 phase=before_delete store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=90.6 rows=4 v7_rows=4
+UUIDMIX_STORE label=noupd-s3low-rep1 phase=before_delete store=workspace://SpacesStore store_id=6 leaf_pages=57 density=89.9 rows=11727 v7_rows=11688
+UUIDMIX_RESULT label=noupd-s3low-rep1 nodes=10000 create_s=21.6 version_s=0.0 copy_s=3.8 update_s=0.0 delete_s=8.9 idx_bytes=647168 density=73.5 frag=14.29 table_bytes=3031040 all_idx_bytes=10149888 rows=12739 tup_ins=13739 tup_upd=5456 tup_hot_upd=0
+UUIDMIX_STORE label=noupd-s3low-rep1 phase=final store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=21.6 rows=4 v7_rows=4
+UUIDMIX_STORE label=noupd-s3low-rep1 phase=final store=archive://SpacesStore store_id=5 leaf_pages=18 density=26.5 rows=1002 v7_rows=1002
+UUIDMIX_STORE label=noupd-s3low-rep1 phase=final store=workspace://SpacesStore store_id=6 leaf_pages=58 density=89.2 rows=11727 v7_rows=11688
+UUIDMIX_STORE label=noupd-s1-rep2 phase=after_create store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=86.9 rows=4 v7_rows=0
+UUIDMIX_STORE label=noupd-s1-rep2 phase=after_create store=workspace://SpacesStore store_id=6 leaf_pages=71 density=67.8 rows=10727 v7_rows=0
+UUIDMIX_STORE label=noupd-s1-rep2 phase=after_versions store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=86.9 rows=4 v7_rows=0
+UUIDMIX_STORE label=noupd-s1-rep2 phase=after_versions store=workspace://SpacesStore store_id=6 leaf_pages=71 density=67.8 rows=10727 v7_rows=0
+UUIDMIX_STORE label=noupd-s1-rep2 phase=before_delete store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=89.7 rows=4 v7_rows=0
+UUIDMIX_STORE label=noupd-s1-rep2 phase=before_delete store=workspace://SpacesStore store_id=6 leaf_pages=72 density=71.4 rows=11727 v7_rows=0
+UUIDMIX_RESULT label=noupd-s1-rep2 nodes=10000 create_s=22.6 version_s=0.0 copy_s=3.9 update_s=0.0 delete_s=10.1 idx_bytes=753664 density=62.94 frag=50 table_bytes=3022848 all_idx_bytes=10256384 rows=12739 tup_ins=13739 tup_upd=5455 tup_hot_upd=0
+UUIDMIX_STORE label=noupd-s1-rep2 phase=final store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=33.5 rows=4 v7_rows=0
+UUIDMIX_STORE label=noupd-s1-rep2 phase=final store=archive://SpacesStore store_id=5 leaf_pages=15 density=30.7 rows=1002 v7_rows=0
+UUIDMIX_STORE label=noupd-s1-rep2 phase=final store=workspace://SpacesStore store_id=6 leaf_pages=74 density=70.1 rows=11727 v7_rows=0
+UUIDMIX_STORE label=noupd-s3n-rep2 phase=after_create store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=95.9 rows=4 v7_rows=4
+UUIDMIX_STORE label=noupd-s3n-rep2 phase=after_create store=workspace://SpacesStore store_id=6 leaf_pages=94 density=51.0 rows=10727 v7_rows=10688
+UUIDMIX_STORE label=noupd-s3n-rep2 phase=after_versions store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=95.9 rows=4 v7_rows=4
+UUIDMIX_STORE label=noupd-s3n-rep2 phase=after_versions store=workspace://SpacesStore store_id=6 leaf_pages=94 density=51.0 rows=10727 v7_rows=10688
+UUIDMIX_STORE label=noupd-s3n-rep2 phase=before_delete store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=76.6 rows=4 v7_rows=4
+UUIDMIX_STORE label=noupd-s3n-rep2 phase=before_delete store=workspace://SpacesStore store_id=6 leaf_pages=103 density=50.3 rows=11727 v7_rows=11688
+UUIDMIX_RESULT label=noupd-s3n-rep2 nodes=10000 create_s=22.1 version_s=0.0 copy_s=3.8 update_s=0.0 delete_s=8.4 idx_bytes=999424 density=47.32 frag=8.33 table_bytes=3047424 all_idx_bytes=10485760 rows=12739 tup_ins=13539 tup_upd=4933 tup_hot_upd=0
+UUIDMIX_STORE label=noupd-s3n-rep2 phase=final store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=30.9 rows=4 v7_rows=4
+UUIDMIX_STORE label=noupd-s3n-rep2 phase=final store=archive://SpacesStore store_id=5 leaf_pages=15 density=30.0 rows=1002 v7_rows=1002
+UUIDMIX_STORE label=noupd-s3n-rep2 phase=final store=workspace://SpacesStore store_id=6 leaf_pages=104 density=50.3 rows=11727 v7_rows=11688
+UUIDMIX_STORE label=noupd-s3low-rep2 phase=after_create store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=90.6 rows=4 v7_rows=4
+UUIDMIX_STORE label=noupd-s3low-rep2 phase=after_create store=workspace://SpacesStore store_id=6 leaf_pages=52 density=90.2 rows=10727 v7_rows=10688
+UUIDMIX_STORE label=noupd-s3low-rep2 phase=after_versions store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=90.6 rows=4 v7_rows=4
+UUIDMIX_STORE label=noupd-s3low-rep2 phase=after_versions store=workspace://SpacesStore store_id=6 leaf_pages=52 density=90.2 rows=10727 v7_rows=10688
+UUIDMIX_STORE label=noupd-s3low-rep2 phase=before_delete store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=90.6 rows=4 v7_rows=4
+UUIDMIX_STORE label=noupd-s3low-rep2 phase=before_delete store=workspace://SpacesStore store_id=6 leaf_pages=57 density=89.9 rows=11727 v7_rows=11688
+UUIDMIX_RESULT label=noupd-s3low-rep2 nodes=10000 create_s=22.1 version_s=0.0 copy_s=3.8 update_s=0.0 delete_s=8.4 idx_bytes=647168 density=73.5 frag=14.29 table_bytes=3031040 all_idx_bytes=10149888 rows=12739 tup_ins=13539 tup_upd=4956 tup_hot_upd=0
+UUIDMIX_STORE label=noupd-s3low-rep2 phase=final store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=21.6 rows=4 v7_rows=4
+UUIDMIX_STORE label=noupd-s3low-rep2 phase=final store=archive://SpacesStore store_id=5 leaf_pages=18 density=26.5 rows=1002 v7_rows=1002
+UUIDMIX_STORE label=noupd-s3low-rep2 phase=final store=workspace://SpacesStore store_id=6 leaf_pages=58 density=89.2 rows=11727 v7_rows=11688
+UUIDMIX_STORE label=noupd-s0-rep2 phase=after_create store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=70.8 rows=4 v7_rows=0
+UUIDMIX_STORE label=noupd-s0-rep2 phase=after_create store=workspace://SpacesStore store_id=6 leaf_pages=117 density=69.4 rows=10727 v7_rows=0
+UUIDMIX_STORE label=noupd-s0-rep2 phase=after_versions store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=70.8 rows=4 v7_rows=0
+UUIDMIX_STORE label=noupd-s0-rep2 phase=after_versions store=workspace://SpacesStore store_id=6 leaf_pages=117 density=69.4 rows=10727 v7_rows=0
+UUIDMIX_STORE label=noupd-s0-rep2 phase=before_delete store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=72.3 rows=4 v7_rows=0
+UUIDMIX_STORE label=noupd-s0-rep2 phase=before_delete store=workspace://SpacesStore store_id=6 leaf_pages=128 density=67.9 rows=11727 v7_rows=0
+UUIDMIX_RESULT label=noupd-s0-rep2 nodes=10000 create_s=21.8 version_s=0.0 copy_s=3.9 update_s=0.0 delete_s=8.4 idx_bytes=1368064 density=58.24 frag=51.53 table_bytes=3432448 all_idx_bytes=10911744 rows=12739 tup_ins=13739 tup_upd=5434 tup_hot_upd=0
+UUIDMIX_STORE label=noupd-s0-rep2 phase=final store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=48.9 rows=4 v7_rows=0
+UUIDMIX_STORE label=noupd-s0-rep2 phase=final store=archive://SpacesStore store_id=5 leaf_pages=30 density=24.8 rows=1002 v7_rows=0
+UUIDMIX_STORE label=noupd-s0-rep2 phase=final store=workspace://SpacesStore store_id=6 leaf_pages=132 density=66.2 rows=11727 v7_rows=0
+UUIDMIX_STORE label=noupd-s3n-rep3 phase=after_create store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=95.9 rows=4 v7_rows=4
+UUIDMIX_STORE label=noupd-s3n-rep3 phase=after_create store=workspace://SpacesStore store_id=6 leaf_pages=94 density=51.0 rows=10727 v7_rows=10688
+UUIDMIX_STORE label=noupd-s3n-rep3 phase=after_versions store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=95.9 rows=4 v7_rows=4
+UUIDMIX_STORE label=noupd-s3n-rep3 phase=after_versions store=workspace://SpacesStore store_id=6 leaf_pages=94 density=51.0 rows=10727 v7_rows=10688
+UUIDMIX_STORE label=noupd-s3n-rep3 phase=before_delete store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=76.6 rows=4 v7_rows=4
+UUIDMIX_STORE label=noupd-s3n-rep3 phase=before_delete store=workspace://SpacesStore store_id=6 leaf_pages=103 density=50.3 rows=11727 v7_rows=11688
+UUIDMIX_RESULT label=noupd-s3n-rep3 nodes=10000 create_s=21.9 version_s=0.0 copy_s=3.8 update_s=0.0 delete_s=8.4 idx_bytes=1007616 density=46.93 frag=9.09 table_bytes=2949120 all_idx_bytes=10526720 rows=12739 tup_ins=13739 tup_upd=5434 tup_hot_upd=0
+UUIDMIX_STORE label=noupd-s3n-rep3 phase=final store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=32.6 rows=4 v7_rows=4
+UUIDMIX_STORE label=noupd-s3n-rep3 phase=final store=archive://SpacesStore store_id=5 leaf_pages=16 density=28.1 rows=1002 v7_rows=1002
+UUIDMIX_STORE label=noupd-s3n-rep3 phase=final store=workspace://SpacesStore store_id=6 leaf_pages=104 density=50.3 rows=11727 v7_rows=11688
+UUIDMIX_STORE label=noupd-s3low-rep3 phase=after_create store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=90.6 rows=4 v7_rows=4
+UUIDMIX_STORE label=noupd-s3low-rep3 phase=after_create store=workspace://SpacesStore store_id=6 leaf_pages=52 density=90.2 rows=10727 v7_rows=10688
+UUIDMIX_STORE label=noupd-s3low-rep3 phase=after_versions store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=90.6 rows=4 v7_rows=4
+UUIDMIX_STORE label=noupd-s3low-rep3 phase=after_versions store=workspace://SpacesStore store_id=6 leaf_pages=52 density=90.2 rows=10727 v7_rows=10688
+UUIDMIX_STORE label=noupd-s3low-rep3 phase=before_delete store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=90.6 rows=4 v7_rows=4
+UUIDMIX_STORE label=noupd-s3low-rep3 phase=before_delete store=workspace://SpacesStore store_id=6 leaf_pages=57 density=89.9 rows=11727 v7_rows=11688
+UUIDMIX_RESULT label=noupd-s3low-rep3 nodes=10000 create_s=22.0 version_s=0.0 copy_s=3.8 update_s=0.0 delete_s=8.5 idx_bytes=581632 density=81.97 frag=10.14 table_bytes=2826240 all_idx_bytes=10108928 rows=12739 tup_ins=13539 tup_upd=4957 tup_hot_upd=0
+UUIDMIX_STORE label=noupd-s3low-rep3 phase=final store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=41.0 rows=4 v7_rows=4
+UUIDMIX_STORE label=noupd-s3low-rep3 phase=final store=archive://SpacesStore store_id=5 leaf_pages=10 density=44.9 rows=1002 v7_rows=1002
+UUIDMIX_STORE label=noupd-s3low-rep3 phase=final store=workspace://SpacesStore store_id=6 leaf_pages=58 density=89.2 rows=11727 v7_rows=11688
+UUIDMIX_STORE label=noupd-s0-rep3 phase=after_create store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=59.9 rows=4 v7_rows=0
+UUIDMIX_STORE label=noupd-s0-rep3 phase=after_create store=workspace://SpacesStore store_id=6 leaf_pages=116 density=69.8 rows=10727 v7_rows=0
+UUIDMIX_STORE label=noupd-s0-rep3 phase=after_versions store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=59.9 rows=4 v7_rows=0
+UUIDMIX_STORE label=noupd-s0-rep3 phase=after_versions store=workspace://SpacesStore store_id=6 leaf_pages=116 density=69.8 rows=10727 v7_rows=0
+UUIDMIX_STORE label=noupd-s0-rep3 phase=before_delete store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=65.0 rows=4 v7_rows=0
+UUIDMIX_STORE label=noupd-s0-rep3 phase=before_delete store=workspace://SpacesStore store_id=6 leaf_pages=128 density=67.9 rows=11727 v7_rows=0
+UUIDMIX_RESULT label=noupd-s0-rep3 nodes=10000 create_s=22.1 version_s=0.0 copy_s=3.9 update_s=0.0 delete_s=8.4 idx_bytes=1269760 density=62.81 frag=50.33 table_bytes=3432448 all_idx_bytes=10813440 rows=12739 tup_ins=13739 tup_upd=5454 tup_hot_upd=0
+UUIDMIX_STORE label=noupd-s0-rep3 phase=final store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=51.1 rows=4 v7_rows=0
+UUIDMIX_STORE label=noupd-s0-rep3 phase=final store=archive://SpacesStore store_id=5 leaf_pages=19 density=38.0 rows=1002 v7_rows=0
+UUIDMIX_STORE label=noupd-s0-rep3 phase=final store=workspace://SpacesStore store_id=6 leaf_pages=131 density=66.8 rows=11727 v7_rows=0
+UUIDMIX_STORE label=noupd-s1-rep3 phase=after_create store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=99.7 rows=4 v7_rows=0
+UUIDMIX_STORE label=noupd-s1-rep3 phase=after_create store=workspace://SpacesStore store_id=6 leaf_pages=67 density=71.5 rows=10727 v7_rows=0
+UUIDMIX_STORE label=noupd-s1-rep3 phase=after_versions store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=99.7 rows=4 v7_rows=0
+UUIDMIX_STORE label=noupd-s1-rep3 phase=after_versions store=workspace://SpacesStore store_id=6 leaf_pages=67 density=71.5 rows=10727 v7_rows=0
+UUIDMIX_STORE label=noupd-s1-rep3 phase=before_delete store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=54.2 rows=4 v7_rows=0
+UUIDMIX_STORE label=noupd-s1-rep3 phase=before_delete store=workspace://SpacesStore store_id=6 leaf_pages=71 density=72.9 rows=11727 v7_rows=0
+UUIDMIX_RESULT label=noupd-s1-rep3 nodes=10000 create_s=22.0 version_s=0.0 copy_s=3.8 update_s=0.0 delete_s=8.4 idx_bytes=761856 density=62.26 frag=51.65 table_bytes=3047424 all_idx_bytes=10248192 rows=12739 tup_ins=13539 tup_upd=4933 tup_hot_upd=0
+UUIDMIX_STORE label=noupd-s1-rep3 phase=final store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=46.7 rows=4 v7_rows=0
+UUIDMIX_STORE label=noupd-s1-rep3 phase=final store=archive://SpacesStore store_id=5 leaf_pages=16 density=25.9 rows=1002 v7_rows=0
+UUIDMIX_STORE label=noupd-s1-rep3 phase=final store=workspace://SpacesStore store_id=6 leaf_pages=74 density=70.6 rows=11727 v7_rows=0
+UUIDMIX_WARN split count unavailable: org.postgresql.util.PSQLException: ERROR: requested WAL segment pg_wal/000000010000000000000002 has already been removed
+UUIDMIX_PHASE label=vfull-s0-rep1 phase=create tup_ins=30020 tup_upd=20043 tup_hot_upd=0
+UUIDMIX_STORE label=vfull-s0-rep1 phase=after_create store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=50.3 rows=4 v7_rows=0
+UUIDMIX_STORE label=vfull-s0-rep1 phase=after_create store=workspace://version2Store store_id=4 leaf_pages=214 density=69.5 rows=20001 v7_rows=0
+UUIDMIX_STORE label=vfull-s0-rep1 phase=after_create store=workspace://SpacesStore store_id=6 leaf_pages=159 density=76.9 rows=10727 v7_rows=0
+UUIDMIX_PHASE label=vfull-s0-rep1 phase=versions tup_ins=40020 tup_upd=50043 tup_hot_upd=0
+UUIDMIX_STORE label=vfull-s0-rep1 phase=after_versions store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=70.1 rows=4 v7_rows=0
+UUIDMIX_STORE label=vfull-s0-rep1 phase=after_versions store=workspace://version2Store store_id=4 leaf_pages=343 density=69.8 rows=30001 v7_rows=0
+UUIDMIX_STORE label=vfull-s0-rep1 phase=after_versions store=workspace://SpacesStore store_id=6 leaf_pages=159 density=70.2 rows=10727 v7_rows=0
+UUIDMIX_PHASE label=vfull-s0-rep1 phase=copies tup_ins=44020 tup_upd=52052 tup_hot_upd=0
+UUIDMIX_PHASE label=vfull-s0-rep1 phase=updates tup_ins=44020 tup_upd=54052 tup_hot_upd=0
+UUIDMIX_STORE label=vfull-s0-rep1 phase=before_delete store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=73.8 rows=4 v7_rows=0
+UUIDMIX_STORE label=vfull-s0-rep1 phase=before_delete store=workspace://version2Store store_id=4 leaf_pages=355 density=69.2 rows=33001 v7_rows=0
+UUIDMIX_STORE label=vfull-s0-rep1 phase=before_delete store=workspace://SpacesStore store_id=6 leaf_pages=160 density=54.9 rows=11727 v7_rows=0
+UUIDMIX_PHASE label=vfull-s0-rep1 phase=deletes tup_ins=46021 tup_upd=59158 tup_hot_upd=0
+UUIDMIX_RESULT label=vfull-s0-rep1 nodes=10000 create_s=123.3 version_s=97.3 copy_s=19.4 update_s=3.7 delete_s=12.0 idx_bytes=4546560 density=62.27 frag=49.73 table_bytes=10772480 all_idx_bytes=42369024 wal_mb=944 wal_fpi=34808 wal_records=7859992 checkpoints=4 splits=542 rows=45739 tup_ins=46739 tup_upd=59498 tup_hot_upd=0
+UUIDMIX_STORE label=vfull-s0-rep1 phase=final store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=73.8 rows=4 v7_rows=0
+UUIDMIX_STORE label=vfull-s0-rep1 phase=final store=workspace://version2Store store_id=4 leaf_pages=355 density=69.2 rows=33001 v7_rows=0
+UUIDMIX_STORE label=vfull-s0-rep1 phase=final store=archive://SpacesStore store_id=5 leaf_pages=31 density=24.9 rows=1002 v7_rows=0
+UUIDMIX_STORE label=vfull-s0-rep1 phase=final store=workspace://SpacesStore store_id=6 leaf_pages=160 density=54.9 rows=11727 v7_rows=0
+UUIDMIX_PHASE label=vfull-s1-rep1 phase=create tup_ins=30022 tup_upd=20040 tup_hot_upd=0
+UUIDMIX_STORE label=vfull-s1-rep1 phase=after_create store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=53.3 rows=4 v7_rows=0
+UUIDMIX_STORE label=vfull-s1-rep1 phase=after_create store=workspace://version2Store store_id=4 leaf_pages=125 density=71.2 rows=20001 v7_rows=0
+UUIDMIX_STORE label=vfull-s1-rep1 phase=after_create store=workspace://SpacesStore store_id=6 leaf_pages=103 density=50.7 rows=10727 v7_rows=0
+UUIDMIX_PHASE label=vfull-s1-rep1 phase=versions tup_ins=40022 tup_upd=50041 tup_hot_upd=0
+UUIDMIX_STORE label=vfull-s1-rep1 phase=after_versions store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=83.2 rows=4 v7_rows=0
+UUIDMIX_STORE label=vfull-s1-rep1 phase=after_versions store=workspace://version2Store store_id=4 leaf_pages=219 density=69.7 rows=30001 v7_rows=0
+UUIDMIX_STORE label=vfull-s1-rep1 phase=after_versions store=workspace://SpacesStore store_id=6 leaf_pages=104 density=77.2 rows=10727 v7_rows=0
+UUIDMIX_PHASE label=vfull-s1-rep1 phase=copies tup_ins=44022 tup_upd=52050 tup_hot_upd=0
+UUIDMIX_PHASE label=vfull-s1-rep1 phase=updates tup_ins=44022 tup_upd=54051 tup_hot_upd=0
+UUIDMIX_STORE label=vfull-s1-rep1 phase=before_delete store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=80.5 rows=4 v7_rows=0
+UUIDMIX_STORE label=vfull-s1-rep1 phase=before_delete store=workspace://version2Store store_id=4 leaf_pages=224 density=65.5 rows=33001 v7_rows=0
+UUIDMIX_STORE label=vfull-s1-rep1 phase=before_delete store=workspace://SpacesStore store_id=6 leaf_pages=108 density=48.4 rows=11727 v7_rows=0
+UUIDMIX_PHASE label=vfull-s1-rep1 phase=deletes tup_ins=46023 tup_upd=59192 tup_hot_upd=0
+UUIDMIX_RESULT label=vfull-s1-rep1 nodes=10000 create_s=125.7 version_s=98.2 copy_s=19.3 update_s=3.7 delete_s=12.0 idx_bytes=2875392 density=58.82 frag=50.87 table_bytes=9797632 all_idx_bytes=40566784 wal_mb=966 wal_fpi=38070 wal_records=7869745 checkpoints=4 splits=341 rows=45739 tup_ins=46739 tup_upd=59518 tup_hot_upd=0
+UUIDMIX_STORE label=vfull-s1-rep1 phase=final store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=80.5 rows=4 v7_rows=0
+UUIDMIX_STORE label=vfull-s1-rep1 phase=final store=workspace://version2Store store_id=4 leaf_pages=224 density=65.5 rows=33001 v7_rows=0
+UUIDMIX_STORE label=vfull-s1-rep1 phase=final store=archive://SpacesStore store_id=5 leaf_pages=13 density=34.5 rows=1002 v7_rows=0
+UUIDMIX_STORE label=vfull-s1-rep1 phase=final store=workspace://SpacesStore store_id=6 leaf_pages=108 density=48.4 rows=11727 v7_rows=0
+UUIDMIX_PHASE label=vfull-s3low-rep1 phase=create tup_ins=30020 tup_upd=20042 tup_hot_upd=0
+UUIDMIX_STORE label=vfull-s3low-rep1 phase=after_create store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=50.6 rows=4 v7_rows=4
+UUIDMIX_STORE label=vfull-s3low-rep1 phase=after_create store=workspace://version2Store store_id=4 leaf_pages=176 density=50.9 rows=20001 v7_rows=20001
+UUIDMIX_STORE label=vfull-s3low-rep1 phase=after_create store=workspace://SpacesStore store_id=6 leaf_pages=124 density=51.3 rows=10727 v7_rows=10688
+UUIDMIX_PHASE label=vfull-s3low-rep1 phase=versions tup_ins=40020 tup_upd=50043 tup_hot_upd=0
+UUIDMIX_STORE label=vfull-s3low-rep1 phase=after_versions store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=50.6 rows=4 v7_rows=4
+UUIDMIX_STORE label=vfull-s3low-rep1 phase=after_versions store=workspace://version2Store store_id=4 leaf_pages=265 density=55.0 rows=30001 v7_rows=30001
+UUIDMIX_STORE label=vfull-s3low-rep1 phase=after_versions store=workspace://SpacesStore store_id=6 leaf_pages=124 density=50.0 rows=10727 v7_rows=10688
+UUIDMIX_PHASE label=vfull-s3low-rep1 phase=copies tup_ins=44020 tup_upd=52052 tup_hot_upd=0
+UUIDMIX_PHASE label=vfull-s3low-rep1 phase=updates tup_ins=44020 tup_upd=54053 tup_hot_upd=0
+UUIDMIX_STORE label=vfull-s3low-rep1 phase=before_delete store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=50.6 rows=4 v7_rows=4
+UUIDMIX_STORE label=vfull-s3low-rep1 phase=before_delete store=workspace://version2Store store_id=4 leaf_pages=291 density=50.8 rows=33001 v7_rows=33001
+UUIDMIX_STORE label=vfull-s3low-rep1 phase=before_delete store=workspace://SpacesStore store_id=6 leaf_pages=133 density=39.5 rows=11727 v7_rows=11688
+UUIDMIX_PHASE label=vfull-s3low-rep1 phase=deletes tup_ins=46021 tup_upd=59154 tup_hot_upd=0
+UUIDMIX_RESULT label=vfull-s3low-rep1 nodes=10000 create_s=126.5 version_s=96.7 copy_s=18.8 update_s=4.0 delete_s=11.5 idx_bytes=3653632 density=46.24 frag=15.65 table_bytes=9461760 all_idx_bytes=41492480 wal_mb=926 wal_fpi=31941 wal_records=7853763 checkpoints=4 splits=439 rows=45739 tup_ins=46739 tup_upd=59501 tup_hot_upd=0
+UUIDMIX_STORE label=vfull-s3low-rep1 phase=final store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=50.6 rows=4 v7_rows=4
+UUIDMIX_STORE label=vfull-s3low-rep1 phase=final store=workspace://version2Store store_id=4 leaf_pages=292 density=50.6 rows=33001 v7_rows=33001
+UUIDMIX_STORE label=vfull-s3low-rep1 phase=final store=archive://SpacesStore store_id=5 leaf_pages=15 density=30.9 rows=1002 v7_rows=1002
+UUIDMIX_STORE label=vfull-s3low-rep1 phase=final store=workspace://SpacesStore store_id=6 leaf_pages=133 density=39.5 rows=11727 v7_rows=11688
+UUIDMIX_PHASE label=vfull-s1-rep2 phase=create tup_ins=30020 tup_upd=20043 tup_hot_upd=0
+UUIDMIX_STORE label=vfull-s1-rep2 phase=after_create store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=92.4 rows=4 v7_rows=0
+UUIDMIX_STORE label=vfull-s1-rep2 phase=after_create store=workspace://version2Store store_id=4 leaf_pages=125 density=70.6 rows=20001 v7_rows=0
+UUIDMIX_STORE label=vfull-s1-rep2 phase=after_create store=workspace://SpacesStore store_id=6 leaf_pages=108 density=48.7 rows=10727 v7_rows=0
+UUIDMIX_PHASE label=vfull-s1-rep2 phase=versions tup_ins=40020 tup_upd=50043 tup_hot_upd=0
+UUIDMIX_STORE label=vfull-s1-rep2 phase=after_versions store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=79.6 rows=4 v7_rows=0
+UUIDMIX_STORE label=vfull-s1-rep2 phase=after_versions store=workspace://version2Store store_id=4 leaf_pages=220 density=69.4 rows=30001 v7_rows=0
+UUIDMIX_STORE label=vfull-s1-rep2 phase=after_versions store=workspace://SpacesStore store_id=6 leaf_pages=108 density=76.4 rows=10727 v7_rows=0
+UUIDMIX_PHASE label=vfull-s1-rep2 phase=copies tup_ins=44020 tup_upd=52052 tup_hot_upd=0
+UUIDMIX_PHASE label=vfull-s1-rep2 phase=updates tup_ins=44020 tup_upd=54053 tup_hot_upd=0
+UUIDMIX_STORE label=vfull-s1-rep2 phase=before_delete store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=76.6 rows=4 v7_rows=0
+UUIDMIX_STORE label=vfull-s1-rep2 phase=before_delete store=workspace://version2Store store_id=4 leaf_pages=225 density=65.1 rows=33001 v7_rows=0
+UUIDMIX_STORE label=vfull-s1-rep2 phase=before_delete store=workspace://SpacesStore store_id=6 leaf_pages=110 density=47.8 rows=11727 v7_rows=0
+UUIDMIX_PHASE label=vfull-s1-rep2 phase=deletes tup_ins=46021 tup_upd=59174 tup_hot_upd=0
+UUIDMIX_RESULT label=vfull-s1-rep2 nodes=10000 create_s=125.1 version_s=102.1 copy_s=21.0 update_s=3.8 delete_s=11.8 idx_bytes=2932736 density=57.66 frag=49.58 table_bytes=9592832 all_idx_bytes=40361984 wal_mb=968 wal_fpi=38525 wal_records=7869675 checkpoints=4 splits=349 rows=45739 tup_ins=46739 tup_upd=59518 tup_hot_upd=0
+UUIDMIX_STORE label=vfull-s1-rep2 phase=final store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=76.6 rows=4 v7_rows=0
+UUIDMIX_STORE label=vfull-s1-rep2 phase=final store=workspace://version2Store store_id=4 leaf_pages=226 density=65.0 rows=33001 v7_rows=0
+UUIDMIX_STORE label=vfull-s1-rep2 phase=final store=archive://SpacesStore store_id=5 leaf_pages=16 density=26.0 rows=1002 v7_rows=0
+UUIDMIX_STORE label=vfull-s1-rep2 phase=final store=workspace://SpacesStore store_id=6 leaf_pages=110 density=47.8 rows=11727 v7_rows=0
+UUIDMIX_PHASE label=vfull-s3low-rep2 phase=create tup_ins=30020 tup_upd=20043 tup_hot_upd=0
+UUIDMIX_STORE label=vfull-s3low-rep2 phase=after_create store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=50.6 rows=4 v7_rows=4
+UUIDMIX_STORE label=vfull-s3low-rep2 phase=after_create store=workspace://version2Store store_id=4 leaf_pages=176 density=50.9 rows=20001 v7_rows=20001
+UUIDMIX_STORE label=vfull-s3low-rep2 phase=after_create store=workspace://SpacesStore store_id=6 leaf_pages=115 density=55.3 rows=10727 v7_rows=10688
+UUIDMIX_PHASE label=vfull-s3low-rep2 phase=versions tup_ins=40020 tup_upd=50043 tup_hot_upd=0
+UUIDMIX_STORE label=vfull-s3low-rep2 phase=after_versions store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=50.6 rows=4 v7_rows=4
+UUIDMIX_STORE label=vfull-s3low-rep2 phase=after_versions store=workspace://version2Store store_id=4 leaf_pages=265 density=54.3 rows=30001 v7_rows=30001
+UUIDMIX_STORE label=vfull-s3low-rep2 phase=after_versions store=workspace://SpacesStore store_id=6 leaf_pages=115 density=52.5 rows=10727 v7_rows=10688
+UUIDMIX_PHASE label=vfull-s3low-rep2 phase=copies tup_ins=44020 tup_upd=52052 tup_hot_upd=0
+UUIDMIX_PHASE label=vfull-s3low-rep2 phase=updates tup_ins=44020 tup_upd=54053 tup_hot_upd=0
+UUIDMIX_STORE label=vfull-s3low-rep2 phase=before_delete store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=50.6 rows=4 v7_rows=4
+UUIDMIX_STORE label=vfull-s3low-rep2 phase=before_delete store=workspace://version2Store store_id=4 leaf_pages=291 density=50.8 rows=33001 v7_rows=33001
+UUIDMIX_STORE label=vfull-s3low-rep2 phase=before_delete store=workspace://SpacesStore store_id=6 leaf_pages=123 density=42.6 rows=11727 v7_rows=11688
+UUIDMIX_PHASE label=vfull-s3low-rep2 phase=deletes tup_ins=46021 tup_upd=59154 tup_hot_upd=0
+UUIDMIX_RESULT label=vfull-s3low-rep2 nodes=10000 create_s=124.8 version_s=95.2 copy_s=20.9 update_s=3.8 delete_s=11.8 idx_bytes=3604480 density=46.87 frag=14.71 table_bytes=9388032 all_idx_bytes=41385984 wal_mb=926 wal_fpi=31874 wal_records=7854697 checkpoints=4 splits=433 rows=45739 tup_ins=46739 tup_upd=59521 tup_hot_upd=0
+UUIDMIX_STORE label=vfull-s3low-rep2 phase=final store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=50.6 rows=4 v7_rows=4
+UUIDMIX_STORE label=vfull-s3low-rep2 phase=final store=workspace://version2Store store_id=4 leaf_pages=292 density=50.6 rows=33001 v7_rows=33001
+UUIDMIX_STORE label=vfull-s3low-rep2 phase=final store=archive://SpacesStore store_id=5 leaf_pages=19 density=24.6 rows=1002 v7_rows=1002
+UUIDMIX_STORE label=vfull-s3low-rep2 phase=final store=workspace://SpacesStore store_id=6 leaf_pages=123 density=42.6 rows=11727 v7_rows=11688
+UUIDMIX_PHASE label=vfull-s0-rep2 phase=create tup_ins=30020 tup_upd=20043 tup_hot_upd=0
+UUIDMIX_STORE label=vfull-s0-rep2 phase=after_create store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=58.4 rows=4 v7_rows=0
+UUIDMIX_STORE label=vfull-s0-rep2 phase=after_create store=workspace://version2Store store_id=4 leaf_pages=208 density=71.5 rows=20001 v7_rows=0
+UUIDMIX_STORE label=vfull-s0-rep2 phase=after_create store=workspace://SpacesStore store_id=6 leaf_pages=167 density=74.5 rows=10727 v7_rows=0
+UUIDMIX_PHASE label=vfull-s0-rep2 phase=versions tup_ins=40020 tup_upd=50043 tup_hot_upd=0
+UUIDMIX_STORE label=vfull-s0-rep2 phase=after_versions store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=89.2 rows=4 v7_rows=0
+UUIDMIX_STORE label=vfull-s0-rep2 phase=after_versions store=workspace://version2Store store_id=4 leaf_pages=357 density=68.4 rows=30001 v7_rows=0
+UUIDMIX_STORE label=vfull-s0-rep2 phase=after_versions store=workspace://SpacesStore store_id=6 leaf_pages=168 density=71.5 rows=10727 v7_rows=0
+UUIDMIX_PHASE label=vfull-s0-rep2 phase=copies tup_ins=44020 tup_upd=52052 tup_hot_upd=0
+UUIDMIX_PHASE label=vfull-s0-rep2 phase=updates tup_ins=44020 tup_upd=54053 tup_hot_upd=0
+UUIDMIX_STORE label=vfull-s0-rep2 phase=before_delete store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=84.0 rows=4 v7_rows=0
+UUIDMIX_STORE label=vfull-s0-rep2 phase=before_delete store=workspace://version2Store store_id=4 leaf_pages=367 density=66.9 rows=33001 v7_rows=0
+UUIDMIX_STORE label=vfull-s0-rep2 phase=before_delete store=workspace://SpacesStore store_id=6 leaf_pages=170 density=51.8 rows=11727 v7_rows=0
+UUIDMIX_PHASE label=vfull-s0-rep2 phase=deletes tup_ins=46021 tup_upd=59234 tup_hot_upd=0
+UUIDMIX_RESULT label=vfull-s0-rep2 nodes=10000 create_s=125.7 version_s=107.8 copy_s=20.8 update_s=4.0 delete_s=12.1 idx_bytes=4710400 density=60 frag=50 table_bytes=10592256 all_idx_bytes=42614784 wal_mb=967 wal_fpi=37902 wal_records=7877153 checkpoints=4 splits=561 rows=45739 tup_ins=46739 tup_upd=59558 tup_hot_upd=0
+UUIDMIX_STORE label=vfull-s0-rep2 phase=final store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=84.0 rows=4 v7_rows=0
+UUIDMIX_STORE label=vfull-s0-rep2 phase=final store=workspace://version2Store store_id=4 leaf_pages=368 density=66.8 rows=33001 v7_rows=0
+UUIDMIX_STORE label=vfull-s0-rep2 phase=final store=archive://SpacesStore store_id=5 leaf_pages=29 density=26.1 rows=1002 v7_rows=0
+UUIDMIX_STORE label=vfull-s0-rep2 phase=final store=workspace://SpacesStore store_id=6 leaf_pages=170 density=51.8 rows=11727 v7_rows=0
+UUIDMIX_PHASE label=vfull-s3low-rep3 phase=create tup_ins=30022 tup_upd=20064 tup_hot_upd=0
+UUIDMIX_STORE label=vfull-s3low-rep3 phase=after_create store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=50.6 rows=4 v7_rows=4
+UUIDMIX_STORE label=vfull-s3low-rep3 phase=after_create store=workspace://version2Store store_id=4 leaf_pages=176 density=50.9 rows=20001 v7_rows=20001
+UUIDMIX_STORE label=vfull-s3low-rep3 phase=after_create store=workspace://SpacesStore store_id=6 leaf_pages=124 density=40.3 rows=10727 v7_rows=10688
+UUIDMIX_PHASE label=vfull-s3low-rep3 phase=versions tup_ins=40022 tup_upd=50064 tup_hot_upd=0
+UUIDMIX_STORE label=vfull-s3low-rep3 phase=after_versions store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=50.6 rows=4 v7_rows=4
+UUIDMIX_STORE label=vfull-s3low-rep3 phase=after_versions store=workspace://version2Store store_id=4 leaf_pages=265 density=58.6 rows=30001 v7_rows=30001
+UUIDMIX_STORE label=vfull-s3low-rep3 phase=after_versions store=workspace://SpacesStore store_id=6 leaf_pages=124 density=59.8 rows=10727 v7_rows=10688
+UUIDMIX_PHASE label=vfull-s3low-rep3 phase=copies tup_ins=44022 tup_upd=52073 tup_hot_upd=0
+UUIDMIX_PHASE label=vfull-s3low-rep3 phase=updates tup_ins=44022 tup_upd=54074 tup_hot_upd=0
+UUIDMIX_STORE label=vfull-s3low-rep3 phase=before_delete store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=50.6 rows=4 v7_rows=4
+UUIDMIX_STORE label=vfull-s3low-rep3 phase=before_delete store=workspace://version2Store store_id=4 leaf_pages=291 density=50.8 rows=33001 v7_rows=33001
+UUIDMIX_STORE label=vfull-s3low-rep3 phase=before_delete store=workspace://SpacesStore store_id=6 leaf_pages=133 density=39.5 rows=11727 v7_rows=11688
+UUIDMIX_PHASE label=vfull-s3low-rep3 phase=deletes tup_ins=46023 tup_upd=59175 tup_hot_upd=0
+UUIDMIX_RESULT label=vfull-s3low-rep3 nodes=10000 create_s=125.3 version_s=100.8 copy_s=19.9 update_s=3.7 delete_s=11.7 idx_bytes=3645440 density=46.35 frag=15.68 table_bytes=9723904 all_idx_bytes=41205760 wal_mb=957 wal_fpi=36566 wal_records=7870204 checkpoints=4 splits=438 rows=45739 tup_ins=46739 tup_upd=59521 tup_hot_upd=0
+UUIDMIX_STORE label=vfull-s3low-rep3 phase=final store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=50.6 rows=4 v7_rows=4
+UUIDMIX_STORE label=vfull-s3low-rep3 phase=final store=workspace://version2Store store_id=4 leaf_pages=292 density=50.6 rows=33001 v7_rows=33001
+UUIDMIX_STORE label=vfull-s3low-rep3 phase=final store=archive://SpacesStore store_id=5 leaf_pages=14 density=32.8 rows=1002 v7_rows=1002
+UUIDMIX_STORE label=vfull-s3low-rep3 phase=final store=workspace://SpacesStore store_id=6 leaf_pages=133 density=39.5 rows=11727 v7_rows=11688
+UUIDMIX_PHASE label=vfull-s0-rep3 phase=create tup_ins=30020 tup_upd=20042 tup_hot_upd=0
+UUIDMIX_STORE label=vfull-s0-rep3 phase=after_create store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=68.7 rows=4 v7_rows=0
+UUIDMIX_STORE label=vfull-s0-rep3 phase=after_create store=workspace://version2Store store_id=4 leaf_pages=212 density=70.1 rows=20001 v7_rows=0
+UUIDMIX_STORE label=vfull-s0-rep3 phase=after_create store=workspace://SpacesStore store_id=6 leaf_pages=171 density=74.1 rows=10727 v7_rows=0
+UUIDMIX_PHASE label=vfull-s0-rep3 phase=versions tup_ins=40020 tup_upd=50043 tup_hot_upd=0
+UUIDMIX_STORE label=vfull-s0-rep3 phase=after_versions store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=48.9 rows=4 v7_rows=0
+UUIDMIX_STORE label=vfull-s0-rep3 phase=after_versions store=workspace://version2Store store_id=4 leaf_pages=354 density=69.1 rows=30001 v7_rows=0
+UUIDMIX_STORE label=vfull-s0-rep3 phase=after_versions store=workspace://SpacesStore store_id=6 leaf_pages=171 density=70.5 rows=10727 v7_rows=0
+UUIDMIX_PHASE label=vfull-s0-rep3 phase=copies tup_ins=44020 tup_upd=52052 tup_hot_upd=0
+UUIDMIX_PHASE label=vfull-s0-rep3 phase=updates tup_ins=44020 tup_upd=54053 tup_hot_upd=0
+UUIDMIX_STORE label=vfull-s0-rep3 phase=before_delete store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=52.5 rows=4 v7_rows=0
+UUIDMIX_STORE label=vfull-s0-rep3 phase=before_delete store=workspace://version2Store store_id=4 leaf_pages=369 density=66.7 rows=33001 v7_rows=0
+UUIDMIX_STORE label=vfull-s0-rep3 phase=before_delete store=workspace://SpacesStore store_id=6 leaf_pages=172 density=51.2 rows=11727 v7_rows=0
+UUIDMIX_PHASE label=vfull-s0-rep3 phase=deletes tup_ins=46021 tup_upd=59134 tup_hot_upd=0
+UUIDMIX_RESULT label=vfull-s0-rep3 nodes=10000 create_s=127.7 version_s=98.1 copy_s=19.1 update_s=4.0 delete_s=11.2 idx_bytes=4726784 density=59.89 frag=48.86 table_bytes=10780672 all_idx_bytes=42606592 wal_mb=967 wal_fpi=34629 wal_records=7857483 checkpoints=4 splits=564 rows=45739 tup_ins=46739 tup_upd=59478 tup_hot_upd=0
+UUIDMIX_STORE label=vfull-s0-rep3 phase=final store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=52.5 rows=4 v7_rows=0
+UUIDMIX_STORE label=vfull-s0-rep3 phase=final store=workspace://version2Store store_id=4 leaf_pages=370 density=66.5 rows=33001 v7_rows=0
+UUIDMIX_STORE label=vfull-s0-rep3 phase=final store=archive://SpacesStore store_id=5 leaf_pages=26 density=29.0 rows=1002 v7_rows=0
+UUIDMIX_STORE label=vfull-s0-rep3 phase=final store=workspace://SpacesStore store_id=6 leaf_pages=172 density=51.2 rows=11727 v7_rows=0
+UUIDMIX_PHASE label=vfull-s1-rep3 phase=create tup_ins=30020 tup_upd=20043 tup_hot_upd=0
+UUIDMIX_STORE label=vfull-s1-rep3 phase=after_create store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=61.2 rows=4 v7_rows=0
+UUIDMIX_STORE label=vfull-s1-rep3 phase=after_create store=workspace://version2Store store_id=4 leaf_pages=127 density=69.7 rows=20001 v7_rows=0
+UUIDMIX_STORE label=vfull-s1-rep3 phase=after_create store=workspace://SpacesStore store_id=6 leaf_pages=104 density=71.9 rows=10727 v7_rows=0
+UUIDMIX_PHASE label=vfull-s1-rep3 phase=versions tup_ins=40020 tup_upd=50043 tup_hot_upd=0
+UUIDMIX_STORE label=vfull-s1-rep3 phase=after_versions store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=89.3 rows=4 v7_rows=0
+UUIDMIX_STORE label=vfull-s1-rep3 phase=after_versions store=workspace://version2Store store_id=4 leaf_pages=225 density=64.4 rows=30001 v7_rows=0
+UUIDMIX_STORE label=vfull-s1-rep3 phase=after_versions store=workspace://SpacesStore store_id=6 leaf_pages=106 density=66.6 rows=10727 v7_rows=0
+UUIDMIX_PHASE label=vfull-s1-rep3 phase=copies tup_ins=44020 tup_upd=52052 tup_hot_upd=0
+UUIDMIX_PHASE label=vfull-s1-rep3 phase=updates tup_ins=44020 tup_upd=54053 tup_hot_upd=0
+UUIDMIX_STORE label=vfull-s1-rep3 phase=before_delete store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=89.3 rows=4 v7_rows=0
+UUIDMIX_STORE label=vfull-s1-rep3 phase=before_delete store=workspace://version2Store store_id=4 leaf_pages=232 density=63.1 rows=33001 v7_rows=0
+UUIDMIX_STORE label=vfull-s1-rep3 phase=before_delete store=workspace://SpacesStore store_id=6 leaf_pages=106 density=49.6 rows=11727 v7_rows=0
+UUIDMIX_PHASE label=vfull-s1-rep3 phase=deletes tup_ins=46021 tup_upd=59174 tup_hot_upd=0
+UUIDMIX_RESULT label=vfull-s1-rep3 nodes=10000 create_s=124.7 version_s=100.3 copy_s=19.6 update_s=4.0 delete_s=12.5 idx_bytes=2940928 density=57.5 frag=49.44 table_bytes=9289728 all_idx_bytes=40845312 wal_mb=965 wal_fpi=33233 wal_records=7854019 checkpoints=4 splits=350 rows=45739 tup_ins=46739 tup_upd=59518 tup_hot_upd=0
+UUIDMIX_STORE label=vfull-s1-rep3 phase=final store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=89.3 rows=4 v7_rows=0
+UUIDMIX_STORE label=vfull-s1-rep3 phase=final store=workspace://version2Store store_id=4 leaf_pages=233 density=63.0 rows=33001 v7_rows=0
+UUIDMIX_STORE label=vfull-s1-rep3 phase=final store=archive://SpacesStore store_id=5 leaf_pages=14 density=29.8 rows=1002 v7_rows=0
+UUIDMIX_STORE label=vfull-s1-rep3 phase=final store=workspace://SpacesStore store_id=6 leaf_pages=106 density=49.6 rows=11727 v7_rows=0
+UUIDMIX_PHASE label=vnone-s0-rep1 phase=create tup_ins=10020 tup_upd=29 tup_hot_upd=0
+UUIDMIX_STORE label=vnone-s0-rep1 phase=after_create store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=75.2 rows=4 v7_rows=0
+UUIDMIX_STORE label=vnone-s0-rep1 phase=after_create store=workspace://SpacesStore store_id=6 leaf_pages=118 density=67.3 rows=10727 v7_rows=0
+UUIDMIX_PHASE label=vnone-s0-rep1 phase=versions tup_ins=10020 tup_upd=29 tup_hot_upd=0
+UUIDMIX_STORE label=vnone-s0-rep1 phase=after_versions store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=75.2 rows=4 v7_rows=0
+UUIDMIX_STORE label=vnone-s0-rep1 phase=after_versions store=workspace://SpacesStore store_id=6 leaf_pages=118 density=67.3 rows=10727 v7_rows=0
+UUIDMIX_PHASE label=vnone-s0-rep1 phase=copies tup_ins=11020 tup_upd=33 tup_hot_upd=0
+UUIDMIX_PHASE label=vnone-s0-rep1 phase=updates tup_ins=11020 tup_upd=33 tup_hot_upd=0
+UUIDMIX_STORE label=vnone-s0-rep1 phase=before_delete store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=82.6 rows=4 v7_rows=0
+UUIDMIX_STORE label=vnone-s0-rep1 phase=before_delete store=workspace://SpacesStore store_id=6 leaf_pages=126 density=68.9 rows=11727 v7_rows=0
+UUIDMIX_PHASE label=vnone-s0-rep1 phase=deletes tup_ins=13021 tup_upd=5115 tup_hot_upd=0
+UUIDMIX_RESULT label=vnone-s0-rep1 nodes=10000 create_s=24.9 version_s=1.6 copy_s=5.5 update_s=1.5 delete_s=10.6 idx_bytes=1368064 density=58.24 frag=49.08 table_bytes=3448832 all_idx_bytes=10936320 wal_mb=63 wal_fpi=449 wal_records=659330 checkpoints=0 splits=154 rows=12739 tup_ins=13739 tup_upd=5439 tup_hot_upd=0
+UUIDMIX_STORE label=vnone-s0-rep1 phase=final store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=27.6 rows=4 v7_rows=0
+UUIDMIX_STORE label=vnone-s0-rep1 phase=final store=archive://SpacesStore store_id=5 leaf_pages=29 density=26.7 rows=1002 v7_rows=0
+UUIDMIX_STORE label=vnone-s0-rep1 phase=final store=workspace://SpacesStore store_id=6 leaf_pages=133 density=65.7 rows=11727 v7_rows=0
+UUIDMIX_PHASE label=vnone-s1-rep1 phase=create tup_ins=10020 tup_upd=21 tup_hot_upd=0
+UUIDMIX_STORE label=vnone-s1-rep1 phase=after_create store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=59.9 rows=4 v7_rows=0
+UUIDMIX_STORE label=vnone-s1-rep1 phase=after_create store=workspace://SpacesStore store_id=6 leaf_pages=70 density=67.6 rows=10727 v7_rows=0
+UUIDMIX_PHASE label=vnone-s1-rep1 phase=versions tup_ins=10020 tup_upd=21 tup_hot_upd=0
+UUIDMIX_STORE label=vnone-s1-rep1 phase=after_versions store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=59.9 rows=4 v7_rows=0
+UUIDMIX_STORE label=vnone-s1-rep1 phase=after_versions store=workspace://SpacesStore store_id=6 leaf_pages=70 density=67.6 rows=10727 v7_rows=0
+UUIDMIX_PHASE label=vnone-s1-rep1 phase=copies tup_ins=11020 tup_upd=25 tup_hot_upd=0
+UUIDMIX_PHASE label=vnone-s1-rep1 phase=updates tup_ins=11020 tup_upd=25 tup_hot_upd=0
+UUIDMIX_STORE label=vnone-s1-rep1 phase=before_delete store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=64.3 rows=4 v7_rows=0
+UUIDMIX_STORE label=vnone-s1-rep1 phase=before_delete store=workspace://SpacesStore store_id=6 leaf_pages=71 density=72.8 rows=11727 v7_rows=0
+UUIDMIX_PHASE label=vnone-s1-rep1 phase=deletes tup_ins=13021 tup_upd=5127 tup_hot_upd=0
+UUIDMIX_RESULT label=vnone-s1-rep1 nodes=10000 create_s=21.2 version_s=1.6 copy_s=5.4 update_s=1.5 delete_s=10.1 idx_bytes=770048 density=61.59 frag=51.09 table_bytes=3047424 all_idx_bytes=10321920 wal_mb=62 wal_fpi=432 wal_records=659471 checkpoints=0 splits=86 rows=12739 tup_ins=13739 tup_upd=5451 tup_hot_upd=0
+UUIDMIX_STORE label=vnone-s1-rep1 phase=final store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=32.6 rows=4 v7_rows=0
+UUIDMIX_STORE label=vnone-s1-rep1 phase=final store=archive://SpacesStore store_id=5 leaf_pages=15 density=29.1 rows=1002 v7_rows=0
+UUIDMIX_STORE label=vnone-s1-rep1 phase=final store=workspace://SpacesStore store_id=6 leaf_pages=76 density=68.7 rows=11727 v7_rows=0
+UUIDMIX_PHASE label=vnone-s3low-rep1 phase=create tup_ins=10020 tup_upd=22 tup_hot_upd=0
+UUIDMIX_STORE label=vnone-s3low-rep1 phase=after_create store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=90.6 rows=4 v7_rows=4
+UUIDMIX_STORE label=vnone-s3low-rep1 phase=after_create store=workspace://SpacesStore store_id=6 leaf_pages=52 density=90.2 rows=10727 v7_rows=10688
+UUIDMIX_PHASE label=vnone-s3low-rep1 phase=versions tup_ins=10020 tup_upd=22 tup_hot_upd=0
+UUIDMIX_STORE label=vnone-s3low-rep1 phase=after_versions store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=90.6 rows=4 v7_rows=4
+UUIDMIX_STORE label=vnone-s3low-rep1 phase=after_versions store=workspace://SpacesStore store_id=6 leaf_pages=52 density=90.2 rows=10727 v7_rows=10688
+UUIDMIX_PHASE label=vnone-s3low-rep1 phase=copies tup_ins=11020 tup_upd=25 tup_hot_upd=0
+UUIDMIX_PHASE label=vnone-s3low-rep1 phase=updates tup_ins=11020 tup_upd=25 tup_hot_upd=0
+UUIDMIX_STORE label=vnone-s3low-rep1 phase=before_delete store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=90.6 rows=4 v7_rows=4
+UUIDMIX_STORE label=vnone-s3low-rep1 phase=before_delete store=workspace://SpacesStore store_id=6 leaf_pages=57 density=89.9 rows=11727 v7_rows=11688
+UUIDMIX_PHASE label=vnone-s3low-rep1 phase=deletes tup_ins=13021 tup_upd=5107 tup_hot_upd=0
+UUIDMIX_RESULT label=vnone-s3low-rep1 nodes=10000 create_s=21.4 version_s=1.6 copy_s=5.4 update_s=1.5 delete_s=10.3 idx_bytes=647168 density=73.5 frag=14.29 table_bytes=3031040 all_idx_bytes=10149888 wal_mb=62 wal_fpi=401 wal_records=658903 checkpoints=0 splits=73 rows=12739 tup_ins=13739 tup_upd=5454 tup_hot_upd=0
+UUIDMIX_STORE label=vnone-s3low-rep1 phase=final store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=21.6 rows=4 v7_rows=4
+UUIDMIX_STORE label=vnone-s3low-rep1 phase=final store=archive://SpacesStore store_id=5 leaf_pages=18 density=26.5 rows=1002 v7_rows=1002
+UUIDMIX_STORE label=vnone-s3low-rep1 phase=final store=workspace://SpacesStore store_id=6 leaf_pages=58 density=89.2 rows=11727 v7_rows=11688
+UUIDMIX_PHASE label=vnone-s1-rep2 phase=create tup_ins=10020 tup_upd=22 tup_hot_upd=0
+UUIDMIX_STORE label=vnone-s1-rep2 phase=after_create store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=57.2 rows=4 v7_rows=0
+UUIDMIX_STORE label=vnone-s1-rep2 phase=after_create store=workspace://SpacesStore store_id=6 leaf_pages=70 density=67.6 rows=10727 v7_rows=0
+UUIDMIX_PHASE label=vnone-s1-rep2 phase=versions tup_ins=10020 tup_upd=22 tup_hot_upd=0
+UUIDMIX_STORE label=vnone-s1-rep2 phase=after_versions store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=57.2 rows=4 v7_rows=0
+UUIDMIX_STORE label=vnone-s1-rep2 phase=after_versions store=workspace://SpacesStore store_id=6 leaf_pages=70 density=67.6 rows=10727 v7_rows=0
+UUIDMIX_PHASE label=vnone-s1-rep2 phase=copies tup_ins=11020 tup_upd=26 tup_hot_upd=0
+UUIDMIX_PHASE label=vnone-s1-rep2 phase=updates tup_ins=11020 tup_upd=26 tup_hot_upd=0
+UUIDMIX_STORE label=vnone-s1-rep2 phase=before_delete store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=63.8 rows=4 v7_rows=0
+UUIDMIX_STORE label=vnone-s1-rep2 phase=before_delete store=workspace://SpacesStore store_id=6 leaf_pages=73 density=70.8 rows=11727 v7_rows=0
+UUIDMIX_PHASE label=vnone-s1-rep2 phase=deletes tup_ins=13021 tup_upd=5108 tup_hot_upd=0
+UUIDMIX_RESULT label=vnone-s1-rep2 nodes=10000 create_s=21.3 version_s=1.6 copy_s=5.5 update_s=1.5 delete_s=10.4 idx_bytes=761856 density=62.26 frag=49.45 table_bytes=3047424 all_idx_bytes=10297344 wal_mb=62 wal_fpi=431 wal_records=659032 checkpoints=0 splits=86 rows=12739 tup_ins=13739 tup_upd=5432 tup_hot_upd=0
+UUIDMIX_STORE label=vnone-s1-rep2 phase=final store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=35.3 rows=4 v7_rows=0
+UUIDMIX_STORE label=vnone-s1-rep2 phase=final store=archive://SpacesStore store_id=5 leaf_pages=13 density=33.2 rows=1002 v7_rows=0
+UUIDMIX_STORE label=vnone-s1-rep2 phase=final store=workspace://SpacesStore store_id=6 leaf_pages=77 density=67.8 rows=11727 v7_rows=0
+UUIDMIX_PHASE label=vnone-s3low-rep2 phase=create tup_ins=10020 tup_upd=23 tup_hot_upd=0
+UUIDMIX_STORE label=vnone-s3low-rep2 phase=after_create store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=90.6 rows=4 v7_rows=4
+UUIDMIX_STORE label=vnone-s3low-rep2 phase=after_create store=workspace://SpacesStore store_id=6 leaf_pages=52 density=90.2 rows=10727 v7_rows=10688
+UUIDMIX_PHASE label=vnone-s3low-rep2 phase=versions tup_ins=10020 tup_upd=23 tup_hot_upd=0
+UUIDMIX_STORE label=vnone-s3low-rep2 phase=after_versions store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=90.6 rows=4 v7_rows=4
+UUIDMIX_STORE label=vnone-s3low-rep2 phase=after_versions store=workspace://SpacesStore store_id=6 leaf_pages=52 density=90.2 rows=10727 v7_rows=10688
+UUIDMIX_PHASE label=vnone-s3low-rep2 phase=copies tup_ins=11020 tup_upd=27 tup_hot_upd=0
+UUIDMIX_PHASE label=vnone-s3low-rep2 phase=updates tup_ins=11020 tup_upd=27 tup_hot_upd=0
+UUIDMIX_STORE label=vnone-s3low-rep2 phase=before_delete store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=90.6 rows=4 v7_rows=4
+UUIDMIX_STORE label=vnone-s3low-rep2 phase=before_delete store=workspace://SpacesStore store_id=6 leaf_pages=57 density=89.9 rows=11727 v7_rows=11688
+UUIDMIX_PHASE label=vnone-s3low-rep2 phase=deletes tup_ins=13021 tup_upd=5108 tup_hot_upd=0
+UUIDMIX_RESULT label=vnone-s3low-rep2 nodes=10000 create_s=21.4 version_s=1.6 copy_s=5.4 update_s=1.5 delete_s=10.5 idx_bytes=647168 density=73.5 frag=14.29 table_bytes=3031040 all_idx_bytes=10149888 wal_mb=62 wal_fpi=401 wal_records=658944 checkpoints=0 splits=73 rows=12739 tup_ins=13739 tup_upd=5455 tup_hot_upd=0
+UUIDMIX_STORE label=vnone-s3low-rep2 phase=final store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=21.6 rows=4 v7_rows=4
+UUIDMIX_STORE label=vnone-s3low-rep2 phase=final store=archive://SpacesStore store_id=5 leaf_pages=18 density=26.5 rows=1002 v7_rows=1002
+UUIDMIX_STORE label=vnone-s3low-rep2 phase=final store=workspace://SpacesStore store_id=6 leaf_pages=58 density=89.2 rows=11727 v7_rows=11688
+UUIDMIX_PHASE label=vnone-s0-rep2 phase=create tup_ins=10020 tup_upd=22 tup_hot_upd=0
+UUIDMIX_STORE label=vnone-s0-rep2 phase=after_create store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=98.7 rows=4 v7_rows=0
+UUIDMIX_STORE label=vnone-s0-rep2 phase=after_create store=workspace://SpacesStore store_id=6 leaf_pages=113 density=70.0 rows=10727 v7_rows=0
+UUIDMIX_PHASE label=vnone-s0-rep2 phase=versions tup_ins=10020 tup_upd=22 tup_hot_upd=0
+UUIDMIX_STORE label=vnone-s0-rep2 phase=after_versions store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=98.7 rows=4 v7_rows=0
+UUIDMIX_STORE label=vnone-s0-rep2 phase=after_versions store=workspace://SpacesStore store_id=6 leaf_pages=113 density=70.0 rows=10727 v7_rows=0
+UUIDMIX_PHASE label=vnone-s0-rep2 phase=copies tup_ins=11020 tup_upd=26 tup_hot_upd=0
+UUIDMIX_PHASE label=vnone-s0-rep2 phase=updates tup_ins=11020 tup_upd=26 tup_hot_upd=0
+UUIDMIX_STORE label=vnone-s0-rep2 phase=before_delete store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=53.3 rows=4 v7_rows=0
+UUIDMIX_STORE label=vnone-s0-rep2 phase=before_delete store=workspace://SpacesStore store_id=6 leaf_pages=126 density=69.1 rows=11727 v7_rows=0
+UUIDMIX_PHASE label=vnone-s0-rep2 phase=deletes tup_ins=13021 tup_upd=5128 tup_hot_upd=0
+UUIDMIX_RESULT label=vnone-s0-rep2 nodes=10000 create_s=21.1 version_s=1.6 copy_s=5.4 update_s=1.5 delete_s=10.3 idx_bytes=1294336 density=61.6 frag=50 table_bytes=3465216 all_idx_bytes=10870784 wal_mb=63 wal_fpi=441 wal_records=659642 checkpoints=0 splits=145 rows=12739 tup_ins=13739 tup_upd=5452 tup_hot_upd=0
+UUIDMIX_STORE label=vnone-s0-rep2 phase=final store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=37.2 rows=4 v7_rows=0
+UUIDMIX_STORE label=vnone-s0-rep2 phase=final store=archive://SpacesStore store_id=5 leaf_pages=21 density=34.8 rows=1002 v7_rows=0
+UUIDMIX_STORE label=vnone-s0-rep2 phase=final store=workspace://SpacesStore store_id=6 leaf_pages=132 density=66.3 rows=11727 v7_rows=0
+UUIDMIX_PHASE label=vnone-s3low-rep3 phase=create tup_ins=10022 tup_upd=46 tup_hot_upd=0
+UUIDMIX_STORE label=vnone-s3low-rep3 phase=after_create store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=90.6 rows=4 v7_rows=4
+UUIDMIX_STORE label=vnone-s3low-rep3 phase=after_create store=workspace://SpacesStore store_id=6 leaf_pages=52 density=90.2 rows=10727 v7_rows=10688
+UUIDMIX_PHASE label=vnone-s3low-rep3 phase=versions tup_ins=10022 tup_upd=46 tup_hot_upd=0
+UUIDMIX_STORE label=vnone-s3low-rep3 phase=after_versions store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=90.6 rows=4 v7_rows=4
+UUIDMIX_STORE label=vnone-s3low-rep3 phase=after_versions store=workspace://SpacesStore store_id=6 leaf_pages=52 density=90.2 rows=10727 v7_rows=10688
+UUIDMIX_PHASE label=vnone-s3low-rep3 phase=copies tup_ins=11022 tup_upd=49 tup_hot_upd=0
+UUIDMIX_PHASE label=vnone-s3low-rep3 phase=updates tup_ins=11022 tup_upd=49 tup_hot_upd=0
+UUIDMIX_STORE label=vnone-s3low-rep3 phase=before_delete store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=90.6 rows=4 v7_rows=4
+UUIDMIX_STORE label=vnone-s3low-rep3 phase=before_delete store=workspace://SpacesStore store_id=6 leaf_pages=57 density=89.9 rows=11727 v7_rows=11688
+UUIDMIX_PHASE label=vnone-s3low-rep3 phase=deletes tup_ins=13023 tup_upd=5131 tup_hot_upd=0
+UUIDMIX_RESULT label=vnone-s3low-rep3 nodes=10000 create_s=21.3 version_s=1.6 copy_s=5.6 update_s=1.5 delete_s=10.1 idx_bytes=647168 density=73.5 frag=14.29 table_bytes=3031040 all_idx_bytes=10149888 wal_mb=62 wal_fpi=471 wal_records=659781 checkpoints=0 splits=73 rows=12739 tup_ins=13739 tup_upd=5457 tup_hot_upd=0
+UUIDMIX_STORE label=vnone-s3low-rep3 phase=final store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=21.6 rows=4 v7_rows=4
+UUIDMIX_STORE label=vnone-s3low-rep3 phase=final store=archive://SpacesStore store_id=5 leaf_pages=18 density=26.5 rows=1002 v7_rows=1002
+UUIDMIX_STORE label=vnone-s3low-rep3 phase=final store=workspace://SpacesStore store_id=6 leaf_pages=58 density=89.2 rows=11727 v7_rows=11688
+UUIDMIX_PHASE label=vnone-s0-rep3 phase=create tup_ins=10020 tup_upd=21 tup_hot_upd=0
+UUIDMIX_STORE label=vnone-s0-rep3 phase=after_create store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=60.6 rows=4 v7_rows=0
+UUIDMIX_STORE label=vnone-s0-rep3 phase=after_create store=workspace://SpacesStore store_id=6 leaf_pages=115 density=69.1 rows=10727 v7_rows=0
+UUIDMIX_PHASE label=vnone-s0-rep3 phase=versions tup_ins=10020 tup_upd=21 tup_hot_upd=0
+UUIDMIX_STORE label=vnone-s0-rep3 phase=after_versions store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=60.6 rows=4 v7_rows=0
+UUIDMIX_STORE label=vnone-s0-rep3 phase=after_versions store=workspace://SpacesStore store_id=6 leaf_pages=115 density=69.1 rows=10727 v7_rows=0
+UUIDMIX_PHASE label=vnone-s0-rep3 phase=copies tup_ins=11020 tup_upd=25 tup_hot_upd=0
+UUIDMIX_PHASE label=vnone-s0-rep3 phase=updates tup_ins=11020 tup_upd=25 tup_hot_upd=0
+UUIDMIX_STORE label=vnone-s0-rep3 phase=before_delete store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=67.9 rows=4 v7_rows=0
+UUIDMIX_STORE label=vnone-s0-rep3 phase=before_delete store=workspace://SpacesStore store_id=6 leaf_pages=128 density=67.9 rows=11727 v7_rows=0
+UUIDMIX_PHASE label=vnone-s0-rep3 phase=deletes tup_ins=13021 tup_upd=5126 tup_hot_upd=0
+UUIDMIX_RESULT label=vnone-s0-rep3 nodes=10000 create_s=21.0 version_s=1.6 copy_s=5.3 update_s=1.5 delete_s=10.2 idx_bytes=1318912 density=60.44 frag=50.96 table_bytes=3440640 all_idx_bytes=10895360 wal_mb=63 wal_fpi=470 wal_records=659735 checkpoints=0 splits=149 rows=12739 tup_ins=13739 tup_upd=5450 tup_hot_upd=0
+UUIDMIX_STORE label=vnone-s0-rep3 phase=final store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=22.5 rows=4 v7_rows=0
+UUIDMIX_STORE label=vnone-s0-rep3 phase=final store=archive://SpacesStore store_id=5 leaf_pages=24 density=31.6 rows=1002 v7_rows=0
+UUIDMIX_STORE label=vnone-s0-rep3 phase=final store=workspace://SpacesStore store_id=6 leaf_pages=132 density=66.2 rows=11727 v7_rows=0
+UUIDMIX_PHASE label=vnone-s1-rep3 phase=create tup_ins=10020 tup_upd=22 tup_hot_upd=0
+UUIDMIX_STORE label=vnone-s1-rep3 phase=after_create store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=56.8 rows=4 v7_rows=0
+UUIDMIX_STORE label=vnone-s1-rep3 phase=after_create store=workspace://SpacesStore store_id=6 leaf_pages=72 density=65.7 rows=10727 v7_rows=0
+UUIDMIX_PHASE label=vnone-s1-rep3 phase=versions tup_ins=10020 tup_upd=22 tup_hot_upd=0
+UUIDMIX_STORE label=vnone-s1-rep3 phase=after_versions store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=56.8 rows=4 v7_rows=0
+UUIDMIX_STORE label=vnone-s1-rep3 phase=after_versions store=workspace://SpacesStore store_id=6 leaf_pages=72 density=65.7 rows=10727 v7_rows=0
+UUIDMIX_PHASE label=vnone-s1-rep3 phase=copies tup_ins=11020 tup_upd=26 tup_hot_upd=0
+UUIDMIX_PHASE label=vnone-s1-rep3 phase=updates tup_ins=11020 tup_upd=26 tup_hot_upd=0
+UUIDMIX_STORE label=vnone-s1-rep3 phase=before_delete store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=62.5 rows=4 v7_rows=0
+UUIDMIX_STORE label=vnone-s1-rep3 phase=before_delete store=workspace://SpacesStore store_id=6 leaf_pages=76 density=68.1 rows=11727 v7_rows=0
+UUIDMIX_PHASE label=vnone-s1-rep3 phase=deletes tup_ins=13021 tup_upd=5127 tup_hot_upd=0
+UUIDMIX_RESULT label=vnone-s1-rep3 nodes=10000 create_s=21.2 version_s=1.6 copy_s=5.4 update_s=1.5 delete_s=10.3 idx_bytes=770048 density=61.59 frag=51.09 table_bytes=3055616 all_idx_bytes=10272768 wal_mb=62 wal_fpi=433 wal_records=659600 checkpoints=0 splits=85 rows=12739 tup_ins=13739 tup_upd=5451 tup_hot_upd=0
+UUIDMIX_STORE label=vnone-s1-rep3 phase=final store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=32.6 rows=4 v7_rows=0
+UUIDMIX_STORE label=vnone-s1-rep3 phase=final store=archive://SpacesStore store_id=5 leaf_pages=13 density=33.3 rows=1002 v7_rows=0
+UUIDMIX_STORE label=vnone-s1-rep3 phase=final store=workspace://SpacesStore store_id=6 leaf_pages=78 density=67.0 rows=11727 v7_rows=0
+UUIDMIX_PHASE label=vaspect-s1-rep1 phase=create tup_ins=30020 tup_upd=20043 tup_hot_upd=0
+UUIDMIX_STORE label=vaspect-s1-rep1 phase=after_create store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=81.8 rows=4 v7_rows=0
+UUIDMIX_STORE label=vaspect-s1-rep1 phase=after_create store=workspace://version2Store store_id=4 leaf_pages=130 density=68.0 rows=20001 v7_rows=0
+UUIDMIX_STORE label=vaspect-s1-rep1 phase=after_create store=archive://SpacesStore store_id=5 leaf_pages=1 density=67.3 rows=1 v7_rows=0
+UUIDMIX_STORE label=vaspect-s1-rep1 phase=after_create store=workspace://SpacesStore store_id=6 leaf_pages=95 density=74.3 rows=10727 v7_rows=0
+UUIDMIX_PHASE label=vaspect-s1-rep1 phase=versions tup_ins=30020 tup_upd=20043 tup_hot_upd=0
+UUIDMIX_STORE label=vaspect-s1-rep1 phase=after_versions store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=81.8 rows=4 v7_rows=0
+UUIDMIX_STORE label=vaspect-s1-rep1 phase=after_versions store=workspace://version2Store store_id=4 leaf_pages=130 density=68.0 rows=20001 v7_rows=0
+UUIDMIX_STORE label=vaspect-s1-rep1 phase=after_versions store=archive://SpacesStore store_id=5 leaf_pages=1 density=67.3 rows=1 v7_rows=0
+UUIDMIX_STORE label=vaspect-s1-rep1 phase=after_versions store=workspace://SpacesStore store_id=6 leaf_pages=95 density=74.3 rows=10727 v7_rows=0
+UUIDMIX_PHASE label=vaspect-s1-rep1 phase=copies tup_ins=34020 tup_upd=22052 tup_hot_upd=0
+UUIDMIX_PHASE label=vaspect-s1-rep1 phase=updates tup_ins=34020 tup_upd=22052 tup_hot_upd=0
+UUIDMIX_STORE label=vaspect-s1-rep1 phase=before_delete store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=98.1 rows=4 v7_rows=0
+UUIDMIX_STORE label=vaspect-s1-rep1 phase=before_delete store=workspace://version2Store store_id=4 leaf_pages=164 density=62.0 rows=23001 v7_rows=0
+UUIDMIX_STORE label=vaspect-s1-rep1 phase=before_delete store=archive://SpacesStore store_id=5 leaf_pages=1 density=45.8 rows=1 v7_rows=0
+UUIDMIX_STORE label=vaspect-s1-rep1 phase=before_delete store=workspace://SpacesStore store_id=6 leaf_pages=101 density=51.6 rows=11727 v7_rows=0
+UUIDMIX_PHASE label=vaspect-s1-rep1 phase=deletes tup_ins=36021 tup_upd=27134 tup_hot_upd=0
+UUIDMIX_RESULT label=vaspect-s1-rep1 nodes=10000 create_s=121.2 version_s=1.8 copy_s=17.5 update_s=1.5 delete_s=10.8 idx_bytes=2318336 density=57.01 frag=49.82 table_bytes=7585792 all_idx_bytes=28884992 wal_mb=497 wal_fpi=10000 wal_records=4648359 checkpoints=2 splits=272 rows=35739 tup_ins=36739 tup_upd=27478 tup_hot_upd=0
+UUIDMIX_STORE label=vaspect-s1-rep1 phase=final store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=98.1 rows=4 v7_rows=0
+UUIDMIX_STORE label=vaspect-s1-rep1 phase=final store=workspace://version2Store store_id=4 leaf_pages=164 density=62.0 rows=23001 v7_rows=0
+UUIDMIX_STORE label=vaspect-s1-rep1 phase=final store=archive://SpacesStore store_id=5 leaf_pages=12 density=37.7 rows=1002 v7_rows=0
+UUIDMIX_STORE label=vaspect-s1-rep1 phase=final store=workspace://SpacesStore store_id=6 leaf_pages=102 density=51.5 rows=11727 v7_rows=0
+UUIDMIX_PHASE label=vaspect-s3low-rep1 phase=create tup_ins=30022 tup_upd=20066 tup_hot_upd=0
+UUIDMIX_STORE label=vaspect-s3low-rep1 phase=after_create store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=50.6 rows=4 v7_rows=4
+UUIDMIX_STORE label=vaspect-s3low-rep1 phase=after_create store=workspace://version2Store store_id=4 leaf_pages=176 density=50.9 rows=20001 v7_rows=20001
+UUIDMIX_STORE label=vaspect-s3low-rep1 phase=after_create store=workspace://SpacesStore store_id=6 leaf_pages=124 density=49.6 rows=10727 v7_rows=10688
+UUIDMIX_PHASE label=vaspect-s3low-rep1 phase=versions tup_ins=30022 tup_upd=20066 tup_hot_upd=0
+UUIDMIX_STORE label=vaspect-s3low-rep1 phase=after_versions store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=50.6 rows=4 v7_rows=4
+UUIDMIX_STORE label=vaspect-s3low-rep1 phase=after_versions store=workspace://version2Store store_id=4 leaf_pages=176 density=50.9 rows=20001 v7_rows=20001
+UUIDMIX_STORE label=vaspect-s3low-rep1 phase=after_versions store=workspace://SpacesStore store_id=6 leaf_pages=124 density=49.6 rows=10727 v7_rows=10688
+UUIDMIX_PHASE label=vaspect-s3low-rep1 phase=copies tup_ins=34022 tup_upd=22075 tup_hot_upd=0
+UUIDMIX_PHASE label=vaspect-s3low-rep1 phase=updates tup_ins=34022 tup_upd=22075 tup_hot_upd=0
+UUIDMIX_STORE label=vaspect-s3low-rep1 phase=before_delete store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=50.6 rows=4 v7_rows=4
+UUIDMIX_STORE label=vaspect-s3low-rep1 phase=before_delete store=workspace://version2Store store_id=4 leaf_pages=203 density=50.7 rows=23001 v7_rows=23001
+UUIDMIX_STORE label=vaspect-s3low-rep1 phase=before_delete store=workspace://SpacesStore store_id=6 leaf_pages=132 density=40.0 rows=11727 v7_rows=11688
+UUIDMIX_PHASE label=vaspect-s3low-rep1 phase=deletes tup_ins=36023 tup_upd=27177 tup_hot_upd=0
+UUIDMIX_RESULT label=vaspect-s3low-rep1 nodes=10000 create_s=121.3 version_s=1.8 copy_s=17.4 update_s=1.5 delete_s=10.9 idx_bytes=2916352 density=45.41 frag=19.66 table_bytes=7593984 all_idx_bytes=29474816 wal_mb=492 wal_fpi=9224 wal_records=4650375 checkpoints=2 splits=349 rows=35739 tup_ins=36739 tup_upd=27501 tup_hot_upd=0
+UUIDMIX_STORE label=vaspect-s3low-rep1 phase=final store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=50.6 rows=4 v7_rows=4
+UUIDMIX_STORE label=vaspect-s3low-rep1 phase=final store=workspace://version2Store store_id=4 leaf_pages=203 density=50.6 rows=23001 v7_rows=23001
+UUIDMIX_STORE label=vaspect-s3low-rep1 phase=final store=archive://SpacesStore store_id=5 leaf_pages=15 density=31.4 rows=1002 v7_rows=1002
+UUIDMIX_STORE label=vaspect-s3low-rep1 phase=final store=workspace://SpacesStore store_id=6 leaf_pages=132 density=39.8 rows=11727 v7_rows=11688
+UUIDMIX_PHASE label=vaspect-s3low-rep2 phase=create tup_ins=30022 tup_upd=20065 tup_hot_upd=0
+UUIDMIX_STORE label=vaspect-s3low-rep2 phase=after_create store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=50.6 rows=4 v7_rows=4
+UUIDMIX_STORE label=vaspect-s3low-rep2 phase=after_create store=workspace://version2Store store_id=4 leaf_pages=176 density=50.9 rows=20001 v7_rows=20001
+UUIDMIX_STORE label=vaspect-s3low-rep2 phase=after_create store=workspace://SpacesStore store_id=6 leaf_pages=124 density=49.7 rows=10727 v7_rows=10688
+UUIDMIX_PHASE label=vaspect-s3low-rep2 phase=versions tup_ins=30022 tup_upd=20065 tup_hot_upd=0
+UUIDMIX_STORE label=vaspect-s3low-rep2 phase=after_versions store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=50.6 rows=4 v7_rows=4
+UUIDMIX_STORE label=vaspect-s3low-rep2 phase=after_versions store=workspace://version2Store store_id=4 leaf_pages=176 density=50.9 rows=20001 v7_rows=20001
+UUIDMIX_STORE label=vaspect-s3low-rep2 phase=after_versions store=workspace://SpacesStore store_id=6 leaf_pages=124 density=49.7 rows=10727 v7_rows=10688
+UUIDMIX_PHASE label=vaspect-s3low-rep2 phase=copies tup_ins=34022 tup_upd=22075 tup_hot_upd=0
+UUIDMIX_PHASE label=vaspect-s3low-rep2 phase=updates tup_ins=34022 tup_upd=22075 tup_hot_upd=0
+UUIDMIX_STORE label=vaspect-s3low-rep2 phase=before_delete store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=50.6 rows=4 v7_rows=4
+UUIDMIX_STORE label=vaspect-s3low-rep2 phase=before_delete store=workspace://version2Store store_id=4 leaf_pages=203 density=50.7 rows=23001 v7_rows=23001
+UUIDMIX_STORE label=vaspect-s3low-rep2 phase=before_delete store=workspace://SpacesStore store_id=6 leaf_pages=132 density=40.0 rows=11727 v7_rows=11688
+UUIDMIX_PHASE label=vaspect-s3low-rep2 phase=deletes tup_ins=36023 tup_upd=27157 tup_hot_upd=0
+UUIDMIX_RESULT label=vaspect-s3low-rep2 nodes=10000 create_s=120.5 version_s=1.8 copy_s=17.7 update_s=1.5 delete_s=11.1 idx_bytes=2916352 density=45.41 frag=19.66 table_bytes=7618560 all_idx_bytes=29491200 wal_mb=493 wal_fpi=9309 wal_records=4650009 checkpoints=2 splits=349 rows=35739 tup_ins=36739 tup_upd=27481 tup_hot_upd=0
+UUIDMIX_STORE label=vaspect-s3low-rep2 phase=final store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=50.6 rows=4 v7_rows=4
+UUIDMIX_STORE label=vaspect-s3low-rep2 phase=final store=workspace://version2Store store_id=4 leaf_pages=203 density=50.6 rows=23001 v7_rows=23001
+UUIDMIX_STORE label=vaspect-s3low-rep2 phase=final store=archive://SpacesStore store_id=5 leaf_pages=15 density=31.4 rows=1002 v7_rows=1002
+UUIDMIX_STORE label=vaspect-s3low-rep2 phase=final store=workspace://SpacesStore store_id=6 leaf_pages=132 density=39.8 rows=11727 v7_rows=11688
+UUIDMIX_PHASE label=vaspect-s1-rep2 phase=create tup_ins=30020 tup_upd=20043 tup_hot_upd=0
+UUIDMIX_STORE label=vaspect-s1-rep2 phase=after_create store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=82.3 rows=4 v7_rows=0
+UUIDMIX_STORE label=vaspect-s1-rep2 phase=after_create store=workspace://version2Store store_id=4 leaf_pages=130 density=68.1 rows=20001 v7_rows=0
+UUIDMIX_STORE label=vaspect-s1-rep2 phase=after_create store=workspace://SpacesStore store_id=6 leaf_pages=108 density=48.4 rows=10727 v7_rows=0
+UUIDMIX_PHASE label=vaspect-s1-rep2 phase=versions tup_ins=30020 tup_upd=20043 tup_hot_upd=0
+UUIDMIX_STORE label=vaspect-s1-rep2 phase=after_versions store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=82.3 rows=4 v7_rows=0
+UUIDMIX_STORE label=vaspect-s1-rep2 phase=after_versions store=workspace://version2Store store_id=4 leaf_pages=130 density=68.1 rows=20001 v7_rows=0
+UUIDMIX_STORE label=vaspect-s1-rep2 phase=after_versions store=workspace://SpacesStore store_id=6 leaf_pages=108 density=48.4 rows=10727 v7_rows=0
+UUIDMIX_PHASE label=vaspect-s1-rep2 phase=copies tup_ins=34020 tup_upd=22052 tup_hot_upd=0
+UUIDMIX_PHASE label=vaspect-s1-rep2 phase=updates tup_ins=34020 tup_upd=22053 tup_hot_upd=0
+UUIDMIX_STORE label=vaspect-s1-rep2 phase=before_delete store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=96.3 rows=4 v7_rows=0
+UUIDMIX_STORE label=vaspect-s1-rep2 phase=before_delete store=workspace://version2Store store_id=4 leaf_pages=154 density=66.1 rows=23001 v7_rows=0
+UUIDMIX_STORE label=vaspect-s1-rep2 phase=before_delete store=workspace://SpacesStore store_id=6 leaf_pages=108 density=48.5 rows=11727 v7_rows=0
+UUIDMIX_PHASE label=vaspect-s1-rep2 phase=deletes tup_ins=36021 tup_upd=27134 tup_hot_upd=0
+UUIDMIX_RESULT label=vaspect-s1-rep2 nodes=10000 create_s=122.2 version_s=1.8 copy_s=17.8 update_s=1.5 delete_s=10.9 idx_bytes=2334720 density=56.61 frag=49.11 table_bytes=7127040 all_idx_bytes=28876800 wal_mb=501 wal_fpi=10722 wal_records=4649039 checkpoints=2 splits=276 rows=35739 tup_ins=36739 tup_upd=27458 tup_hot_upd=0
+UUIDMIX_STORE label=vaspect-s1-rep2 phase=final store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=96.3 rows=4 v7_rows=0
+UUIDMIX_STORE label=vaspect-s1-rep2 phase=final store=workspace://version2Store store_id=4 leaf_pages=154 density=66.0 rows=23001 v7_rows=0
+UUIDMIX_STORE label=vaspect-s1-rep2 phase=final store=archive://SpacesStore store_id=5 leaf_pages=18 density=26.3 rows=1002 v7_rows=0
+UUIDMIX_STORE label=vaspect-s1-rep2 phase=final store=workspace://SpacesStore store_id=6 leaf_pages=108 density=48.5 rows=11727 v7_rows=0
+UUIDMIX_PHASE label=vver-s1-rep1 phase=create tup_ins=30022 tup_upd=20042 tup_hot_upd=0
+UUIDMIX_STORE label=vver-s1-rep1 phase=after_create store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=70.4 rows=4 v7_rows=0
+UUIDMIX_STORE label=vver-s1-rep1 phase=after_create store=workspace://version2Store store_id=4 leaf_pages=132 density=67.2 rows=20001 v7_rows=0
+UUIDMIX_STORE label=vver-s1-rep1 phase=after_create store=workspace://SpacesStore store_id=6 leaf_pages=97 density=72.1 rows=10727 v7_rows=0
+UUIDMIX_PHASE label=vver-s1-rep1 phase=versions tup_ins=40022 tup_upd=50043 tup_hot_upd=0
+UUIDMIX_STORE label=vver-s1-rep1 phase=after_versions store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=53.7 rows=4 v7_rows=0
+UUIDMIX_STORE label=vver-s1-rep1 phase=after_versions store=workspace://version2Store store_id=4 leaf_pages=207 density=67.7 rows=30001 v7_rows=0
+UUIDMIX_STORE label=vver-s1-rep1 phase=after_versions store=workspace://SpacesStore store_id=6 leaf_pages=100 density=61.2 rows=10727 v7_rows=0
+UUIDMIX_PHASE label=vver-s1-rep1 phase=copies tup_ins=44022 tup_upd=52052 tup_hot_upd=0
+UUIDMIX_PHASE label=vver-s1-rep1 phase=updates tup_ins=44022 tup_upd=52052 tup_hot_upd=0
+UUIDMIX_STORE label=vver-s1-rep1 phase=before_delete store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=58.5 rows=4 v7_rows=0
+UUIDMIX_STORE label=vver-s1-rep1 phase=before_delete store=workspace://version2Store store_id=4 leaf_pages=213 density=68.9 rows=33001 v7_rows=0
+UUIDMIX_STORE label=vver-s1-rep1 phase=before_delete store=workspace://SpacesStore store_id=6 leaf_pages=100 density=52.4 rows=11727 v7_rows=0
+UUIDMIX_PHASE label=vver-s1-rep1 phase=deletes tup_ins=46023 tup_upd=57154 tup_hot_upd=0
+UUIDMIX_RESULT label=vver-s1-rep1 nodes=10000 create_s=119.9 version_s=93.3 copy_s=18.9 update_s=1.5 delete_s=11.2 idx_bytes=2760704 density=61.28 frag=49.1 table_bytes=9527296 all_idx_bytes=40075264 wal_mb=905 wal_fpi=29178 wal_records=7797526 checkpoints=4 splits=327 rows=45739 tup_ins=46739 tup_upd=57478 tup_hot_upd=0
+UUIDMIX_STORE label=vver-s1-rep1 phase=final store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=58.5 rows=4 v7_rows=0
+UUIDMIX_STORE label=vver-s1-rep1 phase=final store=workspace://version2Store store_id=4 leaf_pages=213 density=68.8 rows=33001 v7_rows=0
+UUIDMIX_STORE label=vver-s1-rep1 phase=final store=archive://SpacesStore store_id=5 leaf_pages=18 density=26.0 rows=1002 v7_rows=0
+UUIDMIX_STORE label=vver-s1-rep1 phase=final store=workspace://SpacesStore store_id=6 leaf_pages=100 density=52.4 rows=11727 v7_rows=0
+UUIDMIX_PHASE label=vver-s3low-rep1 phase=create tup_ins=30022 tup_upd=20065 tup_hot_upd=0
+UUIDMIX_STORE label=vver-s3low-rep1 phase=after_create store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=50.6 rows=4 v7_rows=4
+UUIDMIX_STORE label=vver-s3low-rep1 phase=after_create store=workspace://version2Store store_id=4 leaf_pages=176 density=50.9 rows=20001 v7_rows=20001
+UUIDMIX_STORE label=vver-s3low-rep1 phase=after_create store=workspace://SpacesStore store_id=6 leaf_pages=124 density=49.8 rows=10727 v7_rows=10688
+UUIDMIX_PHASE label=vver-s3low-rep1 phase=versions tup_ins=40022 tup_upd=50066 tup_hot_upd=0
+UUIDMIX_STORE label=vver-s3low-rep1 phase=after_versions store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=50.6 rows=4 v7_rows=4
+UUIDMIX_STORE label=vver-s3low-rep1 phase=after_versions store=workspace://version2Store store_id=4 leaf_pages=265 density=53.3 rows=30001 v7_rows=30001
+UUIDMIX_STORE label=vver-s3low-rep1 phase=after_versions store=workspace://SpacesStore store_id=6 leaf_pages=124 density=45.7 rows=10727 v7_rows=10688
+UUIDMIX_PHASE label=vver-s3low-rep1 phase=copies tup_ins=44022 tup_upd=52075 tup_hot_upd=0
+UUIDMIX_PHASE label=vver-s3low-rep1 phase=updates tup_ins=44022 tup_upd=52075 tup_hot_upd=0
+UUIDMIX_STORE label=vver-s3low-rep1 phase=before_delete store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=50.6 rows=4 v7_rows=4
+UUIDMIX_STORE label=vver-s3low-rep1 phase=before_delete store=workspace://version2Store store_id=4 leaf_pages=291 density=50.8 rows=33001 v7_rows=33001
+UUIDMIX_STORE label=vver-s3low-rep1 phase=before_delete store=workspace://SpacesStore store_id=6 leaf_pages=133 density=39.5 rows=11727 v7_rows=11688
+UUIDMIX_PHASE label=vver-s3low-rep1 phase=deletes tup_ins=46023 tup_upd=57177 tup_hot_upd=0
+UUIDMIX_RESULT label=vver-s3low-rep1 nodes=10000 create_s=120.2 version_s=93.5 copy_s=18.9 update_s=1.5 delete_s=11.2 idx_bytes=3653632 density=46.24 frag=15.87 table_bytes=9510912 all_idx_bytes=40927232 wal_mb=901 wal_fpi=28607 wal_records=7797987 checkpoints=4 splits=439 rows=45739 tup_ins=46739 tup_upd=57501 tup_hot_upd=0
+UUIDMIX_STORE label=vver-s3low-rep1 phase=final store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=50.6 rows=4 v7_rows=4
+UUIDMIX_STORE label=vver-s3low-rep1 phase=final store=workspace://version2Store store_id=4 leaf_pages=292 density=50.6 rows=33001 v7_rows=33001
+UUIDMIX_STORE label=vver-s3low-rep1 phase=final store=archive://SpacesStore store_id=5 leaf_pages=15 density=29.5 rows=1002 v7_rows=1002
+UUIDMIX_STORE label=vver-s3low-rep1 phase=final store=workspace://SpacesStore store_id=6 leaf_pages=133 density=39.5 rows=11727 v7_rows=11688
+UUIDMIX_PHASE label=vver-s3low-rep2 phase=create tup_ins=30022 tup_upd=20064 tup_hot_upd=0
+UUIDMIX_STORE label=vver-s3low-rep2 phase=after_create store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=50.6 rows=4 v7_rows=4
+UUIDMIX_STORE label=vver-s3low-rep2 phase=after_create store=workspace://version2Store store_id=4 leaf_pages=176 density=50.9 rows=20001 v7_rows=20001
+UUIDMIX_STORE label=vver-s3low-rep2 phase=after_create store=workspace://SpacesStore store_id=6 leaf_pages=124 density=49.6 rows=10727 v7_rows=10688
+UUIDMIX_PHASE label=vver-s3low-rep2 phase=versions tup_ins=40022 tup_upd=50064 tup_hot_upd=0
+UUIDMIX_STORE label=vver-s3low-rep2 phase=after_versions store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=50.6 rows=4 v7_rows=4
+UUIDMIX_STORE label=vver-s3low-rep2 phase=after_versions store=workspace://version2Store store_id=4 leaf_pages=265 density=53.3 rows=30001 v7_rows=30001
+UUIDMIX_STORE label=vver-s3low-rep2 phase=after_versions store=workspace://SpacesStore store_id=6 leaf_pages=124 density=45.6 rows=10727 v7_rows=10688
+UUIDMIX_PHASE label=vver-s3low-rep2 phase=copies tup_ins=44022 tup_upd=52073 tup_hot_upd=0
+UUIDMIX_PHASE label=vver-s3low-rep2 phase=updates tup_ins=44022 tup_upd=52073 tup_hot_upd=0
+UUIDMIX_STORE label=vver-s3low-rep2 phase=before_delete store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=50.6 rows=4 v7_rows=4
+UUIDMIX_STORE label=vver-s3low-rep2 phase=before_delete store=workspace://version2Store store_id=4 leaf_pages=291 density=50.8 rows=33001 v7_rows=33001
+UUIDMIX_STORE label=vver-s3low-rep2 phase=before_delete store=workspace://SpacesStore store_id=6 leaf_pages=132 density=39.8 rows=11727 v7_rows=11688
+UUIDMIX_PHASE label=vver-s3low-rep2 phase=deletes tup_ins=46023 tup_upd=57175 tup_hot_upd=0
+UUIDMIX_RESULT label=vver-s3low-rep2 nodes=10000 create_s=120.6 version_s=93.1 copy_s=18.7 update_s=1.5 delete_s=11.4 idx_bytes=3629056 density=46.56 frag=15.53 table_bytes=9535488 all_idx_bytes=40943616 wal_mb=901 wal_fpi=28613 wal_records=7797474 checkpoints=4 splits=436 rows=45739 tup_ins=46739 tup_upd=57501 tup_hot_upd=0
+UUIDMIX_STORE label=vver-s3low-rep2 phase=final store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=50.6 rows=4 v7_rows=4
+UUIDMIX_STORE label=vver-s3low-rep2 phase=final store=workspace://version2Store store_id=4 leaf_pages=292 density=50.6 rows=33001 v7_rows=33001
+UUIDMIX_STORE label=vver-s3low-rep2 phase=final store=archive://SpacesStore store_id=5 leaf_pages=13 density=35.4 rows=1002 v7_rows=1002
+UUIDMIX_STORE label=vver-s3low-rep2 phase=final store=workspace://SpacesStore store_id=6 leaf_pages=132 density=39.8 rows=11727 v7_rows=11688
+UUIDMIX_PHASE label=vver-s1-rep2 phase=create tup_ins=30022 tup_upd=20041 tup_hot_upd=0
+UUIDMIX_STORE label=vver-s1-rep2 phase=after_create store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=69.1 rows=4 v7_rows=0
+UUIDMIX_STORE label=vver-s1-rep2 phase=after_create store=workspace://version2Store store_id=4 leaf_pages=122 density=72.5 rows=20001 v7_rows=0
+UUIDMIX_STORE label=vver-s1-rep2 phase=after_create store=workspace://SpacesStore store_id=6 leaf_pages=100 density=73.7 rows=10727 v7_rows=0
+UUIDMIX_PHASE label=vver-s1-rep2 phase=versions tup_ins=40022 tup_upd=50041 tup_hot_upd=0
+UUIDMIX_STORE label=vver-s1-rep2 phase=after_versions store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=51.5 rows=4 v7_rows=0
+UUIDMIX_STORE label=vver-s1-rep2 phase=after_versions store=workspace://version2Store store_id=4 leaf_pages=202 density=70.1 rows=30001 v7_rows=0
+UUIDMIX_STORE label=vver-s1-rep2 phase=after_versions store=workspace://SpacesStore store_id=6 leaf_pages=101 density=63.8 rows=10727 v7_rows=0
+UUIDMIX_PHASE label=vver-s1-rep2 phase=copies tup_ins=44022 tup_upd=52050 tup_hot_upd=0
+UUIDMIX_PHASE label=vver-s1-rep2 phase=updates tup_ins=44022 tup_upd=52050 tup_hot_upd=0
+UUIDMIX_STORE label=vver-s1-rep2 phase=before_delete store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=54.6 rows=4 v7_rows=0
+UUIDMIX_STORE label=vver-s1-rep2 phase=before_delete store=workspace://version2Store store_id=4 leaf_pages=204 density=71.8 rows=33001 v7_rows=0
+UUIDMIX_STORE label=vver-s1-rep2 phase=before_delete store=workspace://SpacesStore store_id=6 leaf_pages=101 density=52.0 rows=11727 v7_rows=0
+UUIDMIX_PHASE label=vver-s1-rep2 phase=deletes tup_ins=46023 tup_upd=57152 tup_hot_upd=0
+UUIDMIX_RESULT label=vver-s1-rep2 nodes=10000 create_s=122.2 version_s=94.5 copy_s=18.7 update_s=1.5 delete_s=11.4 idx_bytes=2670592 density=63.36 frag=49.53 table_bytes=9396224 all_idx_bytes=39485440 wal_mb=909 wal_fpi=29949 wal_records=7795052 checkpoints=4 splits=316 rows=45739 tup_ins=46739 tup_upd=57478 tup_hot_upd=0
+UUIDMIX_STORE label=vver-s1-rep2 phase=final store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=54.6 rows=4 v7_rows=0
+UUIDMIX_STORE label=vver-s1-rep2 phase=final store=workspace://version2Store store_id=4 leaf_pages=204 density=71.8 rows=33001 v7_rows=0
+UUIDMIX_STORE label=vver-s1-rep2 phase=final store=archive://SpacesStore store_id=5 leaf_pages=15 density=30.3 rows=1002 v7_rows=0
+UUIDMIX_STORE label=vver-s1-rep2 phase=final store=workspace://SpacesStore store_id=6 leaf_pages=101 density=52.0 rows=11727 v7_rows=0
+UUIDMIX_PHASE label=vprops-s1-rep1 phase=create tup_ins=10020 tup_upd=23 tup_hot_upd=0
+UUIDMIX_STORE label=vprops-s1-rep1 phase=after_create store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=53.3 rows=4 v7_rows=0
+UUIDMIX_STORE label=vprops-s1-rep1 phase=after_create store=workspace://SpacesStore store_id=6 leaf_pages=71 density=66.7 rows=10727 v7_rows=0
+UUIDMIX_PHASE label=vprops-s1-rep1 phase=versions tup_ins=10020 tup_upd=23 tup_hot_upd=0
+UUIDMIX_STORE label=vprops-s1-rep1 phase=after_versions store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=53.3 rows=4 v7_rows=0
+UUIDMIX_STORE label=vprops-s1-rep1 phase=after_versions store=workspace://SpacesStore store_id=6 leaf_pages=71 density=66.7 rows=10727 v7_rows=0
+UUIDMIX_PHASE label=vprops-s1-rep1 phase=copies tup_ins=11020 tup_upd=27 tup_hot_upd=0
+UUIDMIX_PHASE label=vprops-s1-rep1 phase=updates tup_ins=11020 tup_upd=2027 tup_hot_upd=0
+UUIDMIX_STORE label=vprops-s1-rep1 phase=before_delete store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=56.3 rows=4 v7_rows=0
+UUIDMIX_STORE label=vprops-s1-rep1 phase=before_delete store=workspace://SpacesStore store_id=6 leaf_pages=74 density=69.9 rows=11727 v7_rows=0
+UUIDMIX_PHASE label=vprops-s1-rep1 phase=deletes tup_ins=13021 tup_upd=7108 tup_hot_upd=0
+UUIDMIX_RESULT label=vprops-s1-rep1 nodes=10000 create_s=21.4 version_s=1.6 copy_s=5.4 update_s=3.6 delete_s=10.1 idx_bytes=778240 density=60.93 frag=50.54 table_bytes=3031040 all_idx_bytes=10649600 wal_mb=68 wal_fpi=440 wal_records=723518 checkpoints=0 splits=87 rows=12739 tup_ins=13739 tup_upd=7432 tup_hot_upd=0
+UUIDMIX_STORE label=vprops-s1-rep1 phase=final store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=22.9 rows=4 v7_rows=0
+UUIDMIX_STORE label=vprops-s1-rep1 phase=final store=archive://SpacesStore store_id=5 leaf_pages=17 density=25.8 rows=1002 v7_rows=0
+UUIDMIX_STORE label=vprops-s1-rep1 phase=final store=workspace://SpacesStore store_id=6 leaf_pages=75 density=69.7 rows=11727 v7_rows=0
+UUIDMIX_PHASE label=vprops-s3low-rep1 phase=create tup_ins=10020 tup_upd=23 tup_hot_upd=0
+UUIDMIX_STORE label=vprops-s3low-rep1 phase=after_create store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=90.6 rows=4 v7_rows=4
+UUIDMIX_STORE label=vprops-s3low-rep1 phase=after_create store=workspace://SpacesStore store_id=6 leaf_pages=52 density=90.2 rows=10727 v7_rows=10688
+UUIDMIX_PHASE label=vprops-s3low-rep1 phase=versions tup_ins=10020 tup_upd=23 tup_hot_upd=0
+UUIDMIX_STORE label=vprops-s3low-rep1 phase=after_versions store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=90.6 rows=4 v7_rows=4
+UUIDMIX_STORE label=vprops-s3low-rep1 phase=after_versions store=workspace://SpacesStore store_id=6 leaf_pages=52 density=90.2 rows=10727 v7_rows=10688
+UUIDMIX_PHASE label=vprops-s3low-rep1 phase=copies tup_ins=11020 tup_upd=27 tup_hot_upd=0
+UUIDMIX_PHASE label=vprops-s3low-rep1 phase=updates tup_ins=11020 tup_upd=2027 tup_hot_upd=0
+UUIDMIX_STORE label=vprops-s3low-rep1 phase=before_delete store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=90.2 rows=4 v7_rows=4
+UUIDMIX_STORE label=vprops-s3low-rep1 phase=before_delete store=workspace://SpacesStore store_id=6 leaf_pages=57 density=89.9 rows=11727 v7_rows=11688
+UUIDMIX_PHASE label=vprops-s3low-rep1 phase=deletes tup_ins=13021 tup_upd=7128 tup_hot_upd=0
+UUIDMIX_RESULT label=vprops-s3low-rep1 nodes=10000 create_s=21.3 version_s=1.6 copy_s=5.4 update_s=3.5 delete_s=10.2 idx_bytes=630784 density=75.44 frag=12 table_bytes=3031040 all_idx_bytes=10436608 wal_mb=68 wal_fpi=410 wal_records=724044 checkpoints=0 splits=71 rows=12739 tup_ins=13739 tup_upd=7475 tup_hot_upd=0
+UUIDMIX_STORE label=vprops-s3low-rep1 phase=final store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=38.8 rows=4 v7_rows=4
+UUIDMIX_STORE label=vprops-s3low-rep1 phase=final store=archive://SpacesStore store_id=5 leaf_pages=16 density=28.6 rows=1002 v7_rows=1002
+UUIDMIX_STORE label=vprops-s3low-rep1 phase=final store=workspace://SpacesStore store_id=6 leaf_pages=58 density=89.2 rows=11727 v7_rows=11688
+UUIDMIX_PHASE label=vprops-s3low-rep2 phase=create tup_ins=10020 tup_upd=23 tup_hot_upd=0
+UUIDMIX_STORE label=vprops-s3low-rep2 phase=after_create store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=90.6 rows=4 v7_rows=4
+UUIDMIX_STORE label=vprops-s3low-rep2 phase=after_create store=workspace://SpacesStore store_id=6 leaf_pages=52 density=90.2 rows=10727 v7_rows=10688
+UUIDMIX_PHASE label=vprops-s3low-rep2 phase=versions tup_ins=10020 tup_upd=23 tup_hot_upd=0
+UUIDMIX_STORE label=vprops-s3low-rep2 phase=after_versions store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=90.6 rows=4 v7_rows=4
+UUIDMIX_STORE label=vprops-s3low-rep2 phase=after_versions store=workspace://SpacesStore store_id=6 leaf_pages=52 density=90.2 rows=10727 v7_rows=10688
+UUIDMIX_PHASE label=vprops-s3low-rep2 phase=copies tup_ins=11020 tup_upd=27 tup_hot_upd=0
+UUIDMIX_PHASE label=vprops-s3low-rep2 phase=updates tup_ins=11020 tup_upd=2028 tup_hot_upd=0
+UUIDMIX_STORE label=vprops-s3low-rep2 phase=before_delete store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=90.2 rows=4 v7_rows=4
+UUIDMIX_STORE label=vprops-s3low-rep2 phase=before_delete store=workspace://SpacesStore store_id=6 leaf_pages=57 density=89.9 rows=11727 v7_rows=11688
+UUIDMIX_PHASE label=vprops-s3low-rep2 phase=deletes tup_ins=13021 tup_upd=7129 tup_hot_upd=0
+UUIDMIX_RESULT label=vprops-s3low-rep2 nodes=10000 create_s=21.4 version_s=1.6 copy_s=5.4 update_s=3.5 delete_s=11.4 idx_bytes=630784 density=75.44 frag=12 table_bytes=3031040 all_idx_bytes=10444800 wal_mb=68 wal_fpi=410 wal_records=724029 checkpoints=0 splits=71 rows=12739 tup_ins=13739 tup_upd=7476 tup_hot_upd=0
+UUIDMIX_STORE label=vprops-s3low-rep2 phase=final store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=38.8 rows=4 v7_rows=4
+UUIDMIX_STORE label=vprops-s3low-rep2 phase=final store=archive://SpacesStore store_id=5 leaf_pages=16 density=28.6 rows=1002 v7_rows=1002
+UUIDMIX_STORE label=vprops-s3low-rep2 phase=final store=workspace://SpacesStore store_id=6 leaf_pages=58 density=89.2 rows=11727 v7_rows=11688
+UUIDMIX_PHASE label=vprops-s1-rep2 phase=create tup_ins=10020 tup_upd=23 tup_hot_upd=0
+UUIDMIX_STORE label=vprops-s1-rep2 phase=after_create store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=99.4 rows=4 v7_rows=0
+UUIDMIX_STORE label=vprops-s1-rep2 phase=after_create store=workspace://SpacesStore store_id=6 leaf_pages=72 density=65.2 rows=10727 v7_rows=0
+UUIDMIX_PHASE label=vprops-s1-rep2 phase=versions tup_ins=10020 tup_upd=23 tup_hot_upd=0
+UUIDMIX_STORE label=vprops-s1-rep2 phase=after_versions store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=99.4 rows=4 v7_rows=0
+UUIDMIX_STORE label=vprops-s1-rep2 phase=after_versions store=workspace://SpacesStore store_id=6 leaf_pages=72 density=65.2 rows=10727 v7_rows=0
+UUIDMIX_PHASE label=vprops-s1-rep2 phase=copies tup_ins=11020 tup_upd=27 tup_hot_upd=0
+UUIDMIX_PHASE label=vprops-s1-rep2 phase=updates tup_ins=11020 tup_upd=2028 tup_hot_upd=0
+UUIDMIX_STORE label=vprops-s1-rep2 phase=before_delete store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=52.4 rows=4 v7_rows=0
+UUIDMIX_STORE label=vprops-s1-rep2 phase=before_delete store=workspace://SpacesStore store_id=6 leaf_pages=76 density=68.2 rows=11727 v7_rows=0
+UUIDMIX_PHASE label=vprops-s1-rep2 phase=deletes tup_ins=13021 tup_upd=7129 tup_hot_upd=0
+UUIDMIX_RESULT label=vprops-s1-rep2 nodes=10000 create_s=21.2 version_s=1.6 copy_s=5.4 update_s=3.5 delete_s=10.1 idx_bytes=778240 density=60.93 frag=50.54 table_bytes=3031040 all_idx_bytes=10608640 wal_mb=68 wal_fpi=440 wal_records=723943 checkpoints=0 splits=86 rows=12739 tup_ins=13739 tup_upd=7453 tup_hot_upd=0
+UUIDMIX_STORE label=vprops-s1-rep2 phase=final store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=46.7 rows=4 v7_rows=0
+UUIDMIX_STORE label=vprops-s1-rep2 phase=final store=archive://SpacesStore store_id=5 leaf_pages=15 density=27.6 rows=1002 v7_rows=0
+UUIDMIX_STORE label=vprops-s1-rep2 phase=final store=workspace://SpacesStore store_id=6 leaf_pages=77 density=67.9 rows=11727 v7_rows=0
+UUIDMIX_PHASE label=scale100k-s0-rep1 phase=create tup_ins=300200 tup_upd=200399 tup_hot_upd=0
+UUIDMIX_STORE label=scale100k-s0-rep1 phase=after_create store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=74.5 rows=4 v7_rows=0
+UUIDMIX_STORE label=scale100k-s0-rep1 phase=after_create store=workspace://version2Store store_id=4 leaf_pages=2174 density=68.6 rows=200001 v7_rows=0
+UUIDMIX_STORE label=scale100k-s0-rep1 phase=after_create store=workspace://SpacesStore store_id=6 leaf_pages=1295 density=63.9 rows=100907 v7_rows=0
+UUIDMIX_PHASE label=scale100k-s0-rep1 phase=versions tup_ins=400200 tup_upd=500400 tup_hot_upd=0
+UUIDMIX_STORE label=scale100k-s0-rep1 phase=after_versions store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=54.0 rows=4 v7_rows=0
+UUIDMIX_STORE label=scale100k-s0-rep1 phase=after_versions store=workspace://version2Store store_id=4 leaf_pages=3326 density=68.1 rows=300001 v7_rows=0
+UUIDMIX_STORE label=scale100k-s0-rep1 phase=after_versions store=workspace://SpacesStore store_id=6 leaf_pages=1300 density=62.2 rows=100907 v7_rows=0
+UUIDMIX_PHASE label=scale100k-s0-rep1 phase=copies tup_ins=440200 tup_upd=520499 tup_hot_upd=0
+UUIDMIX_PHASE label=scale100k-s0-rep1 phase=updates tup_ins=440200 tup_upd=540500 tup_hot_upd=0
+UUIDMIX_STORE label=scale100k-s0-rep1 phase=before_delete store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=57.7 rows=4 v7_rows=0
+UUIDMIX_STORE label=scale100k-s0-rep1 phase=before_delete store=workspace://version2Store store_id=4 leaf_pages=3514 density=70.0 rows=330001 v7_rows=0
+UUIDMIX_STORE label=scale100k-s0-rep1 phase=before_delete store=workspace://SpacesStore store_id=6 leaf_pages=1373 density=60.4 rows=110907 v7_rows=0
+UUIDMIX_PHASE label=scale100k-s0-rep1 phase=deletes tup_ins=460201 tup_upd=598302 tup_hot_upd=0
+UUIDMIX_RESULT label=scale100k-s0-rep1 nodes=100000 create_s=1267.3 version_s=1177.4 copy_s=182.9 update_s=37.4 delete_s=140.3 idx_bytes=43532288 density=63.98 frag=49.85 table_bytes=99131392 all_idx_bytes=408158208 wal_mb=11476 wal_fpi=660911 wal_records=78889309 checkpoints=21 splits=5301 rows=450919 tup_ins=460919 tup_upd=598695 tup_hot_upd=0
+UUIDMIX_STORE label=scale100k-s0-rep1 phase=final store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=57.7 rows=4 v7_rows=0
+UUIDMIX_STORE label=scale100k-s0-rep1 phase=final store=workspace://version2Store store_id=4 leaf_pages=3515 density=70.0 rows=330001 v7_rows=0
+UUIDMIX_STORE label=scale100k-s0-rep1 phase=final store=archive://SpacesStore store_id=5 leaf_pages=359 density=21.6 rows=10002 v7_rows=0
+UUIDMIX_STORE label=scale100k-s0-rep1 phase=final store=workspace://SpacesStore store_id=6 leaf_pages=1373 density=60.4 rows=110907 v7_rows=0
+UUIDMIX_PHASE label=scale100k-s1-rep1 phase=create tup_ins=300202 tup_upd=200400 tup_hot_upd=0
+UUIDMIX_STORE label=scale100k-s1-rep1 phase=after_create store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=73.9 rows=4 v7_rows=0
+UUIDMIX_STORE label=scale100k-s1-rep1 phase=after_create store=workspace://version2Store store_id=4 leaf_pages=1237 density=72.0 rows=200001 v7_rows=0
+UUIDMIX_STORE label=scale100k-s1-rep1 phase=after_create store=workspace://SpacesStore store_id=6 leaf_pages=810 density=73.0 rows=100907 v7_rows=0
+UUIDMIX_PHASE label=scale100k-s1-rep1 phase=versions tup_ins=400202 tup_upd=500401 tup_hot_upd=0
+UUIDMIX_STORE label=scale100k-s1-rep1 phase=after_versions store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=57.7 rows=4 v7_rows=0
+UUIDMIX_STORE label=scale100k-s1-rep1 phase=after_versions store=workspace://version2Store store_id=4 leaf_pages=2006 density=70.5 rows=300001 v7_rows=0
+UUIDMIX_STORE label=scale100k-s1-rep1 phase=after_versions store=workspace://SpacesStore store_id=6 leaf_pages=814 density=72.9 rows=100907 v7_rows=0
+UUIDMIX_PHASE label=scale100k-s1-rep1 phase=copies tup_ins=440202 tup_upd=520501 tup_hot_upd=0
+UUIDMIX_PHASE label=scale100k-s1-rep1 phase=updates tup_ins=440202 tup_upd=540501 tup_hot_upd=0
+UUIDMIX_STORE label=scale100k-s1-rep1 phase=before_delete store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=60.7 rows=4 v7_rows=0
+UUIDMIX_STORE label=scale100k-s1-rep1 phase=before_delete store=workspace://version2Store store_id=4 leaf_pages=2163 density=68.0 rows=330001 v7_rows=0
+UUIDMIX_STORE label=scale100k-s1-rep1 phase=before_delete store=workspace://SpacesStore store_id=6 leaf_pages=946 density=52.5 rows=110907 v7_rows=0
+UUIDMIX_PHASE label=scale100k-s1-rep1 phase=deletes tup_ins=460203 tup_upd=598303 tup_hot_upd=0
+UUIDMIX_RESULT label=scale100k-s1-rep1 nodes=100000 create_s=1270.8 version_s=1184.9 copy_s=198.9 update_s=48.4 delete_s=133.5 idx_bytes=26845184 density=61.62 frag=49.89 table_bytes=87924736 all_idx_bytes=392855552 wal_mb=11218 wal_fpi=623649 wal_records=78836092 checkpoints=21 splits=3269 rows=450919 tup_ins=460919 tup_upd=598695 tup_hot_upd=0
+UUIDMIX_STORE label=scale100k-s1-rep1 phase=final store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=60.7 rows=4 v7_rows=0
+UUIDMIX_STORE label=scale100k-s1-rep1 phase=final store=workspace://version2Store store_id=4 leaf_pages=2163 density=68.0 rows=330001 v7_rows=0
+UUIDMIX_STORE label=scale100k-s1-rep1 phase=final store=archive://SpacesStore store_id=5 leaf_pages=145 density=31.4 rows=10002 v7_rows=0
+UUIDMIX_STORE label=scale100k-s1-rep1 phase=final store=workspace://SpacesStore store_id=6 leaf_pages=946 density=52.5 rows=110907 v7_rows=0
+UUIDMIX_PHASE label=scale100k-s3low-rep1 phase=create tup_ins=300201 tup_upd=200400 tup_hot_upd=0
+UUIDMIX_STORE label=scale100k-s3low-rep1 phase=after_create store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=50.6 rows=4 v7_rows=4
+UUIDMIX_STORE label=scale100k-s3low-rep1 phase=after_create store=workspace://version2Store store_id=4 leaf_pages=1769 density=50.7 rows=200001 v7_rows=200001
+UUIDMIX_STORE label=scale100k-s3low-rep1 phase=after_create store=workspace://SpacesStore store_id=6 leaf_pages=1196 density=40.4 rows=100907 v7_rows=100868
+UUIDMIX_PHASE label=scale100k-s3low-rep1 phase=versions tup_ins=400201 tup_upd=500401 tup_hot_upd=0
+UUIDMIX_STORE label=scale100k-s3low-rep1 phase=after_versions store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=50.6 rows=4 v7_rows=4
+UUIDMIX_STORE label=scale100k-s3low-rep1 phase=after_versions store=workspace://version2Store store_id=4 leaf_pages=2654 density=55.2 rows=300001 v7_rows=300001
+UUIDMIX_STORE label=scale100k-s3low-rep1 phase=after_versions store=workspace://SpacesStore store_id=6 leaf_pages=1196 density=50.7 rows=100907 v7_rows=100868
+UUIDMIX_PHASE label=scale100k-s3low-rep1 phase=copies tup_ins=440201 tup_upd=520500 tup_hot_upd=0
+UUIDMIX_PHASE label=scale100k-s3low-rep1 phase=updates tup_ins=440201 tup_upd=540501 tup_hot_upd=0
+UUIDMIX_STORE label=scale100k-s3low-rep1 phase=before_delete store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=50.6 rows=4 v7_rows=4
+UUIDMIX_STORE label=scale100k-s3low-rep1 phase=before_delete store=workspace://version2Store store_id=4 leaf_pages=2920 density=50.6 rows=330001 v7_rows=330001
+UUIDMIX_STORE label=scale100k-s3low-rep1 phase=before_delete store=workspace://SpacesStore store_id=6 leaf_pages=1287 density=38.8 rows=110907 v7_rows=110868
+UUIDMIX_PHASE label=scale100k-s3low-rep1 phase=deletes tup_ins=460202 tup_upd=598303 tup_hot_upd=0
+UUIDMIX_RESULT label=scale100k-s3low-rep1 nodes=100000 create_s=1294.9 version_s=1191.5 copy_s=188.6 update_s=38.2 delete_s=127.1 idx_bytes=35946496 density=46.21 frag=15.44 table_bytes=86761472 all_idx_bytes=399810560 wal_mb=10751 wal_fpi=543582 wal_records=78824752 checkpoints=20 splits=4381 rows=450919 tup_ins=460919 tup_upd=598718 tup_hot_upd=0
+UUIDMIX_STORE label=scale100k-s3low-rep1 phase=final store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=50.6 rows=4 v7_rows=4
+UUIDMIX_STORE label=scale100k-s3low-rep1 phase=final store=workspace://version2Store store_id=4 leaf_pages=2920 density=50.6 rows=330001 v7_rows=330001
+UUIDMIX_STORE label=scale100k-s3low-rep1 phase=final store=archive://SpacesStore store_id=5 leaf_pages=143 density=31.8 rows=10002 v7_rows=10002
+UUIDMIX_STORE label=scale100k-s3low-rep1 phase=final store=workspace://SpacesStore store_id=6 leaf_pages=1287 density=38.8 rows=110907 v7_rows=110868
+UUIDMIX_PHASE label=par8-s0-rep1 phase=create tup_ins=300214 tup_upd=200226 tup_hot_upd=0
+UUIDMIX_STORE label=par8-s0-rep1 phase=after_create store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=73.0 rows=4 v7_rows=0
+UUIDMIX_STORE label=par8-s0-rep1 phase=after_create store=workspace://version2Store store_id=4 leaf_pages=2142 density=69.6 rows=200001 v7_rows=0
+UUIDMIX_STORE label=par8-s0-rep1 phase=after_create store=archive://SpacesStore store_id=5 leaf_pages=1 density=56.2 rows=1 v7_rows=0
+UUIDMIX_STORE label=par8-s0-rep1 phase=after_create store=workspace://SpacesStore store_id=6 leaf_pages=1161 density=69.2 rows=100907 v7_rows=0
+UUIDMIX_READS label=par8-s0-rep1 when=during_writes readers=2 count=3998311 per_s=5066 p50_us=352 p95_us=645 p99_us=997 max_us=116916
+UUIDMIX_PHASE label=par8-s0-rep1 phase=versions tup_ins=400214 tup_upd=500226 tup_hot_upd=0
+UUIDMIX_STORE label=par8-s0-rep1 phase=after_versions store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=58.4 rows=4 v7_rows=0
+UUIDMIX_STORE label=par8-s0-rep1 phase=after_versions store=workspace://version2Store store_id=4 leaf_pages=3383 density=68.5 rows=300001 v7_rows=0
+UUIDMIX_STORE label=par8-s0-rep1 phase=after_versions store=archive://SpacesStore store_id=5 leaf_pages=1 density=66.5 rows=1 v7_rows=0
+UUIDMIX_STORE label=par8-s0-rep1 phase=after_versions store=workspace://SpacesStore store_id=6 leaf_pages=1175 density=76.1 rows=100907 v7_rows=0
+UUIDMIX_PHASE label=par8-s0-rep1 phase=copies tup_ins=440221 tup_upd=520239 tup_hot_upd=0
+UUIDMIX_PHASE label=par8-s0-rep1 phase=updates tup_ins=440221 tup_upd=539840 tup_hot_upd=0
+UUIDMIX_STORE label=par8-s0-rep1 phase=before_delete store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=62.8 rows=4 v7_rows=0
+UUIDMIX_STORE label=par8-s0-rep1 phase=before_delete store=workspace://version2Store store_id=4 leaf_pages=3670 density=67.1 rows=330001 v7_rows=0
+UUIDMIX_STORE label=par8-s0-rep1 phase=before_delete store=archive://SpacesStore store_id=5 leaf_pages=1 density=57.7 rows=1 v7_rows=0
+UUIDMIX_STORE label=par8-s0-rep1 phase=before_delete store=workspace://SpacesStore store_id=6 leaf_pages=1339 density=61.9 rows=110907 v7_rows=0
+UUIDMIX_PHASE label=par8-s0-rep1 phase=deletes tup_ins=460222 tup_upd=592635 tup_hot_upd=0
+UUIDMIX_RESULT label=par8-s0-rep1 nodes=100000 threads=8 create_s=389.8 version_s=399.4 copy_s=62.2 update_s=11.7 delete_s=39.3 idx_bytes=44441600 density=62.67 frag=49.64 table_bytes=99254272 all_idx_bytes=415391744 wal_mb=12016 wal_fpi=751947 wal_records=78924428 checkpoints=22 splits=5413 rows=450919 tup_ins=460940 tup_upd=593150 tup_hot_upd=0
+UUIDMIX_STORE label=par8-s0-rep1 phase=final store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=62.8 rows=4 v7_rows=0
+UUIDMIX_STORE label=par8-s0-rep1 phase=final store=workspace://version2Store store_id=4 leaf_pages=3670 density=67.1 rows=330001 v7_rows=0
+UUIDMIX_STORE label=par8-s0-rep1 phase=final store=archive://SpacesStore store_id=5 leaf_pages=348 density=22.3 rows=10002 v7_rows=0
+UUIDMIX_STORE label=par8-s0-rep1 phase=final store=workspace://SpacesStore store_id=6 leaf_pages=1340 density=61.9 rows=110907 v7_rows=0
+UUIDMIX_READS label=par8-s0-rep1 when=after_load readers=2 count=409134 per_s=13635 p50_us=144 p95_us=171 p99_us=192 max_us=2112
+UUIDMIX_PHASE label=par8-s1-rep1 phase=create tup_ins=300214 tup_upd=200227 tup_hot_upd=0
+UUIDMIX_STORE label=par8-s1-rep1 phase=after_create store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=77.9 rows=4 v7_rows=0
+UUIDMIX_STORE label=par8-s1-rep1 phase=after_create store=workspace://version2Store store_id=4 leaf_pages=1297 density=68.7 rows=200001 v7_rows=0
+UUIDMIX_STORE label=par8-s1-rep1 phase=after_create store=workspace://SpacesStore store_id=6 leaf_pages=704 density=76.7 rows=100907 v7_rows=0
+UUIDMIX_READS label=par8-s1-rep1 when=during_writes readers=2 count=4123844 per_s=6004 p50_us=309 p95_us=509 p99_us=681 max_us=62919
+UUIDMIX_PHASE label=par8-s1-rep1 phase=versions tup_ins=400214 tup_upd=500228 tup_hot_upd=0
+UUIDMIX_STORE label=par8-s1-rep1 phase=after_versions store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=58.5 rows=4 v7_rows=0
+UUIDMIX_STORE label=par8-s1-rep1 phase=after_versions store=workspace://version2Store store_id=4 leaf_pages=1975 density=72.1 rows=300001 v7_rows=0
+UUIDMIX_STORE label=par8-s1-rep1 phase=after_versions store=workspace://SpacesStore store_id=6 leaf_pages=750 density=79.2 rows=100907 v7_rows=0
+UUIDMIX_PHASE label=par8-s1-rep1 phase=copies tup_ins=440221 tup_upd=520242 tup_hot_upd=0
+UUIDMIX_PHASE label=par8-s1-rep1 phase=updates tup_ins=440221 tup_upd=539842 tup_hot_upd=0
+UUIDMIX_STORE label=par8-s1-rep1 phase=before_delete store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=61.6 rows=4 v7_rows=0
+UUIDMIX_STORE label=par8-s1-rep1 phase=before_delete store=workspace://version2Store store_id=4 leaf_pages=2166 density=67.9 rows=330001 v7_rows=0
+UUIDMIX_STORE label=par8-s1-rep1 phase=before_delete store=workspace://SpacesStore store_id=6 leaf_pages=846 density=58.6 rows=110907 v7_rows=0
+UUIDMIX_PHASE label=par8-s1-rep1 phase=deletes tup_ins=460222 tup_upd=592698 tup_hot_upd=0
+UUIDMIX_RESULT label=par8-s1-rep1 nodes=100000 threads=8 create_s=359.5 version_s=327.3 copy_s=51.0 update_s=11.7 delete_s=37.1 idx_bytes=25952256 density=63.72 frag=49.73 table_bytes=86753280 all_idx_bytes=397672448 wal_mb=11846 wal_fpi=725242 wal_records=78857955 checkpoints=22 splits=3158 rows=450919 tup_ins=460940 tup_upd=593143 tup_hot_upd=0
+UUIDMIX_STORE label=par8-s1-rep1 phase=final store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=61.6 rows=4 v7_rows=0
+UUIDMIX_STORE label=par8-s1-rep1 phase=final store=workspace://version2Store store_id=4 leaf_pages=2167 density=67.9 rows=330001 v7_rows=0
+UUIDMIX_STORE label=par8-s1-rep1 phase=final store=archive://SpacesStore store_id=5 leaf_pages=133 density=34.0 rows=10002 v7_rows=0
+UUIDMIX_STORE label=par8-s1-rep1 phase=final store=workspace://SpacesStore store_id=6 leaf_pages=846 density=58.6 rows=110907 v7_rows=0
+UUIDMIX_READS label=par8-s1-rep1 when=after_load readers=2 count=400621 per_s=13352 p50_us=144 p95_us=177 p99_us=233 max_us=167171
+UUIDMIX_PHASE label=par8-s3low-rep1 phase=create tup_ins=300216 tup_upd=200248 tup_hot_upd=0
+UUIDMIX_STORE label=par8-s3low-rep1 phase=after_create store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=50.6 rows=4 v7_rows=4
+UUIDMIX_STORE label=par8-s3low-rep1 phase=after_create store=workspace://version2Store store_id=4 leaf_pages=1769 density=50.7 rows=200001 v7_rows=200001
+UUIDMIX_STORE label=par8-s3low-rep1 phase=after_create store=workspace://SpacesStore store_id=6 leaf_pages=996 density=48.6 rows=100907 v7_rows=100868
+UUIDMIX_READS label=par8-s3low-rep1 when=during_writes readers=2 count=4062157 per_s=5906 p50_us=314 p95_us=515 p99_us=679 max_us=65470
+UUIDMIX_PHASE label=par8-s3low-rep1 phase=versions tup_ins=400216 tup_upd=500249 tup_hot_upd=0
+UUIDMIX_STORE label=par8-s3low-rep1 phase=after_versions store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=50.6 rows=4 v7_rows=4
+UUIDMIX_STORE label=par8-s3low-rep1 phase=after_versions store=workspace://version2Store store_id=4 leaf_pages=2654 density=51.0 rows=300001 v7_rows=300001
+UUIDMIX_STORE label=par8-s3low-rep1 phase=after_versions store=workspace://SpacesStore store_id=6 leaf_pages=996 density=46.7 rows=100907 v7_rows=100868
+UUIDMIX_PHASE label=par8-s3low-rep1 phase=copies tup_ins=440223 tup_upd=520263 tup_hot_upd=0
+UUIDMIX_PHASE label=par8-s3low-rep1 phase=updates tup_ins=440223 tup_upd=540163 tup_hot_upd=0
+UUIDMIX_STORE label=par8-s3low-rep1 phase=before_delete store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=50.6 rows=4 v7_rows=4
+UUIDMIX_STORE label=par8-s3low-rep1 phase=before_delete store=workspace://version2Store store_id=4 leaf_pages=2920 density=50.6 rows=330001 v7_rows=330001
+UUIDMIX_STORE label=par8-s3low-rep1 phase=before_delete store=workspace://SpacesStore store_id=6 leaf_pages=1097 density=45.4 rows=110907 v7_rows=110868
+UUIDMIX_PHASE label=par8-s3low-rep1 phase=deletes tup_ins=460224 tup_upd=592685 tup_hot_upd=0
+UUIDMIX_RESULT label=par8-s3low-rep1 nodes=100000 threads=8 create_s=346.0 version_s=341.8 copy_s=50.9 update_s=13.5 delete_s=37.5 idx_bytes=34349056 density=48.34 frag=14.75 table_bytes=87015424 all_idx_bytes=404381696 wal_mb=10783 wal_fpi=555050 wal_records=78741047 checkpoints=20 splits=4186 rows=450919 tup_ins=460940 tup_upd=593174 tup_hot_upd=0
+UUIDMIX_STORE label=par8-s3low-rep1 phase=final store=user://alfrescoUserStore store_id=1 leaf_pages=1 density=50.6 rows=4 v7_rows=4
+UUIDMIX_STORE label=par8-s3low-rep1 phase=final store=workspace://version2Store store_id=4 leaf_pages=2920 density=50.6 rows=330001 v7_rows=330001
+UUIDMIX_STORE label=par8-s3low-rep1 phase=final store=archive://SpacesStore store_id=5 leaf_pages=139 density=32.7 rows=10002 v7_rows=10002
+UUIDMIX_STORE label=par8-s3low-rep1 phase=final store=workspace://SpacesStore store_id=6 leaf_pages=1097 density=45.4 rows=110907 v7_rows=110868
+UUIDMIX_READS label=par8-s3low-rep1 when=after_load readers=2 count=415989 per_s=13863 p50_us=142 p95_us=174 p99_us=202 max_us=4385

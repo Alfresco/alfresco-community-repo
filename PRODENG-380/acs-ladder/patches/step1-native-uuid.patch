@@ -1,0 +1,309 @@
+diff --git a/remote-api/src/main/resources/alfresco/templates/webscripts/org/alfresco/repository/forms/pickerchildren.get.js b/remote-api/src/main/resources/alfresco/templates/webscripts/org/alfresco/repository/forms/pickerchildren.get.js
+index 5bf1ed018b..09342946d0 100644
+--- a/remote-api/src/main/resources/alfresco/templates/webscripts/org/alfresco/repository/forms/pickerchildren.get.js
++++ b/remote-api/src/main/resources/alfresco/templates/webscripts/org/alfresco/repository/forms/pickerchildren.get.js
+@@ -176,7 +176,7 @@ function main()
+       {
+          var catAspect = (args["aspect"] != null) ? args["aspect"] : "cm:generalclassifiable";
+          
+-         if (nodeRef == "workspace://SpacesStore/tag:tag-root")
++         if (nodeRef == "workspace://SpacesStore/491ccae4-5283-554b-befb-3321c6f5c24e")
+          {
+             categoryResults = classification.getRootCategories(catAspect, argsSearchTerm, maxResults, 0);
+             parent = resolveNode(nodeRef);
+diff --git a/repository/src/main/java/org/alfresco/repo/quickshare/QuickShareLinkExpiryActionPersisterImpl.java b/repository/src/main/java/org/alfresco/repo/quickshare/QuickShareLinkExpiryActionPersisterImpl.java
+index d63787abeb..08b8dc8f77 100644
+--- a/repository/src/main/java/org/alfresco/repo/quickshare/QuickShareLinkExpiryActionPersisterImpl.java
++++ b/repository/src/main/java/org/alfresco/repo/quickshare/QuickShareLinkExpiryActionPersisterImpl.java
+@@ -52,7 +52,7 @@ import org.alfresco.util.ParameterCheck;
+ public class QuickShareLinkExpiryActionPersisterImpl implements QuickShareLinkExpiryActionPersister
+ {
+     protected static final NodeRef QUICK_SHARE_LINK_EXPIRY_ACTIONS_ROOT = new NodeRef(StoreRef.STORE_REF_WORKSPACE_SPACESSTORE,
+-            "shared_link_expiry_actions_space");
++            "68fadb12-bd01-5610-9537-53779cd459f5");
+ 
+     /* Injected services */
+     private NodeService nodeService;
+diff --git a/repository/src/main/java/org/alfresco/repo/rendition/RenditionDefinitionPersisterImpl.java b/repository/src/main/java/org/alfresco/repo/rendition/RenditionDefinitionPersisterImpl.java
+index 26284bb51b..e2575c91e6 100644
+--- a/repository/src/main/java/org/alfresco/repo/rendition/RenditionDefinitionPersisterImpl.java
++++ b/repository/src/main/java/org/alfresco/repo/rendition/RenditionDefinitionPersisterImpl.java
+@@ -66,7 +66,7 @@ public class RenditionDefinitionPersisterImpl implements RenditionDefinitionPers
+ 
+     /** Reference to the rendering action space node */
+     private static final StoreRef SPACES_STORE = new StoreRef(StoreRef.PROTOCOL_WORKSPACE, "SpacesStore");
+-    protected static final NodeRef RENDERING_ACTION_ROOT_NODE_REF = new NodeRef(SPACES_STORE, "rendering_actions_space");
++    protected static final NodeRef RENDERING_ACTION_ROOT_NODE_REF = new NodeRef(SPACES_STORE, "dfa5e95f-5aed-5413-bb60-64639156cc10");
+ 
+     /* Injected services */
+     private NodeService nodeService;
+diff --git a/repository/src/main/java/org/alfresco/repo/replication/ReplicationDefinitionPersisterImpl.java b/repository/src/main/java/org/alfresco/repo/replication/ReplicationDefinitionPersisterImpl.java
+index 3807be2a1c..2c9bee2c86 100644
+--- a/repository/src/main/java/org/alfresco/repo/replication/ReplicationDefinitionPersisterImpl.java
++++ b/repository/src/main/java/org/alfresco/repo/replication/ReplicationDefinitionPersisterImpl.java
+@@ -54,7 +54,7 @@ public class ReplicationDefinitionPersisterImpl implements ReplicationDefinition
+ {
+     /** Reference to the replication action space node */
+     private static final StoreRef SPACES_STORE = new StoreRef(StoreRef.PROTOCOL_WORKSPACE, "SpacesStore");
+-    protected static final NodeRef REPLICATION_ACTION_ROOT_NODE_REF = new NodeRef(SPACES_STORE, "replication_actions_space");
++    protected static final NodeRef REPLICATION_ACTION_ROOT_NODE_REF = new NodeRef(SPACES_STORE, "4fb12c43-49ca-5f72-bf73-cf4477aaaba1");
+     protected static final Set<QName> ACTION_TYPES = new HashSet<QName>(
+             Arrays.asList(new QName[]{ActionModel.TYPE_ACTION}));
+ 
+diff --git a/repository/src/main/java/org/alfresco/repo/search/impl/elasticsearch/ElasticsearchCategoryService.java b/repository/src/main/java/org/alfresco/repo/search/impl/elasticsearch/ElasticsearchCategoryService.java
+index 7268b67a96..9e73143ce8 100644
+--- a/repository/src/main/java/org/alfresco/repo/search/impl/elasticsearch/ElasticsearchCategoryService.java
++++ b/repository/src/main/java/org/alfresco/repo/search/impl/elasticsearch/ElasticsearchCategoryService.java
+@@ -440,7 +440,7 @@ public class ElasticsearchCategoryService extends AbstractCategoryServiceImpl
+ 
+         private Optional<NodeRef> findTaggableNode(StoreRef storeRef)
+         {
+-            final NodeRef taggableNodeRef = new NodeRef(storeRef, "tag:tag-root");
++            final NodeRef taggableNodeRef = new NodeRef(storeRef, "491ccae4-5283-554b-befb-3321c6f5c24e");
+             if (nodeService.exists(storeRef) && nodeService.exists(taggableNodeRef))
+             {
+                 return Optional.of(taggableNodeRef);
+diff --git a/repository/src/main/java/org/alfresco/repo/workflow/WorkflowNotificationUtils.java b/repository/src/main/java/org/alfresco/repo/workflow/WorkflowNotificationUtils.java
+index 0167ab0679..bea7485b39 100644
+--- a/repository/src/main/java/org/alfresco/repo/workflow/WorkflowNotificationUtils.java
++++ b/repository/src/main/java/org/alfresco/repo/workflow/WorkflowNotificationUtils.java
+@@ -70,7 +70,7 @@ public class WorkflowNotificationUtils
+     public static final String ARG_WF_TENANT = "workflowTenant";
+ 
+     /** Standard workflow assigned template */
+-    public static String WF_ASSIGNED_TEMPLATE = new NodeRef(StoreRef.STORE_REF_WORKSPACE_SPACESSTORE, "wf-email-html-ftl").toString();
++    public static String WF_ASSIGNED_TEMPLATE = new NodeRef(StoreRef.STORE_REF_WORKSPACE_SPACESSTORE, "f998f91f-02e7-58cc-8a70-6622618263b4").toString();
+ 
+     // service dependencies
+     private WorkflowService workflowService;
+diff --git a/repository/src/main/java/org/alfresco/service/cmr/tagging/TaggingService.java b/repository/src/main/java/org/alfresco/service/cmr/tagging/TaggingService.java
+index 118e351153..ceaf1113fc 100644
+--- a/repository/src/main/java/org/alfresco/service/cmr/tagging/TaggingService.java
++++ b/repository/src/main/java/org/alfresco/service/cmr/tagging/TaggingService.java
+@@ -48,7 +48,7 @@ import org.alfresco.util.Pair;
+ @AlfrescoPublicApi
+ public interface TaggingService
+ {
+-    NodeRef TAG_ROOT_NODE_REF = new NodeRef("workspace://SpacesStore/tag:tag-root");
++    NodeRef TAG_ROOT_NODE_REF = new NodeRef("workspace://SpacesStore/491ccae4-5283-554b-befb-3321c6f5c24e");
+ 
+     /**
+      * Indicates whether the tag already exists
+diff --git a/repository/src/main/resources/alfresco/bootstrap/alfrescoAuthorityStore.xml b/repository/src/main/resources/alfresco/bootstrap/alfrescoAuthorityStore.xml
+index 50f259bf56..c2e82993a0 100644
+--- a/repository/src/main/resources/alfresco/bootstrap/alfrescoAuthorityStore.xml
++++ b/repository/src/main/resources/alfresco/bootstrap/alfrescoAuthorityStore.xml
+@@ -18,7 +18,7 @@
+                         <sys:referenceable />
+                     </view:aspects>
+                     <view:properties>
+-                        <sys:node-uuid>GROUP_ALFRESCO_ADMINISTRATORS</sys:node-uuid>
++                        <sys:node-uuid>d58f6e1a-c8fc-59d5-bec8-0800c1c857a6</sys:node-uuid>
+                         <cm:name>GROUP_ALFRESCO_ADMINISTRATORS</cm:name>
+                         <cm:authorityName>GROUP_ALFRESCO_ADMINISTRATORS</cm:authorityName>
+                     </view:properties>
+@@ -29,7 +29,7 @@
+                     </view:aspects>
+                     <view:properties>
+                         <cm:name>GROUP_EMAIL_CONTRIBUTORS</cm:name>
+-                        <sys:node-uuid>GROUP_EMAIL_CONTRIBUTORS</sys:node-uuid>
++                        <sys:node-uuid>5a54b08e-e3c8-5bbc-8cd8-e50ada867892</sys:node-uuid>
+                         <cm:authorityName>GROUP_EMAIL_CONTRIBUTORS</cm:authorityName>
+                     </view:properties>
+                 </cm:authorityContainer>
+@@ -38,7 +38,7 @@
+                         <sys:referenceable />
+                     </view:aspects>
+                     <view:properties>
+-                        <sys:node-uuid>GROUP_SITE_ADMINISTRATORS</sys:node-uuid>
++                        <sys:node-uuid>8e400495-4101-5d33-a8a5-5eb5330c6100</sys:node-uuid>
+                         <cm:name>GROUP_SITE_ADMINISTRATORS</cm:name>
+                         <cm:authorityName>GROUP_SITE_ADMINISTRATORS</cm:authorityName>
+                     </view:properties>
+@@ -48,7 +48,7 @@
+                         <sys:referenceable />
+                     </view:aspects>
+                     <view:properties>
+-                        <sys:node-uuid>GROUP_ALFRESCO_SEARCH_ADMINISTRATORS</sys:node-uuid>
++                        <sys:node-uuid>0894da4b-beb5-5ad9-a286-90c0ca943080</sys:node-uuid>
+                         <cm:name>GROUP_ALFRESCO_SEARCH_ADMINISTRATORS</cm:name>
+                         <cm:authorityName>GROUP_ALFRESCO_SEARCH_ADMINISTRATORS</cm:authorityName>
+                     </view:properties>
+@@ -58,7 +58,7 @@
+                         <sys:referenceable />
+                     </view:aspects>
+                     <view:properties>
+-                        <sys:node-uuid>GROUP_ALFRESCO_MODEL_ADMINISTRATORS</sys:node-uuid>
++                        <sys:node-uuid>b37a9e3f-6c4f-5757-a0d4-5076823e8ebb</sys:node-uuid>
+                         <cm:name>GROUP_ALFRESCO_MODEL_ADMINISTRATORS</cm:name>
+                         <cm:authorityName>GROUP_ALFRESCO_MODEL_ADMINISTRATORS</cm:authorityName>
+                     </view:properties>
+@@ -69,7 +69,7 @@
+                         <sys:referenceable/>
+                     </view:aspects>
+                     <view:properties>
+-                        <sys:node-uuid>GROUP_ALFRESCO_SYSTEM_ADMINISTRATORS</sys:node-uuid>
++                        <sys:node-uuid>2f9441f1-6a74-54d4-9bf4-228a4cfb9709</sys:node-uuid>
+                         <cm:name>GROUP_ALFRESCO_SYSTEM_ADMINISTRATORS</cm:name>
+                         <cm:authorityName>GROUP_ALFRESCO_SYSTEM_ADMINISTRATORS</cm:authorityName>
+                     </view:properties>
+@@ -92,7 +92,7 @@
+                         <sys:referenceable />
+                     </view:aspects>
+                     <view:properties>
+-                        <sys:node-uuid>AUTH.ALF</sys:node-uuid>
++                        <sys:node-uuid>a21e7457-3653-5829-bc94-04ad170156fa</sys:node-uuid>
+                         <cm:name>AUTH.ALF</cm:name>
+                     </view:properties>
+                     <view:associations>
+@@ -133,7 +133,7 @@
+                         <sys:referenceable />
+                     </view:aspects>
+                     <view:properties>
+-                        <sys:node-uuid>APP.DEFAULT</sys:node-uuid>
++                        <sys:node-uuid>994b8253-fe4f-5828-835c-d18227f6b5fa</sys:node-uuid>
+                         <cm:name>APP.DEFAULT</cm:name>
+                     </view:properties>
+                     <view:associations>
+diff --git a/repository/src/main/resources/alfresco/bootstrap/downloadsSpace.xml b/repository/src/main/resources/alfresco/bootstrap/downloadsSpace.xml
+index 7a5d27928a..b3700ba7ba 100644
+--- a/repository/src/main/resources/alfresco/bootstrap/downloadsSpace.xml
++++ b/repository/src/main/resources/alfresco/bootstrap/downloadsSpace.xml
+@@ -7,7 +7,7 @@
+       <view:properties>
+          <sys:store-protocol>workspace</sys:store-protocol>
+          <sys:store-identifier>SpacesStore</sys:store-identifier>
+-         <sys:node-uuid>downloads_container</sys:node-uuid>
++         <sys:node-uuid>d37d5ee4-1554-59cc-a92d-77427f093f0a</sys:node-uuid>
+          <cm:name>${spaces.downloads.root.name}</cm:name>
+          <cm:title>${spaces.downloads.root.name}</cm:title>
+          <cm:description>${spaces.downloads.root.description}</cm:description>
+diff --git a/repository/src/main/resources/alfresco/bootstrap/notification/workflow-email-notification.xml b/repository/src/main/resources/alfresco/bootstrap/notification/workflow-email-notification.xml
+index 4823d2c9c8..0fae7e9735 100644
+--- a/repository/src/main/resources/alfresco/bootstrap/notification/workflow-email-notification.xml
++++ b/repository/src/main/resources/alfresco/bootstrap/notification/workflow-email-notification.xml
+@@ -26,7 +26,7 @@
+                         <app:editInline>true</app:editInline>	  
+                         <sys:store-protocol>workspace</sys:store-protocol>
+                         <sys:store-identifier>SpacesStore</sys:store-identifier>
+-                        <sys:node-uuid>wf-email-html-ftl</sys:node-uuid>
++                        <sys:node-uuid>f998f91f-02e7-58cc-8a70-6622618263b4</sys:node-uuid>
+                         <cm:name>wf-email.html.ftl</cm:name>
+                         <cm:title>wf-email.html.ftl</cm:title>
+                         <cm:description>${spaces.templates.email.generate_the_wf_notification_email.description} - ${version.default}</cm:description>
+diff --git a/repository/src/main/resources/alfresco/bootstrap/quickShareLinkExpiryActionSpace.xml b/repository/src/main/resources/alfresco/bootstrap/quickShareLinkExpiryActionSpace.xml
+index 0bce89f65d..fc0d24a046 100644
+--- a/repository/src/main/resources/alfresco/bootstrap/quickShareLinkExpiryActionSpace.xml
++++ b/repository/src/main/resources/alfresco/bootstrap/quickShareLinkExpiryActionSpace.xml
+@@ -7,7 +7,7 @@
+         <view:properties>
+             <sys:store-protocol>workspace</sys:store-protocol>
+             <sys:store-identifier>SpacesStore</sys:store-identifier>
+-            <sys:node-uuid>shared_link_expiry_actions_space</sys:node-uuid>
++            <sys:node-uuid>68fadb12-bd01-5610-9537-53779cd459f5</sys:node-uuid>
+             <cm:name>${spaces.quickshare.link_expiry_actions.name}</cm:name>
+             <cm:title>${spaces.quickshare.link_expiry_actions.name}</cm:title>
+             <cm:description>${spaces.quickshare.link_expiry_actions.description}</cm:description>
+diff --git a/repository/src/main/resources/alfresco/bootstrap/remoteCredentialsSpace.xml b/repository/src/main/resources/alfresco/bootstrap/remoteCredentialsSpace.xml
+index 5a94cb377b..6f76180ff1 100644
+--- a/repository/src/main/resources/alfresco/bootstrap/remoteCredentialsSpace.xml
++++ b/repository/src/main/resources/alfresco/bootstrap/remoteCredentialsSpace.xml
+@@ -7,7 +7,7 @@
+       <view:properties>
+          <sys:store-protocol>workspace</sys:store-protocol>
+          <sys:store-identifier>SpacesStore</sys:store-identifier>
+-         <sys:node-uuid>remote_credentials_container</sys:node-uuid>
++         <sys:node-uuid>f6b6dab4-0259-5d94-9289-e2ece6cca757</sys:node-uuid>
+          <cm:name>${spaces.remote_credentials.root.name}</cm:name>
+          <cm:title>${spaces.remote_credentials.root.name}</cm:title>
+          <cm:description>${spaces.remote_credentials.root.description}</cm:description>
+diff --git a/repository/src/main/resources/alfresco/bootstrap/renderingActionSpace.xml b/repository/src/main/resources/alfresco/bootstrap/renderingActionSpace.xml
+index fe25e02702..c418771ab6 100644
+--- a/repository/src/main/resources/alfresco/bootstrap/renderingActionSpace.xml
++++ b/repository/src/main/resources/alfresco/bootstrap/renderingActionSpace.xml
+@@ -7,7 +7,7 @@
+       <view:properties>
+          <sys:store-protocol>workspace</sys:store-protocol>
+          <sys:store-identifier>SpacesStore</sys:store-identifier>
+-         <sys:node-uuid>rendering_actions_space</sys:node-uuid>
++         <sys:node-uuid>dfa5e95f-5aed-5413-bb60-64639156cc10</sys:node-uuid>
+          <cm:name>${spaces.rendition.rendering_actions.name}</cm:name>
+          <cm:title>${spaces.rendition.rendering_actions.name}</cm:title>
+          <cm:description>${spaces.rendition.rendering_actions.description}</cm:description>
+diff --git a/repository/src/main/resources/alfresco/bootstrap/replicationActionSpace.xml b/repository/src/main/resources/alfresco/bootstrap/replicationActionSpace.xml
+index c37eb279a5..1a0a85cb13 100644
+--- a/repository/src/main/resources/alfresco/bootstrap/replicationActionSpace.xml
++++ b/repository/src/main/resources/alfresco/bootstrap/replicationActionSpace.xml
+@@ -7,7 +7,7 @@
+       <view:properties>
+          <sys:store-protocol>workspace</sys:store-protocol>
+          <sys:store-identifier>SpacesStore</sys:store-identifier>
+-         <sys:node-uuid>replication_actions_space</sys:node-uuid>
++         <sys:node-uuid>4fb12c43-49ca-5f72-bf73-cf4477aaaba1</sys:node-uuid>
+          <cm:name>${spaces.replication.replication_actions.name}</cm:name>
+          <cm:title>${spaces.replication.replication_actions.name}</cm:title>
+          <cm:description>${spaces.replication.replication_actions.description}</cm:description>
+diff --git a/repository/src/main/resources/alfresco/bootstrap/solrFacetsRootFolder.xml b/repository/src/main/resources/alfresco/bootstrap/solrFacetsRootFolder.xml
+index 206befe90b..e114f61e88 100644
+--- a/repository/src/main/resources/alfresco/bootstrap/solrFacetsRootFolder.xml
++++ b/repository/src/main/resources/alfresco/bootstrap/solrFacetsRootFolder.xml
+@@ -8,7 +8,7 @@
+          <cm:isIndexed>false</cm:isIndexed>
+          <sys:store-protocol>workspace</sys:store-protocol>
+          <sys:store-identifier>SpacesStore</sys:store-identifier>
+-         <sys:node-uuid>solr_facets_root_space</sys:node-uuid>
++         <sys:node-uuid>a793149e-d6f4-50cf-b54b-f508a68406c9</sys:node-uuid>
+          <cm:name>${spaces.solr_facets.root.name}</cm:name>
+          <cm:title>${spaces.solr_facets.root.name}</cm:title>
+          <cm:description>${spaces.solr_facets.root.description}
+diff --git a/repository/src/main/resources/alfresco/bootstrap/syncSetDefinitionsSpace.xml b/repository/src/main/resources/alfresco/bootstrap/syncSetDefinitionsSpace.xml
+index d1bbeaa0c8..b07b253c6d 100644
+--- a/repository/src/main/resources/alfresco/bootstrap/syncSetDefinitionsSpace.xml
++++ b/repository/src/main/resources/alfresco/bootstrap/syncSetDefinitionsSpace.xml
+@@ -7,7 +7,7 @@
+       <view:properties>
+          <sys:store-protocol>workspace</sys:store-protocol>
+          <sys:store-identifier>SpacesStore</sys:store-identifier>
+-         <sys:node-uuid>syncset_definitions_container</sys:node-uuid>
++         <sys:node-uuid>7e3a183a-8182-59ef-9e7a-23b09d7d1e56</sys:node-uuid>
+          <cm:name>${spaces.syncset_definitions.root.name}</cm:name>
+          <cm:title>${spaces.syncset_definitions.root.name}</cm:title>
+          <cm:description>${spaces.syncset_definitions.root.description}</cm:description>
+diff --git a/repository/src/main/resources/alfresco/bootstrap/tagRootCategory.xml b/repository/src/main/resources/alfresco/bootstrap/tagRootCategory.xml
+index 3ba85bb325..003e48a265 100644
+--- a/repository/src/main/resources/alfresco/bootstrap/tagRootCategory.xml
++++ b/repository/src/main/resources/alfresco/bootstrap/tagRootCategory.xml
+@@ -9,6 +9,6 @@
+ 			</view:ace>
+ 		</view:acl>
+ 		<cm:name>Tags</cm:name>
+-		<sys:node-uuid>tag:tag-root</sys:node-uuid>
++		<sys:node-uuid>491ccae4-5283-554b-befb-3321c6f5c24e</sys:node-uuid>
+ 	</cm:category>
+ </view:view>
+diff --git a/repository/src/main/resources/alfresco/dbscripts/create/org.alfresco.repo.domain.dialect.PostgreSQLDialect/AlfrescoCreate-RepoTables.sql b/repository/src/main/resources/alfresco/dbscripts/create/org.alfresco.repo.domain.dialect.PostgreSQLDialect/AlfrescoCreate-RepoTables.sql
+index 5740ad18d5..6f33ca1b2e 100644
+--- a/repository/src/main/resources/alfresco/dbscripts/create/org.alfresco.repo.domain.dialect.PostgreSQLDialect/AlfrescoCreate-RepoTables.sql
++++ b/repository/src/main/resources/alfresco/dbscripts/create/org.alfresco.repo.domain.dialect.PostgreSQLDialect/AlfrescoCreate-RepoTables.sql
+@@ -205,7 +205,7 @@ CREATE TABLE alf_node
+     id INT8 NOT NULL,
+     version INT8 NOT NULL,
+     store_id INT8 NOT NULL,
+-    uuid VARCHAR(36) NOT NULL,
++    uuid UUID NOT NULL,
+     transaction_id INT8 NOT NULL,
+     type_qname_id INT8 NOT NULL,
+     locale_id INT8 NOT NULL,
+diff --git a/repository/src/main/resources/alfresco/dbscripts/create/org.alfresco.repo.domain.dialect.PostgreSQLDialect/Schema-Reference-ALF.xml b/repository/src/main/resources/alfresco/dbscripts/create/org.alfresco.repo.domain.dialect.PostgreSQLDialect/Schema-Reference-ALF.xml
+index bd5079c166..a849dcb660 100644
+--- a/repository/src/main/resources/alfresco/dbscripts/create/org.alfresco.repo.domain.dialect.PostgreSQLDialect/Schema-Reference-ALF.xml
++++ b/repository/src/main/resources/alfresco/dbscripts/create/org.alfresco.repo.domain.dialect.PostgreSQLDialect/Schema-Reference-ALF.xml
+@@ -1576,7 +1576,7 @@
+           <autoincrement>false</autoincrement>
+         </column>
+         <column name="uuid" order="4">
+-          <type>varchar(36)</type>
++          <type>uuid</type>
+           <nullable>false</nullable>
+           <autoincrement>false</autoincrement>
+         </column>

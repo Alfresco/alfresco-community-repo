@@ -1,0 +1,64 @@
+diff --git a/core/src/main/java/org/alfresco/util/GUID.java b/core/src/main/java/org/alfresco/util/GUID.java
+index 009524f613..a0a3229fb0 100644
+--- a/core/src/main/java/org/alfresco/util/GUID.java
++++ b/core/src/main/java/org/alfresco/util/GUID.java
+@@ -22,6 +22,7 @@ import java.security.SecureRandom;
+ import java.util.Random;
+ 
+ import com.fasterxml.uuid.Generators;
++import com.fasterxml.uuid.impl.TimeBasedEpochGenerator;
+ 
+ import org.alfresco.api.AlfrescoPublicApi;
+ 
+@@ -48,6 +49,8 @@ public final class GUID
+     private static final SecureRandom[] SECURE_RANDOM_POOL = initSecureRandomArray();
+     private static final int SECURE_RANDOM_POOL_MAX_ITEMS = 256;
+     private static final Random RANDOM = new Random();
++    // UUIDv7 for database keys only, see generateTimeOrdered().
++    private static final TimeBasedEpochGenerator V7_GENERATOR = Generators.timeBasedEpochGenerator(new SecureRandom());
+ 
+     private static SecureRandom[] initSecureRandomArray()
+     {
+@@ -70,6 +73,16 @@ public final class GUID
+         return Generators.randomBasedGenerator(SECURE_RANDOM_POOL[randomInt]).generate().toString();
+     }
+ 
++    /**
++     * Time-ordered UUIDv7 for database keys. Ids made in the same millisecond differ only in the last bits, so never use it for tokens or secrets.
++     *
++     * @return String UUIDv7
++     */
++    public static String generateTimeOrdered()
++    {
++        return V7_GENERATOR.generate().toString();
++    }
++
+     // == Not sure if we need this functionality again (derekh) ==
+     //
+     // /**
+diff --git a/repository/src/main/java/org/alfresco/repo/copy/CopyServiceImpl.java b/repository/src/main/java/org/alfresco/repo/copy/CopyServiceImpl.java
+index 101822b07c..b6890c0716 100644
+--- a/repository/src/main/java/org/alfresco/repo/copy/CopyServiceImpl.java
++++ b/repository/src/main/java/org/alfresco/repo/copy/CopyServiceImpl.java
+@@ -954,7 +954,7 @@ public class CopyServiceImpl extends AbstractBaseCopyService implements CopyServ
+         boolean targetNodeIsNew = false;
+         if (targetNodeRef == null)
+         {
+-            targetNodeRef = new NodeRef(targetParentNodeRef.getStoreRef(), GUID.generate());
++            targetNodeRef = new NodeRef(targetParentNodeRef.getStoreRef(), GUID.generateTimeOrdered());
+             targetNodeIsNew = true;
+         }
+ 
+diff --git a/repository/src/main/java/org/alfresco/repo/domain/node/AbstractNodeDAOImpl.java b/repository/src/main/java/org/alfresco/repo/domain/node/AbstractNodeDAOImpl.java
+index 2dce065707..f1480883d5 100644
+--- a/repository/src/main/java/org/alfresco/repo/domain/node/AbstractNodeDAOImpl.java
++++ b/repository/src/main/java/org/alfresco/repo/domain/node/AbstractNodeDAOImpl.java
+@@ -1740,7 +1740,7 @@ public abstract class AbstractNodeDAOImpl implements NodeDAO, BatchingDAO
+         // UUID
+         if (uuid == null)
+         {
+-            node.setUuid(GUID.generate());
++            node.setUuid(GUID.generateTimeOrdered());
+         }
+         else
+         {

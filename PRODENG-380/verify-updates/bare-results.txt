@@ -1,0 +1,12 @@
+BARE_RESULT key=v4 mode=none rows=200000 ff=90 idx_kib=9736 density=73.62 frag=50.37 split_l=586 split_r=627 tup_upd=0 hot=0
+BARE_RESULT key=v4 mode=same rows=200000 ff=90 idx_kib=14344 density=50.06 frag=49.66 split_l=860 split_r=929 tup_upd=200000 hot=0
+BARE_RESULT key=v4 mode=later rows=200000 ff=90 idx_kib=16928 density=42.44 frag=49.69 split_l=1056 split_r=1056 tup_upd=199500 hot=0
+BARE_RESULT key=v7 mode=none rows=200000 ff=90 idx_kib=7952 density=90.02 frag=0 split_l=0 split_r=990 tup_upd=0 hot=0
+BARE_RESULT key=v7 mode=same rows=200000 ff=90 idx_kib=15584 density=46.11 frag=41.37 split_l=734 split_r=1210 tup_upd=200000 hot=0
+BARE_RESULT key=v7 mode=later rows=200000 ff=90 idx_kib=15864 density=45.3 frag=49.92 split_l=978 split_r=1001 tup_upd=199500 hot=0
+BARE_RESULT key=v4 mode=same:30 rows=200000 ff=90 idx_kib=12768 density=56.24 frag=50.35 split_l=742 split_r=850 tup_upd=60000 hot=0
+BARE_RESULT key=v4 mode=later:30 rows=200000 ff=90 idx_kib=12808 density=56.06 frag=50.38 split_l=809 split_r=788 tup_upd=59850 hot=0
+BARE_RESULT key=v7 mode=same:30 rows=200000 ff=90 idx_kib=13976 density=51.38 frag=41 split_l=45 split_r=1698 tup_upd=60000 hot=0
+BARE_RESULT key=v7 mode=later:30 rows=200000 ff=90 idx_kib=14496 density=49.54 frag=45.19 split_l=0 split_r=1808 tup_upd=59850 hot=0
+BARE_RESULT key=v4 mode=same rows=200000 ff=70 idx_kib=16992 density=42.28 frag=50.17 split_l=1049 split_r=1071 tup_upd=200000 hot=0
+BARE_RESULT key=v7 mode=same rows=200000 ff=70 idx_kib=17192 density=41.83 frag=31.26 split_l=134 split_r=2011 tup_upd=200000 hot=0

@@ -1,0 +1,31 @@
+diff --git a/core/src/main/java/org/alfresco/util/GUID.java b/core/src/main/java/org/alfresco/util/GUID.java
+index 009524f613..c5864d683b 100644
+--- a/core/src/main/java/org/alfresco/util/GUID.java
++++ b/core/src/main/java/org/alfresco/util/GUID.java
+@@ -22,6 +22,7 @@ import java.security.SecureRandom;
+ import java.util.Random;
+ 
+ import com.fasterxml.uuid.Generators;
++import com.fasterxml.uuid.impl.TimeBasedEpochGenerator;
+ 
+ import org.alfresco.api.AlfrescoPublicApi;
+ 
+@@ -48,6 +49,8 @@ public final class GUID
+     private static final SecureRandom[] SECURE_RANDOM_POOL = initSecureRandomArray();
+     private static final int SECURE_RANDOM_POOL_MAX_ITEMS = 256;
+     private static final Random RANDOM = new Random();
++    // PoC: time-ordered UUIDv7, monotonic within one JVM.
++    private static final TimeBasedEpochGenerator V7_GENERATOR = Generators.timeBasedEpochGenerator(new SecureRandom());
+ 
+     private static SecureRandom[] initSecureRandomArray()
+     {
+@@ -66,8 +69,7 @@ public final class GUID
+      */
+     public static String generate()
+     {
+-        int randomInt = RANDOM.nextInt(SECURE_RANDOM_POOL_MAX_ITEMS);
+-        return Generators.randomBasedGenerator(SECURE_RANDOM_POOL[randomInt]).generate().toString();
++        return V7_GENERATOR.generate().toString();
+     }
+ 
+     // == Not sure if we need this functionality again (derekh) ==

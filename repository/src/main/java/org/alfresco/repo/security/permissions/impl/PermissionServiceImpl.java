@@ -67,6 +67,7 @@ import org.alfresco.repo.security.permissions.PermissionServicePolicies.OnInheri
 import org.alfresco.repo.security.permissions.PermissionServicePolicies.OnInheritPermissionsEnabled;
 import org.alfresco.repo.security.permissions.PermissionServicePolicies.OnRevokeLocalPermission;
 import org.alfresco.repo.security.permissions.PermissionServiceSPI;
+import org.alfresco.repo.security.permissions.dynamic.ServiceAccountAuthority;
 import org.alfresco.repo.security.permissions.impl.traitextender.PermissionServiceExtension;
 import org.alfresco.repo.security.permissions.impl.traitextender.PermissionServiceTrait;
 import org.alfresco.repo.tenant.TenantService;
@@ -1271,14 +1272,7 @@ public class PermissionServiceImpl extends AbstractLifecycleBean implements Perm
         {
             for (DynamicAuthority dynamicAuthority : dynamicAuthorities)
             {
-                String authority = dynamicAuthority.getAuthority();
-                Set<PermissionReference> requiredFor = dynamicAuthority.requiredFor();
-                if (!PermissionService.OWNER_AUTHORITY.equals(authority) &&
-                        !PermissionService.ADMINISTRATOR_AUTHORITY.equals(authority) &&
-                        !PermissionService.LOCK_OWNER_AUTHORITY.equals(authority) &&
-                        (requiredFor == null ||
-                                requiredFor.contains(fullControlPermissionReference) ||
-                                requiredFor.contains(readPermissionReference)))
+                if (isReadGrantingDynamicAuthority(dynamicAuthority))
                 {
                     forceHasPermission = Boolean.TRUE;
                     break;
@@ -1307,6 +1301,80 @@ public class PermissionServiceImpl extends AbstractLifecycleBean implements Perm
         }
 
         return status;
+    }
+
+    /**
+     * @return true if the dynamic authority may grant read permission and is not one of the dynamic authorities handled by the optimised read evaluation (owner, administrator, lock owner)
+     */
+    protected boolean isReadGrantingDynamicAuthority(DynamicAuthority dynamicAuthority)
+    {
+        String authority = dynamicAuthority.getAuthority();
+        Set<PermissionReference> requiredFor = dynamicAuthority.requiredFor();
+        return !OWNER_AUTHORITY.equals(authority) &&
+                !ADMINISTRATOR_AUTHORITY.equals(authority) &&
+                !LOCK_OWNER_AUTHORITY.equals(authority) &&
+                (requiredFor == null ||
+                        requiredFor.contains(fullControlPermissionReference) ||
+                        requiredFor.contains(readPermissionReference));
+    }
+
+    /**
+     * Tells if, for the current user, the read permission on a node with an ACL is decided only by that ACL (see {@link #getReadableAcls(List)}), by the ownership of the node and by the administrator role.
+     * <p>
+     * This is false when the user may get read permission from another dynamic authority: a service account user, or any dynamic authority other than the service account ones that may grant read permission.
+     *
+     * @return true if {@link #getReadableAcls(List)} plus the owner and administrator checks give the same answer as a full read permission check
+     */
+    public boolean isReadDecidedByAcl()
+    {
+        String runAsUser = AuthenticationUtil.getRunAsUser();
+        if (runAsUser == null)
+        {
+            return false;
+        }
+        if (dynamicAuthorities == null)
+        {
+            return true;
+        }
+        for (DynamicAuthority dynamicAuthority : dynamicAuthorities)
+        {
+            if (!isReadGrantingDynamicAuthority(dynamicAuthority))
+            {
+                continue;
+            }
+            // A service account authority does not depend on the node, it only matters if the current user is a service account
+            if (!(dynamicAuthority instanceof ServiceAccountAuthority) || dynamicAuthority.hasAuthority(null, runAsUser))
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Evaluates the read permission of the current user on several ACLs, with the same rules as the optimised read evaluation of {@link #hasReadPermission(NodeRef)} (deny entries, groups), but without the owner and administrator checks. The ACLs are loaded in batches first.
+     *
+     * @param aclIds
+     *            the ACL ids
+     * @return the ids of the ACLs the current user can read
+     * @see #isReadDecidedByAcl()
+     */
+    public Set<Long> getReadableAcls(List<Long> aclIds)
+    {
+        if (aclIds == null || aclIds.isEmpty())
+        {
+            return Collections.emptySet();
+        }
+        aclDaoComponent.cacheAccessControlLists(aclIds);
+        Set<Long> readable = new HashSet<>();
+        for (Long aclId : aclIds)
+        {
+            if (canRead(aclId) == AccessStatus.ALLOWED)
+            {
+                readable.add(aclId);
+            }
+        }
+        return readable;
     }
 
     protected AccessStatus adminRead()

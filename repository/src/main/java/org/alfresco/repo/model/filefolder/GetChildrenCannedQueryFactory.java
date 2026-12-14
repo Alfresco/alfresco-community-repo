@@ -38,7 +38,10 @@ import org.alfresco.query.CannedQuerySortDetails.SortOrder;
 import org.alfresco.query.PagingRequest;
 import org.alfresco.repo.domain.node.NodePropertyHelper;
 import org.alfresco.repo.node.getchildren.FilterProp;
+import org.alfresco.repo.security.permissions.PermissionServiceSPI;
+import org.alfresco.repo.security.permissions.impl.PermissionServiceImpl;
 import org.alfresco.service.cmr.repository.NodeRef;
+import org.alfresco.service.cmr.security.AuthorityService;
 import org.alfresco.service.namespace.QName;
 import org.alfresco.util.Pair;
 
@@ -53,6 +56,30 @@ public class GetChildrenCannedQueryFactory extends org.alfresco.repo.node.getchi
 {
     private HiddenAspect hiddenAspect;
     private Set<QName> ignoreAspectQNames;
+    private PermissionServiceImpl permissionService;
+    private AuthorityService authorityService;
+    private int maxAclFilterSize = 1000;
+
+    /**
+     * If set to a {@link PermissionServiceImpl}, the default-sorted listing filters out the children the current user cannot read in the database query. Other implementations (such as the no-op one) are ignored.
+     */
+    public void setPermissionService(PermissionServiceSPI permissionService)
+    {
+        this.permissionService = permissionService instanceof PermissionServiceImpl ? (PermissionServiceImpl) permissionService : null;
+    }
+
+    public void setAuthorityService(AuthorityService authorityService)
+    {
+        this.authorityService = authorityService;
+    }
+
+    /**
+     * The maximum number of ACL ids the default-sorted listing sends to the database query. Above it, the listing checks permissions after the query.
+     */
+    public void setMaxAclFilterSize(int maxAclFilterSize)
+    {
+        this.maxAclFilterSize = maxAclFilterSize;
+    }
 
     public void setHiddenAspect(HiddenAspect hiddenAspect)
     {
@@ -73,7 +100,8 @@ public class GetChildrenCannedQueryFactory extends org.alfresco.repo.node.getchi
 
         if (isDefaultSorting(parameters))
         {
-            return new DbSortingGetChildrenCannedQuery(nodeDAO, qnameDAO, cannedQueryDAO, nodePropertyHelper, tenantService, nodeService, methodSecurity, parameters, hiddenAspect, dictionaryService, ignoreAspectQNames);
+            return new DbSortingGetChildrenCannedQuery(nodeDAO, qnameDAO, cannedQueryDAO, nodePropertyHelper, tenantService, nodeService, methodSecurity, parameters, hiddenAspect, dictionaryService, ignoreAspectQNames,
+                    permissionService, authorityService, maxAclFilterSize);
         }
         return new GetChildrenCannedQuery(nodeDAO, qnameDAO, cannedQueryDAO, nodePropertyHelper, tenantService, nodeService, methodSecurity, parameters, hiddenAspect, dictionaryService, ignoreAspectQNames);
     }

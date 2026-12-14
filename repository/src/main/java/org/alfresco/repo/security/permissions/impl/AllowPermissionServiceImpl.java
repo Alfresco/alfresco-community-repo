@@ -25,6 +25,11 @@
  */
 package org.alfresco.repo.security.permissions.impl;
 
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
 import org.alfresco.repo.security.permissions.PermissionReference;
 import org.alfresco.service.cmr.repository.NodeRef;
 import org.alfresco.service.cmr.security.AccessStatus;
@@ -45,5 +50,11 @@ public class AllowPermissionServiceImpl extends PermissionServiceImpl
     public AccessStatus hasPermission(NodeRef nodeRef, String perm)
     {
         return AccessStatus.ALLOWED;
+    }
+
+    @Override
+    public Set<Long> getReadableAcls(List<Long> aclIds)
+    {
+        return aclIds == null ? Collections.<Long> emptySet() : new HashSet<>(aclIds);
     }
 }

@@ -994,6 +994,86 @@
             and assoc.is_primary = #{isPrimary}
     </select>
 
+    <!--
+        GetChildren - ACL filter of select_GetChildrenCannedQueryWithPropsSorted and its count.
+        Keeps the children with a readable ACL (aclIncludeIds) or without a denied ACL (aclExcludeIds), plus the children owned by aclOwner
+        (owner = cm:owner if the node has the cm:ownable aspect, else the creator) and the children without ACL (checked after the query).
+        Property "node": the alias of the alf_node table.
+    -->
+    <sql id="sql_GetChildrenCannedQueryAclFilter">
+        <if test="aclIncludeIds != null or aclExcludeIds != null">
+            and (
+                ${node}.acl_id is null
+                <choose>
+                    <when test="aclIncludeIds != null">
+                        <if test="!aclIncludeIds.isEmpty()">
+                            or ${node}.acl_id in
+                            <foreach item="item" index="index" collection="aclIncludeIds" open="(" separator="," close=")">
+                                #{item}
+                            </foreach>
+                        </if>
+                    </when>
+                    <otherwise>
+                        or ${node}.acl_id not in
+                        <foreach item="item" index="index" collection="aclExcludeIds" open="(" separator="," close=")">
+                            #{item}
+                        </foreach>
+                    </otherwise>
+                </choose>
+                <choose>
+                    <when test="ownableAspectQNameId != null">
+                        or (
+                            ${node}.audit_creator = #{aclOwner}
+                            and not exists (select 1 from alf_node_aspects aclOwnable where aclOwnable.node_id = ${node}.id and aclOwnable.qname_id = #{ownableAspectQNameId})
+                        )
+                        <if test="ownerPropQNameId != null">
+                            or exists (
+                                select 1
+                                from alf_node_aspects aclOwnable
+                                join alf_node_properties aclOwner on (aclOwner.node_id = aclOwnable.node_id and aclOwner.qname_id = #{ownerPropQNameId})
+                                where aclOwnable.node_id = ${node}.id and aclOwnable.qname_id = #{ownableAspectQNameId} and aclOwner.string_value = #{aclOwner}
+                            )
+                        </if>
+                    </when>
+                    <otherwise>
+                        or ${node}.audit_creator = #{aclOwner}
+                    </otherwise>
+                </choose>
+            )
+        </if>
+    </sql>
+
+    <!-- GetChildren - distinct ACLs of the rows matching the conditions of select_GetChildrenCannedQueryWithPropsSorted (without ACL filter) -->
+    <select id="select_GetChildrenCannedQueryAclIds" parameterType="FilterSortNode" resultType="long">
+        select distinct childNode.acl_id
+        from
+        alf_child_assoc assoc
+        join alf_node childNode on (childNode.id = assoc.child_node_id)
+        <if test="pattern != null">
+            join alf_node_properties prop4 on (prop4.node_id = childNode.id and prop4.qname_id = #{namePropertyQNameId})
+        </if>
+        where
+        assoc.parent_node_id = #{parentNodeId}
+        <if test="isPrimary != null">
+            and assoc.is_primary = #{isPrimary}
+        </if>
+        <if test="childNodeTypeQNameIds != null">
+            and childNode.type_qname_id in
+            <foreach item="item" index="index" collection="childNodeTypeQNameIds" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+        <if test="pattern != null">
+            and prop4.string_value like #{pattern} <include refid="alfresco.util.escape"/>
+        </if>
+        <if test="assocTypeQNameIds != null">
+            and assoc.type_qname_id in
+            <foreach item="item" index="index" collection="assocTypeQNameIds" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+    </select>
+
     <!-- GetChildren - count of matching rows with same conditions as select_GetChildrenCannedQueryWithPropsSorted -->
     <select id="count_GetChildrenCannedQueryWithPropsSorted" parameterType="FilterSortNode" resultType="long">
         select count(distinct childNode.id)
@@ -1023,6 +1103,9 @@
                 #{item}
             </foreach>
         </if>
+        <include refid="sql_GetChildrenCannedQueryAclFilter">
+            <property name="node" value="childNode"/>
+        </include>
     </select>
 
     <!-- GetChildren - with explicit prop filtering and DEFAULT sorting -->
@@ -1071,6 +1154,9 @@
                     #{item}
                 </foreach>
             </if>
+            <include refid="sql_GetChildrenCannedQueryAclFilter">
+                <property name="node" value="cn"/>
+            </include>
         ) childNodeIds
         join alf_node childNode on (childNode.id = childNodeIds.id)
         left join alf_store childStore on (childStore.id = childNode.store_id)

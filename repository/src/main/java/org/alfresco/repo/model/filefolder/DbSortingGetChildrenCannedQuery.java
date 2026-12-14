@@ -46,11 +46,14 @@ import org.alfresco.repo.domain.query.CannedQueryDAO;
 import org.alfresco.repo.node.getchildren.FilterProp;
 import org.alfresco.repo.node.getchildren.FilterSortNodeEntity;
 import org.alfresco.repo.node.getchildren.GetChildrenCannedQueryParams;
+import org.alfresco.repo.security.authentication.AuthenticationUtil;
+import org.alfresco.repo.security.permissions.impl.PermissionServiceImpl;
 import org.alfresco.repo.security.permissions.impl.acegi.MethodSecurityBean;
 import org.alfresco.repo.tenant.TenantService;
 import org.alfresco.service.cmr.dictionary.DictionaryService;
 import org.alfresco.service.cmr.repository.NodeRef;
 import org.alfresco.service.cmr.repository.NodeService;
+import org.alfresco.service.cmr.security.AuthorityService;
 import org.alfresco.service.namespace.QName;
 import org.alfresco.util.Pair;
 
@@ -64,21 +67,51 @@ public class DbSortingGetChildrenCannedQuery extends GetChildrenCannedQuery
     private static final Log LOG = LogFactory.getLog(DbSortingGetChildrenCannedQuery.class);
     private static final String QUERY_COUNT_GET_CHILDREN_WITH_PROPS_SORTED = "count_GetChildrenCannedQueryWithPropsSorted";
     private static final String QUERY_SELECT_GET_CHILDREN_WITH_PROPS_SORTED = "select_GetChildrenCannedQueryWithPropsSorted";
+    private static final String QUERY_SELECT_GET_CHILDREN_ACL_IDS = "select_GetChildrenCannedQueryAclIds";
     private final DictionaryService dictionaryService;
+    private final PermissionServiceImpl permissionService;
+    private final AuthorityService authorityService;
+    private final int maxAclFilterSize;
 
     private int totalCount;
+    // true if the children are listed by the parent class (sorting, permissions and paging after the query)
+    private boolean postQueryListing;
 
-    public DbSortingGetChildrenCannedQuery(NodeDAO nodeDAO, QNameDAO qnameDAO, CannedQueryDAO cannedQueryDAO, NodePropertyHelper nodePropertyHelper, TenantService tenantService, NodeService nodeService, MethodSecurityBean<NodeRef> methodSecurity, CannedQueryParameters params, HiddenAspect hiddenAspect, DictionaryService dictionaryService, Set<QName> ignoreAspectQNames)
+    /**
+     * @param permissionService
+     *            if not null, the children the current user cannot read are filtered out by the database query, so that the total count and the paging are correct
+     * @param authorityService
+     *            mandatory if <tt>permissionService</tt> is set
+     * @param maxAclFilterSize
+     *            the maximum number of ACL ids sent to the database query; if more are needed, the children are listed by the parent class
+     */
+    public DbSortingGetChildrenCannedQuery(NodeDAO nodeDAO, QNameDAO qnameDAO, CannedQueryDAO cannedQueryDAO, NodePropertyHelper nodePropertyHelper, TenantService tenantService, NodeService nodeService, MethodSecurityBean<NodeRef> methodSecurity, CannedQueryParameters params, HiddenAspect hiddenAspect, DictionaryService dictionaryService, Set<QName> ignoreAspectQNames,
+            PermissionServiceImpl permissionService, AuthorityService authorityService, int maxAclFilterSize)
     {
         super(nodeDAO, qnameDAO, cannedQueryDAO, nodePropertyHelper, tenantService, nodeService, methodSecurity, params, hiddenAspect, dictionaryService, ignoreAspectQNames);
         this.dictionaryService = dictionaryService;
+        this.permissionService = permissionService;
+        this.authorityService = authorityService;
+        this.maxAclFilterSize = maxAclFilterSize;
     }
 
     @Override
     protected List<NodeRef> executeQuery(List<FilterProp> filterProps, List<Pair<QName, CannedQuerySortDetails.SortOrder>> sortPairs, FilterSortNodeEntity params, GetChildrenCannedQueryParams paramBean, int filterSortPropCnt)
     {
         addFolderTypes(params);
-        LOG.trace("Executing DB sorting get children canned query for " + params.getParentNodeId() + " with default sorting");
+        if (!applyAclFilter(params))
+        {
+            if (LOG.isTraceEnabled())
+            {
+                LOG.trace("The ACL filter cannot be used for " + params.getParentNodeId() + ", children are listed with post-query sorting, permissions and paging");
+            }
+            postQueryListing = true;
+            return super.executeQuery(filterProps, sortPairs, params, paramBean, filterSortPropCnt);
+        }
+        if (LOG.isTraceEnabled())
+        {
+            LOG.trace("Executing DB sorting get children canned query for " + params.getParentNodeId() + " with default sorting");
+        }
         fetchTotalCount(params);
         List<FilterSortNode> children = fetchPagedChildren(params);
         return toNodeRefs(children);
@@ -93,10 +126,103 @@ public class DbSortingGetChildrenCannedQuery extends GetChildrenCannedQuery
         params.setFolderTypeQNameIds(folderTypeQNameIds);
     }
 
+    /**
+     * Sets the ACL filter of the query: the database query then returns only the children the current user can read (plus children without ACL, checked after the query). Each distinct ACL of the children is evaluated once.
+     *
+     * @return false if the filter cannot give correct results, and the children must be listed by the parent class
+     */
+    private boolean applyAclFilter(FilterSortNodeEntity params)
+    {
+        if (permissionService == null || AuthenticationUtil.isRunAsUserTheSystemUser() || authorityService.hasAdminAuthority())
+        {
+            // no filter configured, or the user can read everything
+            return true;
+        }
+        if (!permissionService.isReadDecidedByAcl())
+        {
+            return false;
+        }
+
+        List<Long> aclIds = cannedQueryDAO.executeQuery(QUERY_NAMESPACE, QUERY_SELECT_GET_CHILDREN_ACL_IDS, params, 0, Integer.MAX_VALUE);
+        if (aclIds.contains(null))
+        {
+            // children without ACL are evaluated differently (see PermissionServiceImpl.hasReadPermission)
+            return false;
+        }
+
+        Set<Long> readable = permissionService.getReadableAcls(aclIds);
+        List<Long> denied = getDeniedAcls(aclIds, readable);
+        if (LOG.isTraceEnabled())
+        {
+            LOG.trace("ACL filter for " + params.getParentNodeId() + ": " + aclIds.size() + " distinct ACLs, " + readable.size() + " readable, " + denied.size() + " denied");
+        }
+        if (denied.isEmpty())
+        {
+            return true;
+        }
+        if (!addAclIdsFilter(params, readable, denied))
+        {
+            return false;
+        }
+        // the owner can always read
+        params.setAclOwner(AuthenticationUtil.getRunAsUser());
+        params.setOwnableAspectQNameId(getQNameIdOrNull(ContentModel.ASPECT_OWNABLE));
+        params.setOwnerPropQNameId(getQNameIdOrNull(ContentModel.PROP_OWNER));
+        return true;
+    }
+
+    private static List<Long> getDeniedAcls(List<Long> aclIds, Set<Long> readable)
+    {
+        List<Long> denied = new ArrayList<>(aclIds.size() - readable.size());
+        for (Long aclId : aclIds)
+        {
+            if (!readable.contains(aclId))
+            {
+                denied.add(aclId);
+            }
+        }
+        return denied;
+    }
+
+    /**
+     * Sends the shorter of the readable and denied ACL id lists to the database query.
+     *
+     * @return false if that list is longer than <tt>maxAclFilterSize</tt>
+     */
+    private boolean addAclIdsFilter(FilterSortNodeEntity params, Set<Long> readable, List<Long> denied)
+    {
+        if (readable.size() <= denied.size())
+        {
+            if (readable.size() > maxAclFilterSize)
+            {
+                return false;
+            }
+            params.setAclIncludeIds(new ArrayList<>(readable));
+        }
+        else
+        {
+            if (denied.size() > maxAclFilterSize)
+            {
+                return false;
+            }
+            params.setAclExcludeIds(denied);
+        }
+        return true;
+    }
+
+    private Long getQNameIdOrNull(QName qname)
+    {
+        Pair<Long, QName> qnamePair = qnameDAO.getQName(qname);
+        return qnamePair == null ? null : qnamePair.getFirst();
+    }
+
     private void fetchTotalCount(FilterSortNodeEntity params)
     {
         totalCount = cannedQueryDAO.executeCountQuery(QUERY_NAMESPACE, QUERY_COUNT_GET_CHILDREN_WITH_PROPS_SORTED, params).intValue();
-        LOG.trace("Total children count for " + params.getParentNodeId() + ": " + totalCount);
+        if (LOG.isTraceEnabled())
+        {
+            LOG.trace("Total children count for " + params.getParentNodeId() + ": " + totalCount);
+        }
     }
 
     private List<FilterSortNode> fetchPagedChildren(FilterSortNodeEntity params)
@@ -109,7 +235,10 @@ public class DbSortingGetChildrenCannedQuery extends GetChildrenCannedQuery
         int skipResults = pageDetails.getSkipResults();
         cannedQueryDAO.executeQuery(QUERY_NAMESPACE, QUERY_SELECT_GET_CHILDREN_WITH_PROPS_SORTED, params, skipResults, Integer.MAX_VALUE, resultHandler);
         resultHandler.done();
-        LOG.trace(children.size() + " children found for " + params.getParentNodeId() + " total count: " + totalCount);
+        if (LOG.isTraceEnabled())
+        {
+            LOG.trace(children.size() + " children found for " + params.getParentNodeId() + " total count: " + totalCount);
+        }
         return children;
     }
 
@@ -132,12 +261,16 @@ public class DbSortingGetChildrenCannedQuery extends GetChildrenCannedQuery
     @Override
     protected boolean isApplyPostQueryPaging()
     {
-        return false;
+        return postQueryListing && super.isApplyPostQueryPaging();
     }
 
     @Override
     protected CannedQueryResults<NodeRef> createCannedQueryResults(List<List<NodeRef>> finalPages, List<NodeRef> rawResults)
     {
+        if (postQueryListing)
+        {
+            return super.createCannedQueryResults(finalPages, rawResults);
+        }
         return new CannedQueryResults<>() {
             @Override
             public CannedQuery<NodeRef> getOriginatingQuery()

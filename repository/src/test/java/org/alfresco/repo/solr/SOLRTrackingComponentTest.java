@@ -41,6 +41,7 @@ import org.apache.commons.logging.LogFactory;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.experimental.categories.Category;
+import org.springframework.context.ApplicationContext;
 import org.springframework.extensions.surf.util.I18NUtil;
 
 import org.alfresco.error.AlfrescoRuntimeException;
@@ -52,7 +53,9 @@ import org.alfresco.repo.dictionary.M2Type;
 import org.alfresco.repo.domain.node.Node;
 import org.alfresco.repo.domain.node.NodeDAO;
 import org.alfresco.repo.domain.qname.QNameDAO;
+import org.alfresco.repo.management.subsystems.SwitchableApplicationContextFactory;
 import org.alfresco.repo.node.db.DbNodeServiceImpl;
+import org.alfresco.repo.search.AspectIndexFilter;
 import org.alfresco.repo.search.SearchTrackingComponent;
 import org.alfresco.repo.search.SearchTrackingComponent.NodeMetaDataQueryCallback;
 import org.alfresco.repo.search.SearchTrackingComponent.NodeQueryCallback;
@@ -72,6 +75,7 @@ import org.alfresco.service.namespace.NamespaceService;
 import org.alfresco.service.namespace.QName;
 import org.alfresco.service.transaction.TransactionService;
 import org.alfresco.util.BaseSpringTest;
+import org.alfresco.util.Pair;
 import org.alfresco.util.PropertyMap;
 import org.alfresco.util.testing.category.PerformanceTests;
 
@@ -129,6 +133,62 @@ public class SOLRTrackingComponentTest extends BaseSpringTest
 
         storeRef = nodeService.createStore(StoreRef.PROTOCOL_WORKSPACE, getName() + System.currentTimeMillis());
         rootNodeRef = nodeService.getRootNode(storeRef);
+    }
+
+    /**
+     * The paths of a node must not be indexed when its primary parent has an aspect listed in {@code search.solrTrackingSupport.ignorePathsForSpecificAspects}: the aspects must be read on the parent node, not on the node whose id equals the id of the primary child association.
+     */
+    @Test
+    public void testGetNodesMetadata_ignorePathsForParentAspect()
+    {
+        SwitchableApplicationContextFactory searchContextFactory = (SwitchableApplicationContextFactory) applicationContext.getBean("Search");
+        ApplicationContext searchCtx = searchContextFactory.getApplicationContext();
+        SOLRTrackingComponentImpl trackingComponent = (SOLRTrackingComponentImpl) searchCtx.getBean("search.trackingComponent");
+        AspectIndexFilter defaultAspectIndexFilter = (AspectIndexFilter) searchCtx.getBean("search.AspectIndexFilter");
+
+        AspectIndexFilter aspectIndexFilter = new AspectIndexFilter();
+        aspectIndexFilter.setNamespaceService(namespaceService);
+        aspectIndexFilter.setDictionaryService(dictionaryService);
+        aspectIndexFilter.setIgnorePathsForSpecificAspects(true);
+        aspectIndexFilter.setAspectsForIgnoringPaths(List.of("sys:temporary"));
+        aspectIndexFilter.init();
+
+        final Pair<Long, Long> nodeIds = txnHelper.doInTransaction(() -> {
+            NodeRef baseFolder = nodeService.createNode(rootNodeRef, ContentModel.ASSOC_CHILDREN, ContentModel.ASSOC_CHILDREN,
+                    ContentModel.TYPE_FOLDER).getChildRef();
+            NodeRef ignoredFolder = fileFolderService.create(baseFolder, "ignoredFolder", ContentModel.TYPE_FOLDER).getNodeRef();
+            nodeService.addAspect(ignoredFolder, ContentModel.ASPECT_TEMPORARY, null);
+            NodeRef inIgnoredFolder = fileFolderService.create(ignoredFolder, "inIgnoredFolder.txt", ContentModel.TYPE_CONTENT).getNodeRef();
+            NodeRef folder = fileFolderService.create(baseFolder, "folder", ContentModel.TYPE_FOLDER).getNodeRef();
+            NodeRef inFolder = fileFolderService.create(folder, "inFolder.txt", ContentModel.TYPE_CONTENT).getNodeRef();
+            return new Pair<>(nodeDAO.getNodePair(inIgnoredFolder).getFirst(), nodeDAO.getNodePair(inFolder).getFirst());
+        });
+
+        final Map<Long, NodeMetaData> results = new HashMap<>();
+        final NodeMetaDataParameters params = new NodeMetaDataParameters();
+        params.setNodeIds(List.of(nodeIds.getFirst(), nodeIds.getSecond()));
+        final MetaDataResultsFilter filter = new MetaDataResultsFilter();
+        filter.setIncludePaths(true);
+
+        trackingComponent.setAspectIndexFilter(aspectIndexFilter);
+        try
+        {
+            txnHelper.doInTransaction(() -> {
+                solrTrackingComponent.getNodesMetadata(params, filter, nodeMetaData -> {
+                    results.put(nodeMetaData.getNodeId(), nodeMetaData);
+                    return true;
+                });
+                return null;
+            }, true, true);
+        }
+        finally
+        {
+            trackingComponent.setAspectIndexFilter(defaultAspectIndexFilter);
+        }
+
+        assertEquals(2, results.size());
+        assertNull("The paths of a node in a folder with an ignored aspect must not be indexed", results.get(nodeIds.getFirst()).getPaths());
+        assertNotNull("The paths of a node in a plain folder must be indexed", results.get(nodeIds.getSecond()).getPaths());
     }
 
     @Test

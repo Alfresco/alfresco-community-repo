@@ -913,7 +913,8 @@ public class SOLRTrackingComponentImpl implements SearchTrackingComponent
                 Pair<Long, ChildAssociationRef> primaryParentAssoc = nodeDAO.getPrimaryParentAssoc(nodeId);
                 if (primaryParentAssoc != null)
                 {
-                    Long parentId = primaryParentAssoc.getFirst();
+                    // the first value of the pair is the id of the child association, not of the parent node
+                    Long parentId = nodeDAO.getNodePair(primaryParentAssoc.getSecond().getParentRef()).getFirst();
                     if (typeIndexFilter.isIgnorePathsForSpecificTypes())
                     {
                         QName parentType = getNodeType(parentId);

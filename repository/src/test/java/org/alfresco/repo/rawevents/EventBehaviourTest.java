@@ -26,14 +26,16 @@
 package org.alfresco.repo.rawevents;
 
 import java.util.Locale;
+import jakarta.jms.JMSException;
+import jakarta.jms.Queue;
 
-import org.apache.camel.CamelContext;
-import org.apache.camel.component.mock.MockEndpoint;
+import org.apache.activemq.command.ActiveMQQueue;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
+import org.alfresco.messaging.TestJmsClient;
 import org.alfresco.model.ContentModel;
 import org.alfresco.repo.content.ContentServicePolicies;
 import org.alfresco.repo.policy.Behaviour;
@@ -65,6 +67,7 @@ import org.alfresco.util.PropertyMap;
  */
 public class EventBehaviourTest extends BaseSpringTest
 {
+
     private static final String TEST_NAMESPACE = "http://www.alfresco.org/test/EventBehaviourTest";
 
     @Autowired
@@ -81,9 +84,10 @@ public class EventBehaviourTest extends BaseSpringTest
     private NodeRef contentNodeRef;
 
     @Autowired
-    private CamelContext camelContext;
-    @Autowired
     private TransactionAwareEventProducer eventProducer;
+
+    private TestJmsClient client;
+    private Queue queue;
 
     private boolean policyFired = false;
     private boolean newContent = true;
@@ -93,11 +97,17 @@ public class EventBehaviourTest extends BaseSpringTest
     {
         // authenticate
         authenticationComponent.setSystemUserAsCurrentUser();
+        client = TestJmsClient.connectToRepositoryBroker(applicationContext);
+        queue = new ActiveMQQueue(this.getClass().getSimpleName() + "." + GUID.generate());
     }
 
     @After
     public void tearDown() throws Exception
     {
+        if (client != null)
+        {
+            client.close();
+        }
         try
         {
             authenticationComponent.clearCurrentSecurityContext();
@@ -115,7 +125,6 @@ public class EventBehaviourTest extends BaseSpringTest
         assertNotNull(rootNodeRef);
         assertNotNull(contentNodeRef);
 
-        assertNotNull(camelContext);
         assertNotNull(eventProducer);
     }
 
@@ -148,10 +157,7 @@ public class EventBehaviourTest extends BaseSpringTest
     public void onContentUpdatePolicyFirstEventNF() throws Exception
     {
         this.policyFired = false;
-        String endpointUri = getMockEndpointUri();
-
-        MockEndpoint mockEndpoint = camelContext.getEndpoint(endpointUri, MockEndpoint.class);
-        mockEndpoint.setAssertPeriod(500);
+        String endpointUri = "jms:" + queue.getQueueName();
 
         retryingTransactionHelper.doInTransaction(() -> {
             BehaviourDefinition<ClassBehaviourBinding> classBehaviour = null;
@@ -193,10 +199,8 @@ public class EventBehaviourTest extends BaseSpringTest
                 contentWriter4.putContent("content update four");
                 assertFalse(this.policyFired);
 
-                // Assert that the endpoint didn't receive any message
                 // Event is sent only on transaction commit.
-                mockEndpoint.setExpectedCount(0);
-                mockEndpoint.assertIsSatisfied();
+                assertReceived(0);
             }
             finally
             {
@@ -209,9 +213,7 @@ public class EventBehaviourTest extends BaseSpringTest
             return null;
         });
 
-        // Assert that the endpoint received 1 messages
-        mockEndpoint.setExpectedCount(1);
-        mockEndpoint.assertIsSatisfied();
+        assertReceived(1);
     }
 
     /**
@@ -221,10 +223,7 @@ public class EventBehaviourTest extends BaseSpringTest
     public void onContentUpdatePolicyEveryEventNF() throws Exception
     {
         this.policyFired = false;
-        String endpointUri = getMockEndpointUri();
-
-        MockEndpoint mockEndpoint = camelContext.getEndpoint(endpointUri, MockEndpoint.class);
-        mockEndpoint.setAssertPeriod(500);
+        String endpointUri = "jms:" + queue.getQueueName();
 
         retryingTransactionHelper.doInTransaction(() -> {
             BehaviourDefinition<ClassBehaviourBinding> classBehaviour = null;
@@ -278,10 +277,8 @@ public class EventBehaviourTest extends BaseSpringTest
                     eventBehaviour.enable();
                 }
 
-                // Assert that the endpoint didn't receive any message
                 // Event is sent only on transaction commit.
-                mockEndpoint.setExpectedCount(0);
-                mockEndpoint.assertIsSatisfied();
+                assertReceived(0);
             }
             finally
             {
@@ -294,9 +291,7 @@ public class EventBehaviourTest extends BaseSpringTest
             return null;
         });
 
-        // Assert that the endpoint received 2 messages.
-        mockEndpoint.setExpectedCount(2);
-        mockEndpoint.assertIsSatisfied();
+        assertReceived(2);
     }
 
     /**
@@ -306,10 +301,7 @@ public class EventBehaviourTest extends BaseSpringTest
     public void onContentUpdatePolicyTxnCommitNF() throws Exception
     {
         this.policyFired = false;
-        String endpointUri = getMockEndpointUri();
-
-        MockEndpoint mockEndpoint = camelContext.getEndpoint(endpointUri, MockEndpoint.class);
-        mockEndpoint.setAssertPeriod(500);
+        String endpointUri = "jms:" + queue.getQueueName();
 
         retryingTransactionHelper.doInTransaction(() -> {
             BehaviourDefinition<ClassBehaviourBinding> classBehaviour = null;
@@ -351,10 +343,8 @@ public class EventBehaviourTest extends BaseSpringTest
                 contentWriter4.putContent("content update four");
                 assertFalse(this.policyFired);
 
-                // Assert that the endpoint didn't receive any message
                 // Event is sent only on transaction commit.
-                mockEndpoint.setExpectedCount(0);
-                mockEndpoint.assertIsSatisfied();
+                assertReceived(0);
             }
             finally
             {
@@ -367,15 +357,13 @@ public class EventBehaviourTest extends BaseSpringTest
             return null;
         });
 
-        // Assert that the endpoint received 1 messages
         // Event is created once per transaction regardless how many times it is updated
-        mockEndpoint.setExpectedCount(1);
-        mockEndpoint.assertIsSatisfied();
+        assertReceived(1);
     }
 
-    private String getMockEndpointUri()
+    private void assertReceived(int expected) throws JMSException
     {
-        return "mock:" + this.getClass().getSimpleName() + "_" + GUID.generate();
+        assertEquals(expected, client.receiveAll(queue, expected == 0 ? 500 : 5000, 500).size());
     }
 
     @SuppressWarnings("unused")

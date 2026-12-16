@@ -25,13 +25,18 @@
  */
 package org.alfresco.repo.rawevents;
 
+import java.util.List;
+import jakarta.jms.Message;
+import jakarta.jms.Queue;
+import jakarta.jms.TextMessage;
+
 import com.fasterxml.jackson.databind.ObjectMapper;
-import org.apache.camel.CamelContext;
-import org.apache.camel.component.mock.MockEndpoint;
+import org.apache.activemq.command.ActiveMQQueue;
 import org.junit.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 
+import org.alfresco.messaging.TestJmsClient;
 import org.alfresco.repo.rawevents.types.EventType;
 import org.alfresco.repo.rawevents.types.OnContentUpdatePolicyEvent;
 import org.alfresco.repo.transaction.RetryingTransactionHelper;
@@ -45,10 +50,9 @@ import org.alfresco.util.GUID;
  */
 public class TransactionAwareEventProducerTest extends BaseSpringTest
 {
+
     @Autowired
     private RetryingTransactionHelper retryingTransactionHelper;
-    @Autowired
-    private CamelContext camelContext;
     @Autowired
     private TransactionAwareEventProducer eventProducer;
     @Autowired
@@ -57,10 +61,8 @@ public class TransactionAwareEventProducerTest extends BaseSpringTest
     @Test
     public void send() throws Exception
     {
-        String endpointUri = getMockEndpointUri();
-
-        MockEndpoint mockEndpoint = camelContext.getEndpoint(endpointUri, MockEndpoint.class);
-        mockEndpoint.setAssertPeriod(500);
+        Queue queue = new ActiveMQQueue(this.getClass().getSimpleName() + "." + GUID.generate());
+        String endpointUri = "jms:" + queue.getQueueName();
 
         String stringMessage = "stringMessage";
         OnContentUpdatePolicyEvent objectMessage = new OnContentUpdatePolicyEvent();
@@ -68,48 +70,26 @@ public class TransactionAwareEventProducerTest extends BaseSpringTest
         objectMessage.setType(EventType.CONTENT_UPDATED.toString());
         objectMessage.setTimestamp(System.currentTimeMillis());
 
-        retryingTransactionHelper.doInTransaction(() -> {
-            eventProducer.send(endpointUri, stringMessage);
+        try (TestJmsClient client = TestJmsClient.connectToRepositoryBroker(applicationContext))
+        {
+            retryingTransactionHelper.doInTransaction(() -> {
+                eventProducer.send(endpointUri, stringMessage);
+                eventProducer.send(endpointUri, objectMessage);
 
-            // Assert that the endpoint didn't receive any message
-            // Event is sent only on transaction commit.
-            mockEndpoint.setExpectedCount(0);
-            mockEndpoint.assertIsSatisfied();
+                // Events are sent only on transaction commit.
+                assertNull(client.receive(queue, 500));
+                return null;
+            });
 
-            eventProducer.send(endpointUri, objectMessage);
+            List<Message> sent = client.receiveAll(queue, 5000, 500);
+            assertEquals(2, sent.size());
 
-            // Assert that the endpoint didn't receive any message
-            // Event is sent only on transaction commit.
-            mockEndpoint.setExpectedCount(0);
-            mockEndpoint.assertIsSatisfied();
+            assertEquals(stringMessage, ((TextMessage) sent.get(0)).getText());
 
-            return null;
-        });
-
-        // Assert that the endpoint received 2 messages
-        mockEndpoint.setExpectedCount(2);
-        mockEndpoint.assertIsSatisfied();
-
-        // Get the sent string message
-        String stringMessageSent = (String) mockEndpoint.getExchanges().get(0).getIn().getBody();
-
-        assertNotNull(stringMessageSent);
-        assertEquals(stringMessage, stringMessageSent);
-
-        // Get the sent json marshaled object message
-        String jsonMessageSent = (String) mockEndpoint.getExchanges().get(1).getIn().getBody();
-        assertNotNull(jsonMessageSent);
-
-        OnContentUpdatePolicyEvent objectMessageSent = messagingObjectMapper.readValue(jsonMessageSent, OnContentUpdatePolicyEvent.class);
-
-        assertNotNull(objectMessageSent);
-        assertEquals(objectMessage.getId(), objectMessageSent.getId());
-        assertEquals(objectMessage.getType(), objectMessageSent.getType());
-        assertEquals(objectMessage.getTimestamp(), objectMessageSent.getTimestamp());
-    }
-
-    private String getMockEndpointUri()
-    {
-        return "mock:" + this.getClass().getSimpleName() + "_" + GUID.generate();
+            OnContentUpdatePolicyEvent objectMessageSent = messagingObjectMapper.readValue(((TextMessage) sent.get(1)).getText(), OnContentUpdatePolicyEvent.class);
+            assertEquals(objectMessage.getId(), objectMessageSent.getId());
+            assertEquals(objectMessage.getType(), objectMessageSent.getType());
+            assertEquals(objectMessage.getTimestamp(), objectMessageSent.getTimestamp());
+        }
     }
 }

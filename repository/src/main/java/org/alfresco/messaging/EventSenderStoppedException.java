@@ -2,7 +2,7 @@
  * #%L
  * Alfresco Repository
  * %%
- * Copyright (C) 2005 - 2023 Alfresco Software Limited
+ * Copyright (C) 2026 Alfresco Software Limited
  * %%
  * This file is part of the Alfresco software.
  * If the software was purchased under a paid Alfresco license, the terms of
@@ -25,18 +25,15 @@
  */
 package org.alfresco.messaging;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
-public class LoggingDeadLetterQueue
+/**
+ * Thrown when a message is sent through an {@link EventMessageSender} that has been stopped. It is not a JMS error, so it ends the retries of the send.
+ */
+public class EventSenderStoppedException extends IllegalStateException
 {
-    private static final Logger LOG = LoggerFactory.getLogger(LoggingDeadLetterQueue.class);
+    private static final long serialVersionUID = 1L;
 
-    public void onReceive(Object message)
+    public EventSenderStoppedException()
     {
-        if (message != null)
-        {
-            LOG.debug("Received:\n\n{}}\n\n", message);
-        }
+        super("The event message sender is stopped because the repository is shutting down");
     }
 }

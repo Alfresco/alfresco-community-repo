@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The Messaging subsystem with the repository beans it uses, for tests against a running broker -->
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd">
+
+    <bean class="org.springframework.context.support.PropertySourcesPlaceholderConfigurer">
+        <property name="location" value="classpath:test-messaging.properties" />
+    </bean>
+
+    <import resource="classpath:/alfresco/subsystems/Messaging/default/messaging-context.xml" />
+
+    <bean class="org.alfresco.messaging.MessagingTestConfiguration" />
+
+    <bean id="alfrescoEventObjectMapper" class="org.springframework.http.converter.json.Jackson2ObjectMapperFactoryBean">
+        <property name="failOnEmptyBeans" value="false"/>
+        <property name="indentOutput" value="true"/>
+    </bean>
+
+    <bean id="event2ObjectMapper" class="org.alfresco.repo.event.databind.ObjectMapperFactory" factory-method="createInstance"/>
+
+    <bean id="eventMessageSender" class="org.alfresco.messaging.EventMessageSender" destroy-method="stop">
+        <constructor-arg ref="messagingJmsTemplate" />
+        <constructor-arg>
+            <bean class="org.alfresco.messaging.SendRetryTemplateFactory" factory-method="create">
+                <constructor-arg value="${messaging.send.retry.maxAttempts}" />
+                <constructor-arg value="${messaging.send.retry.initialDelay}" />
+                <constructor-arg value="${messaging.send.retry.maxDelay}" />
+                <constructor-arg value="${messaging.send.retry.backoffMultiplier}" />
+            </bean>
+        </constructor-arg>
+    </bean>
+
+    <bean id="transactionAwareEventProducer" class="org.alfresco.repo.rawevents.TransactionAwareEventProducer">
+        <constructor-arg>
+            <bean class="org.alfresco.messaging.EventMessageFactory">
+                <constructor-arg ref="alfrescoEventObjectMapper" />
+            </bean>
+        </constructor-arg>
+        <constructor-arg ref="eventMessageSender" />
+        <constructor-arg>
+            <bean class="org.springframework.core.task.SyncTaskExecutor" />
+        </constructor-arg>
+    </bean>
+
+    <bean id="event2MessageProducer" class="org.alfresco.repo.event2.Event2MessageProducer">
+        <constructor-arg>
+            <bean class="org.alfresco.messaging.EventMessageFactory">
+                <constructor-arg ref="event2ObjectMapper" />
+            </bean>
+        </constructor-arg>
+        <constructor-arg ref="eventMessageSender" />
+        <constructor-arg value="${repo.event2.topic.endpoint}" />
+    </bean>
+
+    <bean id="renditionEventProcessor" class="org.alfresco.repo.rendition2.RenditionEventProcessor">
+        <property name="renditionService2" ref="renditionService2" />
+        <property name="messagingObjectMapper" ref="alfrescoEventObjectMapper" />
+        <property name="transactionService" ref="transactionService" />
+    </bean>
+
+    <bean id="transformRequestProcessor" class="org.alfresco.repo.rendition2.TransformRequestProcessor">
+        <property name="renditionService2" ref="renditionService2" />
+        <property name="messagingObjectMapper" ref="alfrescoEventObjectMapper" />
+        <property name="transactionService" ref="transactionService" />
+    </bean>
+</beans>

@@ -53,6 +53,8 @@ public class EventSenderFactoryBeanTest
     @Mock
     private Event2MessageProducer event2MessageProducer;
     @Mock
+    private Event2MessageProducer directEvent2MessageProducer;
+    @Mock
     private Executor executor;
 
     private EventSenderFactoryBean factory;
@@ -139,5 +141,26 @@ public class EventSenderFactoryBeanTest
         factory.start();
         verify(eventSender, times(2)).initialize();
         verify(eventSender).stop();
+    }
+
+    @Test
+    public void directStrategySendsThroughTheDirectProducer() throws Exception
+    {
+        assertThat(senderFor("direct").event2MessageProducer).isSameAs(directEvent2MessageProducer);
+    }
+
+    @Test
+    public void asyncStrategySendsThroughTheSharedProducer() throws Exception
+    {
+        assertThat(senderFor("async").event2MessageProducer).isSameAs(event2MessageProducer);
+    }
+
+    private DirectEventSender senderFor(String strategy) throws Exception
+    {
+        EventSenderFactoryBean realFactory = new EventSenderFactoryBean(propertyResolver, event2MessageProducer, executor, executor);
+        realFactory.setDirectEvent2MessageProducer(directEvent2MessageProducer);
+        realFactory.setConfiguredSenderName(strategy);
+        realFactory.afterPropertiesSet();
+        return (DirectEventSender) realFactory.getObject();
     }
 }

@@ -24,7 +24,7 @@
  * #L%
  */
 
-package org.alfresco.messaging.camel.configuration;
+package org.alfresco.messaging.configuration;
 
 import java.security.SecureRandom;
 import jakarta.jms.ConnectionFactory;

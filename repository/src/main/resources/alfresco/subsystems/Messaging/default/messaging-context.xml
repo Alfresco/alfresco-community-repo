@@ -2,92 +2,82 @@
 <beans xmlns="http://www.springframework.org/schema/beans"
    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
    xmlns:context="http://www.springframework.org/schema/context"
-   xmlns:task="http://www.springframework.org/schema/task"
-   xmlns:camel="http://camel.apache.org/schema/spring"
-   xsi:schemaLocation="http://www.springframework.org/schema/task http://www.springframework.org/schema/task/spring-task-3.0.xsd
-      http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans-3.0.xsd
-      http://camel.apache.org/schema/spring http://camel.apache.org/schema/spring/camel-spring.xsd
+   xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans-3.0.xsd
       http://www.springframework.org/schema/context http://www.springframework.org/schema/context/spring-context-3.0.xsd">
 
-    <context:component-scan base-package="org.alfresco.messaging.camel.configuration"/>
+    <context:component-scan base-package="org.alfresco.messaging.configuration"/>
 
     <bean id="pooledConnectionFactory" class="org.messaginghub.pooled.jms.JmsPoolConnectionFactory"
           init-method="start" destroy-method="stop">
         <property name="maxConnections" value="${messaging.broker.connections.max}" />
         <property name="connectionFactory" ref="activeMqConnectionFactory" />
     </bean>
-    
-    <bean id="messagingTransactionManager" class="org.springframework.jms.connection.JmsTransactionManager">
-        <property name="connectionFactory" ref="pooledConnectionFactory"/>
-    </bean>
 
-    <bean id="jmsConfig" class="org.apache.camel.component.jms.JmsConfiguration">
+    <!-- Sends the repository's messages; exported to the root context as messagingJmsOperations -->
+    <bean id="messagingJmsTemplate" class="org.springframework.jms.core.JmsTemplate">
         <property name="connectionFactory" ref="pooledConnectionFactory" />
-        <property name="transacted" value="${messaging.transacted}" />
-        <property name="transactionManager" ref="messagingTransactionManager" />
+        <property name="sessionTransacted" value="${messaging.transacted}" />
     </bean>
 
-    <bean id="jms" class="org.apache.camel.component.jms.JmsComponent">
-        <property name="configuration" ref="jmsConfig"/>
+    <!-- Transacted: a message is acknowledged once its processing returns, so one in progress when the repository dies is
+         redelivered. CACHE_NONE: starting does not wait for the broker. The listener session is not shared with sends made
+         while processing. Each listener has one consumer unless its endpoint sets concurrentConsumers or maxConcurrentConsumers. -->
+    <bean id="messagingListenerContainer" abstract="true" class="org.springframework.jms.listener.DefaultMessageListenerContainer">
+        <property name="connectionFactory" ref="pooledConnectionFactory" />
+        <property name="sessionTransacted" value="true" />
+        <property name="cacheLevelName" value="CACHE_NONE" />
+        <property name="exposeListenerSession" value="false" />
     </bean>
 
-    <bean id="activemq" class="org.apache.camel.component.activemq6.ActiveMQComponent">
-        <property name="configuration" ref="jmsConfig"/>
+    <!-- Text and bytes only: an ObjectMessage is refused without being deserialized -->
+    <bean id="messagingMessageConverter" class="org.alfresco.messaging.NoObjectMessageConverter" />
+
+    <!-- Parent of every listener: passes the message body to the processor's process method, through the converter above -->
+    <bean id="messagingListenerAdapter" abstract="true" class="org.springframework.jms.listener.adapter.MessageListenerAdapter">
+        <property name="defaultListenerMethod" value="process" />
+        <property name="messageConverter" ref="messagingMessageConverter" />
     </bean>
 
-    <bean id="amqp" class="org.apache.camel.component.amqp.AMQPComponent">
-        <property name="configuration" ref="jmsConfig"/>
+    <bean id="renditionEventsListenerContainer" parent="messagingListenerContainer">
+        <property name="destination">
+            <bean class="org.alfresco.messaging.JmsDestinations" factory-method="resolve">
+                <constructor-arg value="${acs.repo.rendition.events.endpoint}" />
+            </bean>
+        </property>
+        <property name="concurrency">
+            <bean class="org.alfresco.messaging.JmsDestinations" factory-method="concurrency">
+                <constructor-arg value="${acs.repo.rendition.events.endpoint}" />
+            </bean>
+        </property>
+        <property name="messageListener">
+            <bean parent="messagingListenerAdapter">
+                <constructor-arg ref="renditionEventProcessor" />
+            </bean>
+        </property>
     </bean>
 
-    <bean id="CAMEL_PROPAGATION_MANDATORY" class="org.apache.camel.spring.spi.SpringTransactionPolicy">
-        <property name="transactionManager" ref="messagingTransactionManager" />
-        <property name="propagationBehaviorName" value="PROPAGATION_MANDATORY" />
+    <bean id="transformRequestListenerContainer" parent="messagingListenerContainer">
+        <property name="destination">
+            <bean class="org.alfresco.messaging.JmsDestinations" factory-method="resolve">
+                <constructor-arg value="${acs.repo.transform.request.endpoint}" />
+            </bean>
+        </property>
+        <property name="concurrency">
+            <bean class="org.alfresco.messaging.JmsDestinations" factory-method="concurrency">
+                <constructor-arg value="${acs.repo.transform.request.endpoint}" />
+            </bean>
+        </property>
+        <property name="messageListener">
+            <bean parent="messagingListenerAdapter">
+                <constructor-arg ref="transformRequestProcessor" />
+            </bean>
+        </property>
     </bean>
-    
-    <bean id="CAMEL_PROPAGATION_NEVER" class="org.apache.camel.spring.spi.SpringTransactionPolicy">
-        <property name="transactionManager" ref="messagingTransactionManager" />
-        <property name="propagationBehaviorName" value="PROPAGATION_NEVER" />
-    </bean>
-    
-    <bean id="CAMEL_PROPAGATION_NOT_SUPPORTED" class="org.apache.camel.spring.spi.SpringTransactionPolicy">
-        <property name="transactionManager" ref="messagingTransactionManager" />
-        <property name="propagationBehaviorName" value="PROPAGATION_NOT_SUPPORTED" />
-    </bean>
-    
-    <bean id="CAMEL_PROPAGATION_REQUIRED" class="org.apache.camel.spring.spi.SpringTransactionPolicy">
-        <property name="transactionManager" ref="messagingTransactionManager" />
-        <property name="propagationBehaviorName" value="PROPAGATION_REQUIRED" />
-    </bean>
-    
-    <bean id="CAMEL_PROPAGATION_REQUIRES_NEW" class="org.apache.camel.spring.spi.SpringTransactionPolicy">
-        <property name="transactionManager" ref="messagingTransactionManager" />
-        <property name="propagationBehaviorName" value="PROPAGATION_REQUIRES_NEW" />
-    </bean>
-    
-    <bean id="CAMEL_PROPAGATION_SUPPORTS" class="org.apache.camel.spring.spi.SpringTransactionPolicy">
-        <property name="transactionManager" ref="messagingTransactionManager" />
-        <property name="propagationBehaviorName" value="PROPAGATION_SUPPORTS" />
-    </bean>
-    
-    <!-- Any RouteBuilder in this package will be fired up -->
-    <context:component-scan base-package="org.alfresco.messaging.camel.routes"/>
 
-    <!-- Any RouteBuilder in this enterprise package will be fired up -->
-    <context:component-scan base-package="org.alfresco.enterprise.repo.routes"/>
-
-    <camelContext id="alfrescoCamelContext" xmlns="http://camel.apache.org/schema/spring" useBreadcrumb="true">
-        <contextScan/>
-        <jmxAgent id="agent" />
-        <template id="camelProducerTemplate" defaultEndpoint="direct:alfresco.default" />
-    </camelContext>
-
-    <import resource="defaultRoutes.xml" />
-    <bean id="defaultRouteLoader" class="org.alfresco.messaging.camel.SpringContextRouteLoader">
-        <property name="camelContextId" value="alfrescoCamelContext" />
-        <property name="routeContextId" value="deadLetterRoutes" />
+    <bean id="renditionContentUpdateEvents" class="org.alfresco.repo.rendition2.RenditionContentUpdateEvents" init-method="bind" destroy-method="unbind">
+        <property name="policyComponent" ref="policyComponent" />
+        <property name="transactionAwareEventProducer" ref="transactionAwareEventProducer" />
+        <property name="endpoint" value="${acs.repo.rendition.events.endpoint}" />
     </bean>
-    
-    <!-- In the default routes, this is where a message goes if no queue is specified -->
-    <bean id="deadLetterQueue" class="org.alfresco.messaging.LoggingDeadLetterQueue" />
-    
+
 </beans>

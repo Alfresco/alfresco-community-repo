@@ -106,8 +106,7 @@
         <dependency.truezip.version>7.7.10</dependency.truezip.version>
         <dependency.poi.version>5.5.1</dependency.poi.version>
         <dependency.jboss.logging.version>3.5.0.Final</dependency.jboss.logging.version>
-        <dependency.camel.version>4.22.2</dependency.camel.version> <!-- when bumping this version, please keep track/sync with included netty.io dependencies -->
-        <dependency.netty.version>4.2.21.Final</dependency.netty.version>
+        <dependency.netty.version>4.2.21.Final</dependency.netty.version> <!-- one version for all netty modules: Enterprise's AWS and Azure clients ask for different netty lines -->
         <dependency.netty-tcnative.version>2.0.85.Final</dependency.netty-tcnative.version> <!-- must be in sync with the netty-tcnative version used by netty-bom -->
         <dependency.activemq.version>6.2.7</dependency.activemq.version>
         <dependency.apache-compress.version>1.28.0</dependency.apache-compress.version>
@@ -975,12 +974,6 @@
                 <scope>provided</scope>
             </dependency>
 
-            <dependency>
-                <groupId>org.apache.camel</groupId>
-                <artifactId>camel-activemq6</artifactId>
-                <version>${dependency.camel.version}</version>
-            </dependency>
-
             <!-- Test only dependencies, as popped up while running mvn test -->
             <dependency>
                 <groupId>junit</groupId>
@@ -1035,72 +1028,6 @@
                 <artifactId>guava</artifactId>
                 <version>${dependency.guava.version}</version>
             </dependency>
-            <dependency>
-                <groupId>org.apache.camel</groupId>
-                <artifactId>camel-core</artifactId>
-                <version>${dependency.camel.version}</version>
-                <exclusions>
-                    <exclusion>
-                        <groupId>com.sun.xml.bind</groupId>
-                        <artifactId>*</artifactId>
-                    </exclusion>
-                </exclusions>
-            </dependency>
-            <dependency>
-                <groupId>org.apache.camel</groupId>
-                <artifactId>camel-spring-xml</artifactId>
-                <version>${dependency.camel.version}</version>
-                <exclusions>
-                    <exclusion>
-                        <groupId>com.sun.xml.bind</groupId>
-                        <artifactId>jaxb-core</artifactId>
-                    </exclusion>
-                    <exclusion>
-                        <groupId>com.sun.xml.bind</groupId>
-                        <artifactId>jaxb-impl</artifactId>
-                    </exclusion>
-                </exclusions>
-            </dependency>
-            <dependency>
-                <!--  If you are going to bump dependency.camel.version, please check if the netty-codec-http has higher version that the one above.-->
-                <groupId>org.apache.camel</groupId>
-                <artifactId>camel-amqp</artifactId>
-                <version>${dependency.camel.version}</version>
-                <exclusions>
-                    <!-- conflicts with activemq geronimo-jms_1.1_spec -->
-                    <exclusion>
-                        <groupId>org.apache.geronimo.specs</groupId>
-                        <artifactId>geronimo-jms_2.0_spec</artifactId>
-                    </exclusion>
-                </exclusions>
-            </dependency>
-            <!-- Pin's proton-j transitive dependency of camel-amqp/qpid-jms-client to 0.35.0 (MNT-25897) -->
-            <dependency>
-                <groupId>org.apache.qpid</groupId>
-                <artifactId>proton-j</artifactId>
-                <version>0.35.0</version>
-            </dependency>
-            <dependency>
-                <groupId>org.apache.camel</groupId>
-                <artifactId>camel-jackson</artifactId>
-                <version>${dependency.camel.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>org.apache.camel</groupId>
-                <artifactId>camel-direct</artifactId>
-                <version>${dependency.camel.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>org.apache.camel</groupId>
-                <artifactId>camel-management</artifactId>
-                <version>${dependency.camel.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>org.apache.camel</groupId>
-                <artifactId>camel-mock</artifactId>
-                <version>${dependency.camel.version}</version>
-            </dependency>
-
             <dependency>
                 <groupId>org.reflections</groupId>
                 <artifactId>reflections</artifactId>

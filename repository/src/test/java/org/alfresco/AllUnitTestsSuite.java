@@ -286,6 +286,18 @@ import org.alfresco.util.testing.category.NonBuildTests;
         org.alfresco.util.resource.HierarchicalResourceLoaderTest.class,
         org.alfresco.repo.rendition2.RenditionService2Test.class,
         org.alfresco.repo.rendition2.TransformationOptionsConverterTest.class,
+        org.alfresco.repo.rendition2.RenditionEventProcessorTest.class,
+        org.alfresco.repo.rendition2.TransformRequestProcessorTest.class,
+        org.alfresco.repo.rendition2.RenditionContentUpdateEventsTest.class,
+        org.alfresco.messaging.EventMessageSenderTest.class,
+        org.alfresco.messaging.EventMessageTest.class,
+        org.alfresco.messaging.EventMessageFactoryTest.class,
+        org.alfresco.messaging.JmsDestinationsTest.class,
+        org.alfresco.messaging.MessagingEndpointCheckTest.class,
+        org.alfresco.messaging.NoObjectMessageConverterTest.class,
+        org.alfresco.messaging.SendRetryLoggerTest.class,
+        org.alfresco.messaging.SendRetryTemplateFactoryTest.class,
+        org.alfresco.repo.rawevents.TransactionAwareEventProducerUnitTest.class,
 
         org.alfresco.repo.event2.RepoEvent2UnitSuite.class,
 

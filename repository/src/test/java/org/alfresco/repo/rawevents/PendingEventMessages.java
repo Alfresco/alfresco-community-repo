@@ -2,7 +2,7 @@
  * #%L
  * Alfresco Repository
  * %%
- * Copyright (C) 2005 - 2025 Alfresco Software Limited
+ * Copyright (C) 2026 Alfresco Software Limited
  * %%
  * This file is part of the Alfresco software.
  * If the software was purchased under a paid Alfresco license, the terms of
@@ -23,16 +23,24 @@
  * along with Alfresco. If not, see <http://www.gnu.org/licenses/>.
  * #L%
  */
-package org.alfresco;
+package org.alfresco.repo.rawevents;
 
-import org.junit.experimental.categories.Categories;
-import org.junit.runner.RunWith;
-import org.junit.runners.Suite;
+import java.util.List;
 
-@RunWith(Categories.class)
-@Suite.SuiteClasses({
-        org.alfresco.messaging.camel.CamelComponentsTest.class,
-        org.alfresco.messaging.camel.CamelRoutesTest.class
-})
-public class MessagingUnitTestSuite
-{}
+import org.alfresco.messaging.EventMessage;
+import org.alfresco.repo.transaction.AlfrescoTransactionSupport;
+
+/**
+ * The messages that {@link TransactionAwareEventProducer} holds until the current transaction commits.
+ */
+public final class PendingEventMessages
+{
+    private PendingEventMessages()
+    {}
+
+    public static List<EventMessage> inCurrentTransaction()
+    {
+        List<EventMessage> pending = AlfrescoTransactionSupport.getResource(TransactionAwareEventProducer.POST_TRANSACTION_PENDING_REQUESTS);
+        return pending == null ? List.of() : List.copyOf(pending);
+    }
+}

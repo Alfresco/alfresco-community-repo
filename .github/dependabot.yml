@@ -17,9 +17,6 @@ updates:
     opensearch:
       patterns:
         - "org.opensearch*"
-    camel:
-      patterns:
-        - "org.apache.camel*"
     jackson-core:
       patterns:
         - "com.fasterxml.jackson.core*"

@@ -2,7 +2,7 @@
  * #%L
  * Alfresco Repository
  * %%
- * Copyright (C) 2005 - 2020 Alfresco Software Limited
+ * Copyright (C) 2005 - 2026 Alfresco Software Limited
  * %%
  * This file is part of the Alfresco software.
  * If the software was purchased under a paid Alfresco license, the terms of
@@ -25,61 +25,37 @@
  */
 package org.alfresco.repo.event2;
 
-import java.util.Map;
+import java.util.Objects;
+import jakarta.jms.Destination;
 
-import org.apache.camel.ExchangePattern;
-import org.apache.commons.lang3.StringUtils;
-import org.springframework.beans.factory.InitializingBean;
-
-import org.alfresco.error.AlfrescoRuntimeException;
-import org.alfresco.repo.rawevents.AbstractEventProducer;
-import org.alfresco.util.PropertyCheck;
+import org.alfresco.messaging.EventMessage;
+import org.alfresco.messaging.EventMessageFactory;
+import org.alfresco.messaging.EventMessageSender;
+import org.alfresco.messaging.JmsDestinations;
 
 /**
- * An Apache Camel implementation of a message producer for repo event2.
- *
- * @author Jamal Kaabi-Mofrad
+ * Sends repo event2 events to the configured endpoint.
  */
-public class Event2MessageProducer extends AbstractEventProducer implements InitializingBean
+public class Event2MessageProducer
 {
+    private final EventMessageFactory messageFactory;
+    private final EventMessageSender sender;
+    private final Destination destination;
 
-    @Override
-    public void afterPropertiesSet() throws Exception
+    /**
+     * @param endpoint
+     *            see {@link JmsDestinations#resolve(String)}
+     */
+    public Event2MessageProducer(EventMessageFactory messageFactory, EventMessageSender sender, String endpoint)
     {
-        PropertyCheck.mandatory(this, "producer", this.producer);
-        PropertyCheck.mandatory(this, "endpoint", this.endpoint);
-        PropertyCheck.mandatory(this, "objectMapper", this.objectMapper);
-
-        if (StringUtils.isEmpty(this.endpoint))
-        {
-            throw new IllegalArgumentException("Property 'endpoint' cannot be an empty string.");
-        }
+        this.messageFactory = Objects.requireNonNull(messageFactory, "messageFactory");
+        this.sender = Objects.requireNonNull(sender, "sender");
+        this.destination = JmsDestinations.resolve(Objects.requireNonNull(endpoint, "endpoint"));
     }
 
     public void send(Object event)
     {
-        send(this.endpoint, null, event, null);
-    }
-
-    @Override
-    public void send(String endpointUri, ExchangePattern exchangePattern, Object event, Map<String, Object> headers)
-    {
-        try
-        {
-            if (!(event instanceof String))
-            {
-                event = this.objectMapper.writeValueAsString(event);
-            }
-            if (exchangePattern == null)
-            {
-                exchangePattern = ExchangePattern.InOnly;
-            }
-
-            this.producer.sendBodyAndHeaders(endpointUri, exchangePattern, event, this.addHeaders(headers));
-        }
-        catch (Exception e)
-        {
-            throw new AlfrescoRuntimeException(ERROR_SENDING, e);
-        }
+        EventMessage eventMessage = messageFactory.create(destination, event, null);
+        sender.send(eventMessage);
     }
 }

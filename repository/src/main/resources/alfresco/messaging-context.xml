@@ -57,14 +57,9 @@
         <constructor-arg ref="alfrescoEventObjectMapper" />
     </bean>
 
-    <!-- Runs the sends of each committed transaction: here at once, in afterCommit. The Enterprise repository replaces it
-         with a thread pool -->
-    <bean id="rawEventSenderExecutor" class="org.springframework.core.task.SyncTaskExecutor" />
-
     <bean id="transactionAwareEventProducer" class="org.alfresco.repo.rawevents.TransactionAwareEventProducer">
         <constructor-arg ref="rawEventMessageFactory" />
         <constructor-arg ref="eventMessageSender" />
-        <constructor-arg ref="rawEventSenderExecutor" />
     </bean>
 
     <!-- Event2 beans -->

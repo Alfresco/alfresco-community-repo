@@ -55,7 +55,7 @@ public class TransactionAwareEventProducerUnitTest
 {
     private final EventMessageSender sender = mock(EventMessageSender.class);
     private final EventMessageFactory messageFactory = new EventMessageFactory(new ObjectMapper());
-    private final TransactionAwareEventProducer producer = new TransactionAwareEventProducer(messageFactory, sender, Runnable::run);
+    private final TransactionAwareEventProducer producer = new TransactionAwareEventProducer(messageFactory, sender);
     private final TransactionTemplate transaction = new MessagingTestConfiguration().transactionTemplate();
 
     @Test
@@ -71,10 +71,16 @@ public class TransactionAwareEventProducerUnitTest
     }
 
     @Test
-    public void theMessagesOfACommittedTransactionGoToTheExecutorAsOneBatch()
+    public void theMessagesOfACommittedTransactionAreSentCommittedAsOneBatch()
     {
         List<Runnable> batches = new ArrayList<>();
-        TransactionAwareEventProducer deferring = new TransactionAwareEventProducer(messageFactory, sender, batches::add);
+        TransactionAwareEventProducer deferring = new TransactionAwareEventProducer(messageFactory, sender) {
+            @Override
+            protected void sendCommitted(Runnable sends)
+            {
+                batches.add(sends);
+            }
+        };
 
         transaction.executeWithoutResult(status -> {
             deferring.send("jms:queue", "first");

@@ -38,9 +38,6 @@
             </bean>
         </constructor-arg>
         <constructor-arg ref="eventMessageSender" />
-        <constructor-arg>
-            <bean class="org.springframework.core.task.SyncTaskExecutor" />
-        </constructor-arg>
     </bean>
 
     <bean id="event2MessageProducer" class="org.alfresco.repo.event2.Event2MessageProducer">

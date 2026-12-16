@@ -56,7 +56,7 @@ public class EventMessageFactory
      * @throws AlfrescoRuntimeException
      *             if the endpoint is not supported or the event cannot be written as JSON
      */
-    public EventMessage create(String endpointUri, Object event, Map<String, Object> headers)
+    public EventMessage create(String endpointUri, Object event)
     {
         Destination destination;
         try
@@ -67,7 +67,7 @@ public class EventMessageFactory
         {
             throw new AlfrescoRuntimeException("Could not send an event to '" + endpointUri + "'", e);
         }
-        return create(destination, event, headers);
+        return create(destination, event, null);
     }
 
     /**

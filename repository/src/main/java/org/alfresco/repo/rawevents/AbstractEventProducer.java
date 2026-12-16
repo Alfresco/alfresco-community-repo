@@ -40,16 +40,7 @@ public abstract class AbstractEventProducer
      * @param endpointUri
      *            see {@link JmsDestinations#resolve(String)}
      */
-    public void send(String endpointUri, Object event)
-    {
-        send(endpointUri, event, null);
-    }
-
-    /**
-     * @param endpointUri
-     *            see {@link JmsDestinations#resolve(String)}
-     */
-    public abstract void send(String endpointUri, Object event, Map<String, Object> headers);
+    public abstract void send(String endpointUri, Object event);
 
     public abstract void send(Destination destination, Object event, Map<String, Object> headers);
 }

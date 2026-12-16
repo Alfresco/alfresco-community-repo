@@ -150,7 +150,7 @@ public class SentMessagesTest
         String queue = uniqueName();
         Map<String, String> request = Map.of("requestId", GUID.generate());
 
-        transactionTemplate.executeWithoutResult(status -> transactionAwareEventProducer.send("jms:" + queue + "?jmsMessageType=Text&preserveMessageQos=true",
+        transactionTemplate.executeWithoutResult(status -> transactionAwareEventProducer.send(JmsDestinations.resolve("jms:" + queue + "?jmsMessageType=Text&preserveMessageQos=true"),
                 request, new HashMap<>(Map.of("JMSReplyTo", new ActiveMQQueue("reply-" + queue)))));
 
         assertEquals(new ReceivedMessage("queue://" + queue, TEXT, eventObjectMapper.writeValueAsString(request), null, "queue://reply-" + queue,
@@ -164,7 +164,7 @@ public class SentMessagesTest
         String queue = uniqueName();
         Map<String, String> reply = Map.of("requestId", "request-1");
 
-        transactionTemplate.executeWithoutResult(status -> transactionAwareEventProducer.send("jms:" + queue, reply,
+        transactionTemplate.executeWithoutResult(status -> transactionAwareEventProducer.send(new ActiveMQQueue(queue), reply,
                 new HashMap<>(Map.of("JMSCorrelationID", "request-1"))));
 
         assertEquals(new ReceivedMessage("queue://" + queue, TEXT, eventObjectMapper.writeValueAsString(reply), "request-1", null,

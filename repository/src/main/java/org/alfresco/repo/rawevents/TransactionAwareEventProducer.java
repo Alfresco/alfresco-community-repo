@@ -29,7 +29,6 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.concurrent.Executor;
 import jakarta.jms.Destination;
 
 import org.apache.commons.logging.Log;
@@ -42,7 +41,7 @@ import org.alfresco.repo.transaction.AlfrescoTransactionSupport;
 import org.alfresco.util.transaction.TransactionListenerAdapter;
 
 /**
- * Sends events after the transaction commits. An event becomes a message when it is sent, inside the transaction, so an event that cannot be written fails the transaction. After commit the transaction's messages go to the executor as one batch; a message that is not sent is logged and does not stop the next one.
+ * Sends events after the transaction commits. An event becomes a message when it is sent, inside the transaction, so an event that cannot be written fails the transaction. After commit the transaction's messages go to {@link #sendCommitted(Runnable)} as one batch; a message that is not sent is logged and does not stop the next one.
  * 
  * @author Cristian Turlica
  */
@@ -54,24 +53,18 @@ public class TransactionAwareEventProducer extends AbstractEventProducer
 
     private final EventMessageFactory messageFactory;
     private final EventMessageSender sender;
-    private final Executor committedSendExecutor;
 
-    /**
-     * @param committedSendExecutor
-     *            runs the sends of each committed transaction. It is called in afterCommit, where the transaction still holds its DB connection.
-     */
-    public TransactionAwareEventProducer(EventMessageFactory messageFactory, EventMessageSender sender, Executor committedSendExecutor)
+    public TransactionAwareEventProducer(EventMessageFactory messageFactory, EventMessageSender sender)
     {
         super();
         this.messageFactory = Objects.requireNonNull(messageFactory, "messageFactory");
         this.sender = Objects.requireNonNull(sender, "sender");
-        this.committedSendExecutor = Objects.requireNonNull(committedSendExecutor, "committedSendExecutor");
     }
 
     @Override
-    public void send(String endpointUri, Object event, Map<String, Object> headers)
+    public void send(String endpointUri, Object event)
     {
-        var eventMessage = messageFactory.create(endpointUri, event, headers);
+        var eventMessage = messageFactory.create(endpointUri, event);
         queue(eventMessage);
     }
 
@@ -97,6 +90,14 @@ public class TransactionAwareEventProducer extends AbstractEventProducer
         }
 
         eventMessages.add(message);
+    }
+
+    /**
+     * Sends the events of a committed transaction. Called in afterCommit, where the transaction still holds its DB connection; sends at once.
+     */
+    protected void sendCommitted(Runnable sends)
+    {
+        sends.run();
     }
 
     private void sendAll(List<EventMessage> eventMessages, String listenerId)
@@ -132,7 +133,7 @@ public class TransactionAwareEventProducer extends AbstractEventProducer
         public void afterCommit()
         {
             List<EventMessage> eventMessages = List.copyOf(AlfrescoTransactionSupport.getResource(POST_TRANSACTION_PENDING_REQUESTS));
-            committedSendExecutor.execute(() -> sendAll(eventMessages, id));
+            sendCommitted(() -> sendAll(eventMessages, id));
         }
 
         @Override

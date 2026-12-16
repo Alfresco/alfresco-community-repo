@@ -50,8 +50,8 @@ public class EventMessageFactoryTest
     @Test
     public void objectIsWrittenAsJsonAndStringUnchanged()
     {
-        EventMessage object = factory.create("jms:queue", Map.of("key", "value"), null);
-        EventMessage text = factory.create("amqp:topic:topic", "{not json", null);
+        EventMessage object = factory.create("jms:queue", Map.of("key", "value"));
+        EventMessage text = factory.create("amqp:topic:topic", "{not json");
 
         assertEquals(QUEUE, object.getDestination());
         assertEquals("{\"key\":\"value\"}", object.getBody());
@@ -75,7 +75,7 @@ public class EventMessageFactoryTest
     @Test
     public void unsupportedEndpointIsRejected()
     {
-        assertThrows(AlfrescoRuntimeException.class, () -> factory.create("mock:queue", "event", null));
+        assertThrows(AlfrescoRuntimeException.class, () -> factory.create("mock:queue", "event"));
     }
 
     @Test

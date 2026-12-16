@@ -248,6 +248,7 @@ import org.alfresco.util.testing.category.NonBuildTests;
         org.alfresco.repo.domain.permissions.UnusedAclCleanerTest.class,
         org.alfresco.repo.domain.permissions.UnusedAclCleanupJobTest.class,
         org.alfresco.repo.domain.propval.PropertyTypeConverterTest.class,
+        org.alfresco.repo.domain.qname.AbstractQNameDAOImplTest.class,
         org.alfresco.repo.domain.schema.script.ScriptBundleExecutorImplTest.class,
         org.alfresco.repo.search.MLAnaysisModeExpansionTest.class,
         org.alfresco.repo.search.DocumentNavigatorTest.class,

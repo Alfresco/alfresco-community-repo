@@ -208,7 +208,9 @@ public abstract class AbstractQNameDAOImpl implements QNameDAO
             }
             else
             {
-                return new Pair<Long, String>(entity.getId(), uri);
+                // A case-insensitive collation may match a URI written with another case: return the stored URI so that
+                // the requested case never becomes the cached value of the id
+                return new Pair<Long, String>(entity.getId(), entity.getUriSafe());
             }
         }
 
@@ -389,7 +391,9 @@ public abstract class AbstractQNameDAOImpl implements QNameDAO
             }
             else
             {
-                return new Pair<Long, QName>(entity.getId(), qname);
+                // A case-insensitive collation may match a name written with another case: return the stored QName so
+                // that the requested case never becomes the cached value of the id
+                return new Pair<Long, QName>(entity.getId(), QName.createQName(namespaceEntity.getSecond(), entity.getLocalNameSafe()));
             }
         }
 

@@ -78,7 +78,13 @@ public class WorkflowQNameConverter
         QName qName = cache.getQName(name);
         if (qName == null)
         {
-            qName = convertNameToQName(name);
+            qName = resolveNameToQName(name, prefixResolver);
+            if (qName == null)
+            {
+                // An unresolved prefix (tenant dictionary being reloaded) is not cached, otherwise the
+                // default namespace fallback outlives the reload and workflow forms lose their custom task type
+                return QName.createQName(NamespaceService.DEFAULT_URI, name);
+            }
             cache.putNameToQName(name, qName);
             cache.putQNameToName(qName, name);
         }
@@ -90,12 +96,13 @@ public class WorkflowQNameConverter
         cache.clear();
     }
 
-    private QName convertNameToQName(String name)
+    public static QName convertNameToQName(String name, NamespacePrefixResolver prefixResolver)
     {
-        return convertNameToQName(name, prefixResolver);
+        QName qName = resolveNameToQName(name, prefixResolver);
+        return qName != null ? qName : QName.createQName(NamespaceService.DEFAULT_URI, name);
     }
 
-    public static QName convertNameToQName(String name, NamespacePrefixResolver prefixResolver)
+    private static QName resolveNameToQName(String name, NamespacePrefixResolver prefixResolver)
     {
         if (name.indexOf(QName.NAMESPACE_BEGIN) == 0)
         {
@@ -116,7 +123,7 @@ public class WorkflowQNameConverter
         }
         catch (NamespaceException ne)
         {
-            return QName.createQName(NamespaceService.DEFAULT_URI, name);
+            return null;
         }
     }
 

@@ -269,6 +269,7 @@ import org.alfresco.util.testing.category.NonBuildTests;
         org.alfresco.repo.workflow.activiti.WorklfowObjectFactoryTest.class,
         org.alfresco.repo.workflow.activiti.properties.ActivitiPriorityPropertyHandlerTest.class,
         org.alfresco.repo.workflow.WorkflowSuiteContextShutdownTest.class,
+        org.alfresco.repo.workflow.WorkflowQNameConverterTest.class,
         org.alfresco.repo.search.LuceneUtilsTest.class,
 
         org.alfresco.heartbeat.HBDataCollectorServiceImplTest.class,

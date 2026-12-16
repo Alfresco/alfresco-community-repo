@@ -30,7 +30,7 @@ import static org.junit.Assert.assertNull;
 
 import static org.alfresco.messaging.EventMessageFactory.AMQP_UNKNOWN;
 import static org.alfresco.messaging.EventMessageFactory.JMS_AMQP_MESSAGE_FORMAT;
-import static org.alfresco.messaging.TestJmsClient.ReceivedMessage.TEXT;
+import static org.alfresco.messaging.JmsTestClient.ReceivedMessage.TEXT;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -53,7 +53,7 @@ import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 import org.springframework.transaction.support.TransactionTemplate;
 
-import org.alfresco.messaging.TestJmsClient.ReceivedMessage;
+import org.alfresco.messaging.JmsTestClient.ReceivedMessage;
 import org.alfresco.repo.event2.Event2MessageProducer;
 import org.alfresco.repo.rawevents.TransactionAwareEventProducer;
 import org.alfresco.repo.rawevents.types.EventType;
@@ -86,12 +86,12 @@ public class SentMessagesTest
     @Autowired
     private TransactionTemplate transactionTemplate;
 
-    private TestJmsClient client;
+    private JmsTestClient client;
 
     @Before
     public void setUp() throws Exception
     {
-        client = new TestJmsClient(connectionFactory);
+        client = new JmsTestClient(connectionFactory);
     }
 
     @After
@@ -169,6 +169,21 @@ public class SentMessagesTest
 
         assertEquals(new ReceivedMessage("queue://" + queue, TEXT, eventObjectMapper.writeValueAsString(reply), "request-1", null,
                 DeliveryMode.PERSISTENT, DEFAULT_PRIORITY, 0, null, PROPERTIES), receive(new ActiveMQQueue(queue), TIMEOUT_MS));
+    }
+
+    /** A header value that no JMS property can hold fails the same way on every attempt, so it is not retried. */
+    @Test(timeout = 30_000)
+    public void eventThatCannotBecomeAMessageDoesNotHoldUpTheNextOne() throws Exception
+    {
+        String queue = uniqueName();
+
+        transactionTemplate.executeWithoutResult(status -> {
+            transactionAwareEventProducer.send(new ActiveMQQueue(queue), "unsendable", new HashMap<>(Map.of("unsupportedType", new Object())));
+            transactionAwareEventProducer.send("jms:" + queue, "next");
+        });
+
+        assertEquals(new ReceivedMessage("queue://" + queue, TEXT, "next", null, null, DeliveryMode.PERSISTENT, DEFAULT_PRIORITY, 0, null,
+                PROPERTIES), receive(new ActiveMQQueue(queue), TIMEOUT_MS));
     }
 
     @Test

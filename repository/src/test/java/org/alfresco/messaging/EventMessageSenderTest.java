@@ -53,7 +53,6 @@ import org.apache.activemq.command.ActiveMQTextMessage;
 import org.junit.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.core.retry.RetryPolicy;
-import org.springframework.core.retry.RetryTemplate;
 import org.springframework.jms.JmsException;
 import org.springframework.jms.UncategorizedJmsException;
 import org.springframework.jms.core.JmsOperations;
@@ -68,7 +67,7 @@ public class EventMessageSenderTest
     private static final long TIMEOUT_MS = 5000;
 
     private final JmsOperations jmsOperations = mock(JmsOperations.class);
-    private final EventMessageSender sender = new EventMessageSender(jmsOperations, quickRetries());
+    private final EventMessageSender sender = new EventMessageSender(jmsOperations, new SendRetryTemplate(quickRetries(), mock(SendRetryLogger.class)));
 
     @Test
     public void messageIsSentAsTextToItsDestination() throws Exception
@@ -164,13 +163,13 @@ public class EventMessageSenderTest
         verify(jmsOperations, times(1)).send(eq(QUEUE), any(MessageCreator.class));
     }
 
-    private static RetryTemplate quickRetries()
+    private static RetryPolicy quickRetries()
     {
-        return new RetryTemplate(RetryPolicy.builder()
+        return RetryPolicy.builder()
                 .includes(JmsException.class)
                 .maxRetries(Long.MAX_VALUE)
                 .delay(Duration.ofMillis(10))
-                .build());
+                .build();
     }
 
     private static UncategorizedJmsException brokerDown()

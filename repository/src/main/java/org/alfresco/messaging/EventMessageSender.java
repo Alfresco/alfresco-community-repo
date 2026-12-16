@@ -25,9 +25,6 @@
  */
 package org.alfresco.messaging;
 
-import org.springframework.core.retry.RetryException;
-import org.springframework.core.retry.RetryTemplate;
-import org.springframework.core.retry.Retryable;
 import org.springframework.jms.core.JmsOperations;
 
 import org.alfresco.error.AlfrescoRuntimeException;
@@ -40,7 +37,7 @@ import org.alfresco.error.AlfrescoRuntimeException;
 public class EventMessageSender
 {
     private final JmsOperations jmsOperations;
-    private final RetryTemplate retryTemplate;
+    private final SendRetryTemplate retryTemplate;
     private volatile boolean stopped;
 
     /**
@@ -55,7 +52,7 @@ public class EventMessageSender
      * @param retryTemplate
      *            usually from {@link SendRetryTemplateFactory#create(long, long, long, double)}
      */
-    public EventMessageSender(JmsOperations jmsOperations, RetryTemplate retryTemplate)
+    public EventMessageSender(JmsOperations jmsOperations, SendRetryTemplate retryTemplate)
     {
         this.jmsOperations = jmsOperations;
         this.retryTemplate = retryTemplate;
@@ -65,18 +62,16 @@ public class EventMessageSender
      * @throws AlfrescoRuntimeException
      *             if the message was not sent; the cause is the last failure, or an {@link EventSenderStoppedException}
      */
-    // The RetryException holds every earlier failure as suppressed; as the cause it would log one stack trace per attempt
-    @SuppressWarnings("PMD.PreserveStackTrace")
     public void send(EventMessage message)
     {
         try
         {
-            retryTemplate.execute(new SendAttempt(message));
+            retryTemplate.execute(message.getDestination(), () -> attempt(message));
         }
-        catch (RetryException e)
+        catch (RuntimeException lastFailure)
         {
             String interrupted = Thread.currentThread().isInterrupted() ? " (interrupted while waiting to retry)" : "";
-            throw new AlfrescoRuntimeException("Could not send a message to " + message.getDestination() + interrupted, e.getCause());
+            throw new AlfrescoRuntimeException("Could not send a message to " + message.getDestination() + interrupted, lastFailure);
         }
     }
 
@@ -88,30 +83,12 @@ public class EventMessageSender
         stopped = true;
     }
 
-    private final class SendAttempt implements Retryable<Void>
+    private void attempt(EventMessage message)
     {
-        private final EventMessage message;
-
-        private SendAttempt(EventMessage message)
+        if (stopped)
         {
-            this.message = message;
+            throw new EventSenderStoppedException();
         }
-
-        @Override
-        public Void execute()
-        {
-            if (stopped)
-            {
-                throw new EventSenderStoppedException();
-            }
-            jmsOperations.send(message.getDestination(), message::toTextMessage);
-            return null;
-        }
-
-        @Override
-        public String getName()
-        {
-            return "send to " + message.getDestination();
-        }
+        jmsOperations.send(message.getDestination(), message::toTextMessage);
     }
 }

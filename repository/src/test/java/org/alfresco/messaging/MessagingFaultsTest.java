@@ -28,6 +28,7 @@ package org.alfresco.messaging;
 import static java.util.concurrent.TimeUnit.MILLISECONDS;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
@@ -51,10 +52,12 @@ import jakarta.jms.TextMessage;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.apache.activemq.ActiveMQConnectionFactory;
+import org.apache.activemq.broker.BrokerFilter;
 import org.apache.activemq.broker.BrokerPluginSupport;
 import org.apache.activemq.broker.ConnectionContext;
 import org.apache.activemq.broker.ProducerBrokerExchange;
 import org.apache.activemq.command.ActiveMQQueue;
+import org.apache.activemq.command.ConnectionInfo;
 import org.apache.activemq.command.TransactionId;
 import org.junit.After;
 import org.junit.Test;
@@ -164,9 +167,41 @@ public class MessagingFaultsTest
     public void sendGivesUpAfterTheConfiguredRetriesWhileTheBrokerIsDown()
     {
         GenericXmlApplicationContext context = context(plainUrl, Map.of(
-                "messaging.send.retry.maxAttempts", "1",
-                "messaging.send.retry.initialDelay", "10",
-                "messaging.send.retry.maxDelay", "10"));
+                "messaging.send.retry.maxRetries", "1",
+                "messaging.send.retry.delay", "0"));
+
+        assertThrows(AlfrescoRuntimeException.class, () -> event2Producer(context).send("event2 event"));
+    }
+
+    /** With the shipped failover URL an attempt waits inside ActiveMQ while the broker is down, as on master. */
+    @Test
+    public void sendWaitingForTheFailoverTransportEndsWhenTheContextCloses() throws Exception
+    {
+        GenericXmlApplicationContext context = context(failoverUrl);
+        Event2MessageProducer producer = event2Producer(context);
+        Future<?> send = senders.submit(() -> producer.send("event2 event"));
+        Thread.sleep(OUTAGE_MS);
+        assertFalse("The send did not wait for the broker", send.isDone());
+
+        senders.submit(context::close).get(TIMEOUT_MS, MILLISECONDS);
+
+        ExecutionException failure = assertThrows(ExecutionException.class, () -> send.get(TIMEOUT_MS, MILLISECONDS));
+        assertTrue(String.valueOf(failure.getCause().getCause()), failure.getCause().getCause() instanceof EventSenderStoppedException);
+    }
+
+    @Test(timeout = TIMEOUT_MS)
+    public void sendGivesUpAfterTheConfiguredRetriesWhenTheBrokerRejectsTheConnection() throws Exception
+    {
+        broker.start(next -> new BrokerFilter(next) {
+            @Override
+            public void addConnection(ConnectionContext context, ConnectionInfo info)
+            {
+                throw new SecurityException("User name [" + info.getUserName() + "] or password is invalid.");
+            }
+        });
+        GenericXmlApplicationContext context = context(failoverUrl, Map.of(
+                "messaging.send.retry.maxRetries", "1",
+                "messaging.send.retry.delay", "0"));
 
         assertThrows(AlfrescoRuntimeException.class, () -> event2Producer(context).send("event2 event"));
     }
@@ -183,7 +218,7 @@ public class MessagingFaultsTest
         OnContentUpdatePolicyEvent event = new OnContentUpdatePolicyEvent();
         event.setNodeRef(nodeRef.toString());
         event.setNewContent(true);
-        try (TestJmsClient client = new TestJmsClient(new ActiveMQConnectionFactory(plainUrl)))
+        try (JmsTestClient client = new JmsTestClient(new ActiveMQConnectionFactory(plainUrl)))
         {
             client.sendText(new ActiveMQQueue("acs-repo-rendition-events-test"), context.getBean("alfrescoEventObjectMapper", ObjectMapper.class)
                     .writeValueAsString(event), GUID.generate());
@@ -229,7 +264,7 @@ public class MessagingFaultsTest
 
     private String receiveText(String queueName) throws Exception
     {
-        try (TestJmsClient client = new TestJmsClient(new ActiveMQConnectionFactory(plainUrl)))
+        try (JmsTestClient client = new JmsTestClient(new ActiveMQConnectionFactory(plainUrl)))
         {
             Message message = client.receive(new ActiveMQQueue(queueName), TIMEOUT_MS);
             assertNotNull("Not delivered", message);

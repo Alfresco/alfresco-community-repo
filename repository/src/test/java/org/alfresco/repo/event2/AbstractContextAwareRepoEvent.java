@@ -36,6 +36,8 @@ import java.util.Locale;
 import jakarta.jms.JMSException;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
 import org.junit.After;
 import org.junit.Before;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -44,7 +46,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.test.context.TestPropertySource;
 
 import org.alfresco.messaging.JmsDestinations;
-import org.alfresco.messaging.TestJmsClient;
+import org.alfresco.messaging.JmsTestClient;
 import org.alfresco.model.ContentModel;
 import org.alfresco.repo.dictionary.NamespaceDAO;
 import org.alfresco.repo.event.v1.model.ChildAssociationResource;
@@ -73,6 +75,8 @@ import org.alfresco.util.PropertyMap;
 @TestPropertySource(properties = {"repo.event2.queue.skip=false"})
 public abstract class AbstractContextAwareRepoEvent extends BaseSpringTest
 {
+    private static final Log LOG = LogFactory.getLog(AbstractContextAwareRepoEvent.class);
+
     protected static final boolean DEBUG = false;
 
     protected static final String TEST_NAMESPACE = "http://www.alfresco.org/test/ContextAwareRepoEvent";
@@ -114,7 +118,7 @@ public abstract class AbstractContextAwareRepoEvent extends BaseSpringTest
     @Before
     public void setUp() throws Exception
     {
-        subscriber = new RepoEventSubscriber(TestJmsClient.repositoryConnectionFactory(applicationContext), JmsDestinations.resolve(topicEndpoint),
+        subscriber = new RepoEventSubscriber(JmsTestClient.repositoryConnectionFactory(applicationContext), JmsDestinations.resolve(topicEndpoint),
                 objectMapper, repoEvents);
 
         // authenticate as admin
@@ -431,11 +435,7 @@ public abstract class AbstractContextAwareRepoEvent extends BaseSpringTest
         void add(RepoEvent<?> event)
         {
             events.add(event);
-
-            if (DEBUG)
-            {
-                System.err.println("XX: " + event);
-            }
+            LOG.debug("Received " + event);
         }
 
         public List<RepoEvent<?>> getEvents()

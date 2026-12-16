@@ -27,44 +27,22 @@ package org.alfresco.messaging;
 
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
-import static org.mockito.Mockito.when;
 
+import org.apache.activemq.command.ActiveMQQueue;
 import org.apache.commons.logging.Log;
 import org.junit.Test;
-import org.springframework.core.retry.RetryPolicy;
-import org.springframework.core.retry.RetryState;
-import org.springframework.core.retry.Retryable;
 import org.springframework.jms.UncategorizedJmsException;
 
 public class SendRetryLoggerTest
 {
-    private final Log log = mock(Log.class);
-    private final SendRetryLogger logger = new SendRetryLogger(log);
-    private final Retryable<?> retryable = mock(Retryable.class);
-    private final RetryState state = mock(RetryState.class);
-
     @Test
-    public void failedAttemptIsLoggedAsOneWarnLine()
+    public void attemptToBeRetriedIsLoggedAsOneWarnLine()
     {
+        Log log = mock(Log.class);
         UncategorizedJmsException failure = new UncategorizedJmsException("Broker down in a test");
-        when(retryable.getName()).thenReturn("send to queue://queue");
-        when(state.isSuccessful()).thenReturn(false);
-        when(state.getRetryCount()).thenReturn(2);
-        when(state.getLastException()).thenReturn(failure);
 
-        logger.onRetryableExecution(mock(RetryPolicy.class), retryable, state);
+        new SendRetryLogger(log).retrying(new ActiveMQQueue("queue"), 3, failure, 4000);
 
-        verify(log).warn("Failed to send to queue://queue (attempt 3): " + failure);
-    }
-
-    @Test
-    public void successIsNotLogged()
-    {
-        when(state.isSuccessful()).thenReturn(true);
-
-        logger.onRetryableExecution(mock(RetryPolicy.class), retryable, state);
-
-        verifyNoInteractions(log);
+        verify(log).warn("Failed to send to queue://queue (attempt 3), next attempt in 4000 ms: " + failure);
     }
 }

@@ -45,7 +45,7 @@ import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.timeout;
 import static org.mockito.Mockito.verify;
 
-import static org.alfresco.messaging.TestJmsClient.DEAD_LETTER_QUEUE;
+import static org.alfresco.messaging.JmsTestClient.DEAD_LETTER_QUEUE;
 
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
@@ -104,14 +104,14 @@ public class ReceivedMessagesTest
     @Autowired
     private DefaultMessageListenerContainer transformRequestListenerContainer;
 
-    private TestJmsClient client;
+    private JmsTestClient client;
     private String testId;
 
     @Before
     public void setUp() throws Exception
     {
         reset(renditionService2);
-        client = new TestJmsClient(connectionFactory);
+        client = new JmsTestClient(connectionFactory);
         testId = GUID.generate();
     }
 

@@ -36,7 +36,7 @@ import org.junit.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 
-import org.alfresco.messaging.TestJmsClient;
+import org.alfresco.messaging.JmsTestClient;
 import org.alfresco.repo.rawevents.types.EventType;
 import org.alfresco.repo.rawevents.types.OnContentUpdatePolicyEvent;
 import org.alfresco.repo.transaction.RetryingTransactionHelper;
@@ -70,7 +70,7 @@ public class TransactionAwareEventProducerTest extends BaseSpringTest
         objectMessage.setType(EventType.CONTENT_UPDATED.toString());
         objectMessage.setTimestamp(System.currentTimeMillis());
 
-        try (TestJmsClient client = TestJmsClient.connectToRepositoryBroker(applicationContext))
+        try (JmsTestClient client = JmsTestClient.connectToRepositoryBroker(applicationContext))
         {
             retryingTransactionHelper.doInTransaction(() -> {
                 eventProducer.send(endpointUri, stringMessage);

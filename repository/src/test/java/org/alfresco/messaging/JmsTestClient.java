@@ -56,7 +56,7 @@ import org.alfresco.repo.management.subsystems.ChildApplicationContextFactory;
 /**
  * Plain JMS client for the messaging tests, so that what the tests send and read does not depend on the code under test.
  */
-public final class TestJmsClient implements AutoCloseable
+public final class JmsTestClient implements AutoCloseable
 {
     public static final Queue DEAD_LETTER_QUEUE = new ActiveMQQueue("ActiveMQ.DLQ");
     public static final String TEST_ID = "testId";
@@ -64,7 +64,7 @@ public final class TestJmsClient implements AutoCloseable
     private final Connection connection;
     private final Session session;
 
-    public TestJmsClient(ConnectionFactory connectionFactory) throws JMSException
+    public JmsTestClient(ConnectionFactory connectionFactory) throws JMSException
     {
         connection = connectionFactory.createConnection();
         connection.start();
@@ -74,9 +74,9 @@ public final class TestJmsClient implements AutoCloseable
     /**
      * Connects to the broker the repository uses, with the connection factory of its Messaging subsystem.
      */
-    public static TestJmsClient connectToRepositoryBroker(ApplicationContext repositoryContext) throws JMSException
+    public static JmsTestClient connectToRepositoryBroker(ApplicationContext repositoryContext) throws JMSException
     {
-        return new TestJmsClient(repositoryConnectionFactory(repositoryContext));
+        return new JmsTestClient(repositoryConnectionFactory(repositoryContext));
     }
 
     public static ConnectionFactory repositoryConnectionFactory(ApplicationContext repositoryContext)

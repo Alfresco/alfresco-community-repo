@@ -28,13 +28,14 @@ package org.alfresco.messaging;
 import java.time.Duration;
 
 import org.springframework.core.retry.RetryPolicy;
-import org.springframework.core.retry.RetryTemplate;
+import org.springframework.jms.InvalidDestinationException;
 import org.springframework.jms.JmsException;
+import org.springframework.jms.MessageFormatException;
 
 import org.alfresco.error.AlfrescoRuntimeException;
 
 /**
- * Creates the {@link RetryTemplate} for sending messages, from the {@code messaging.send.retry.*} properties. A send that fails with a {@link JmsException} is retried; any other failure ends the retries. Each wait grows from the initial delay by the multiplier up to the maximum delay, and varies randomly by up to a fifth without leaving those bounds, so the retries of many threads spread out. {@link SendRetryLogger} logs each failed attempt.
+ * Creates the {@link SendRetryTemplate} for sending messages, from the {@code messaging.send.retry.*} properties. A send that fails with a {@link JmsException} is retried, except when it would fail the same way on every attempt: a message property JMS cannot carry ({@link MessageFormatException}) or a destination that cannot be sent to ({@link InvalidDestinationException}). Any other failure ends the retries. The first wait is the delay; each later one grows from it by the multiplier up to the maximum delay, and varies randomly by up to a fifth without leaving those bounds, so the retries of many threads spread out. A delay of 0 retries at once, every time.
  */
 public final class SendRetryTemplateFactory
 {
@@ -46,10 +47,10 @@ public final class SendRetryTemplateFactory
     {}
 
     /**
-     * @param maxAttempts
+     * @param maxRetries
      *            retries after the first attempt; -1 for no limit
-     * @param initialDelay
-     *            wait before the first retry, in milliseconds
+     * @param delay
+     *            wait before the first retry, in milliseconds, from which the later waits grow; 0 for no wait
      * @param maxDelay
      *            longest wait between retries, in milliseconds
      * @param backoffMultiplier
@@ -57,31 +58,31 @@ public final class SendRetryTemplateFactory
      * @throws AlfrescoRuntimeException
      *             if a value is out of range
      */
-    public static RetryTemplate create(long maxAttempts, long initialDelay, long maxDelay, double backoffMultiplier)
+    public static SendRetryTemplate create(long maxRetries, long delay, long maxDelay, double backoffMultiplier)
     {
-        check(maxAttempts >= NO_LIMIT, "maxAttempts", "must be -1 (no limit) or at least 0", maxAttempts);
-        check(initialDelay >= 1, "initialDelay", "must be at least 1", initialDelay);
-        check(maxDelay >= initialDelay, "maxDelay", "must be at least " + PROPERTY_PREFIX + "initialDelay (" + initialDelay + ")", maxDelay);
+        check(maxRetries >= NO_LIMIT, "maxRetries", "must be -1 (no limit) or at least 0", maxRetries);
+        check(delay >= 0, "delay", "must be at least 0", delay);
+        check(maxDelay >= 1, "maxDelay", "must be at least 1", maxDelay);
+        check(maxDelay >= delay, "maxDelay", "must be at least " + PROPERTY_PREFIX + "delay (" + delay + ")", maxDelay);
         check(backoffMultiplier >= 1, "backoffMultiplier", "must be at least 1", backoffMultiplier);
         RetryPolicy policy = RetryPolicy.builder()
                 .includes(JmsException.class)
-                .maxRetries(maxAttempts == NO_LIMIT ? Long.MAX_VALUE : maxAttempts)
-                .delay(Duration.ofMillis(initialDelay))
+                .excludes(MessageFormatException.class, InvalidDestinationException.class)
+                .maxRetries(maxRetries == NO_LIMIT ? Long.MAX_VALUE : maxRetries)
+                .delay(Duration.ofMillis(delay))
                 .multiplier(backoffMultiplier)
                 .maxDelay(Duration.ofMillis(maxDelay))
-                .jitter(Duration.ofMillis(initialDelay / JITTER_DIVISOR))
+                .jitter(Duration.ofMillis(delay / JITTER_DIVISOR))
                 .build();
-        RetryTemplate template = new RetryTemplate(policy);
-        template.setRetryListener(new SendRetryLogger());
-        return template;
+        return new SendRetryTemplate(policy);
     }
 
     /**
      * Creates a template that makes one attempt and never retries, for callers that keep a message that was not sent and try again themselves. The caller logs the failure.
      */
-    public static RetryTemplate createSingleAttempt()
+    public static SendRetryTemplate createSingleAttempt()
     {
-        return new RetryTemplate(RetryPolicy.withMaxRetries(0));
+        return new SendRetryTemplate(RetryPolicy.withMaxRetries(0));
     }
 
     private static void check(boolean valid, String property, String rule, Object value)

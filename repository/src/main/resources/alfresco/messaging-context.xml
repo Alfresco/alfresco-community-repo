@@ -40,8 +40,8 @@
         <constructor-arg ref="messagingJmsOperations" />
         <constructor-arg>
             <bean class="org.alfresco.messaging.SendRetryTemplateFactory" factory-method="create">
-                <constructor-arg value="${messaging.send.retry.maxAttempts}" />
-                <constructor-arg value="${messaging.send.retry.initialDelay}" />
+                <constructor-arg value="${messaging.send.retry.maxRetries}" />
+                <constructor-arg value="${messaging.send.retry.delay}" />
                 <constructor-arg value="${messaging.send.retry.maxDelay}" />
                 <constructor-arg value="${messaging.send.retry.backoffMultiplier}" />
             </bean>

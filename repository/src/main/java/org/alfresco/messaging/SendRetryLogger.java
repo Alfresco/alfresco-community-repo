@@ -25,21 +25,19 @@
  */
 package org.alfresco.messaging;
 
+import jakarta.jms.Destination;
+
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
-import org.springframework.core.retry.RetryListener;
-import org.springframework.core.retry.RetryPolicy;
-import org.springframework.core.retry.RetryState;
-import org.springframework.core.retry.Retryable;
 
 /**
- * Logs each failed attempt to send a message as one WARN line without a stack trace, so a broker outage shows in the log without flooding it.
+ * Logs each failed attempt to send a message that will be retried, as one WARN line without a stack trace, so a broker outage shows in the log without flooding it. The failure that ends a send reaches its caller instead.
  */
-public class SendRetryLogger implements RetryListener
+class SendRetryLogger
 {
     private final Log log;
 
-    public SendRetryLogger()
+    SendRetryLogger()
     {
         this(LogFactory.getLog(SendRetryLogger.class));
     }
@@ -49,12 +47,8 @@ public class SendRetryLogger implements RetryListener
         this.log = log;
     }
 
-    @Override
-    public void onRetryableExecution(RetryPolicy retryPolicy, Retryable<?> retryable, RetryState retryState)
+    void retrying(Destination destination, int attempt, Throwable failure, long waitMillis)
     {
-        if (!retryState.isSuccessful())
-        {
-            log.warn("Failed to " + retryable.getName() + " (attempt " + (retryState.getRetryCount() + 1) + "): " + retryState.getLastException());
-        }
+        log.warn("Failed to send to " + destination + " (attempt " + attempt + "), next attempt in " + waitMillis + " ms: " + failure);
     }
 }

@@ -35,7 +35,7 @@ import org.junit.Before;
 import org.junit.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
-import org.alfresco.messaging.TestJmsClient;
+import org.alfresco.messaging.JmsTestClient;
 import org.alfresco.model.ContentModel;
 import org.alfresco.repo.content.ContentServicePolicies;
 import org.alfresco.repo.policy.Behaviour;
@@ -86,7 +86,7 @@ public class EventBehaviourTest extends BaseSpringTest
     @Autowired
     private TransactionAwareEventProducer eventProducer;
 
-    private TestJmsClient client;
+    private JmsTestClient client;
     private Queue queue;
 
     private boolean policyFired = false;
@@ -97,7 +97,7 @@ public class EventBehaviourTest extends BaseSpringTest
     {
         // authenticate
         authenticationComponent.setSystemUserAsCurrentUser();
-        client = TestJmsClient.connectToRepositoryBroker(applicationContext);
+        client = JmsTestClient.connectToRepositoryBroker(applicationContext);
         queue = new ActiveMQQueue(this.getClass().getSimpleName() + "." + GUID.generate());
     }
 

@@ -32,11 +32,11 @@ import static org.junit.Assert.assertTrue;
 
 import java.util.concurrent.atomic.AtomicInteger;
 
+import org.apache.activemq.command.ActiveMQQueue;
 import org.junit.Test;
-import org.springframework.core.retry.RetryException;
 import org.springframework.core.retry.RetryPolicy;
-import org.springframework.core.retry.RetryTemplate;
-import org.springframework.core.retry.Retryable;
+import org.springframework.jms.InvalidDestinationException;
+import org.springframework.jms.MessageFormatException;
 import org.springframework.jms.UncategorizedJmsException;
 import org.springframework.util.backoff.BackOffExecution;
 import org.springframework.util.backoff.ExponentialBackOff;
@@ -45,8 +45,7 @@ import org.alfresco.error.AlfrescoRuntimeException;
 
 public class SendRetryTemplateFactoryTest
 {
-    private final RetryTemplate template = SendRetryTemplateFactory.create(-1, 1000, 60_000, 2);
-    private final RetryPolicy policy = template.getRetryPolicy();
+    private final RetryPolicy policy = SendRetryTemplateFactory.create(-1, 1000, 60_000, 2).getRetryPolicy();
 
     @Test
     public void onlyJmsErrorsAreRetried()
@@ -54,6 +53,13 @@ public class SendRetryTemplateFactoryTest
         assertTrue(policy.shouldRetry(new UncategorizedJmsException("Broker down in a test")));
         assertFalse(policy.shouldRetry(new IllegalStateException("Not a JMS error")));
         assertFalse(policy.shouldRetry(new EventSenderStoppedException()));
+    }
+
+    @Test
+    public void jmsErrorsThatFailTheSameWayOnEveryAttemptAreNotRetried()
+    {
+        assertFalse(policy.shouldRetry(new MessageFormatException(new jakarta.jms.MessageFormatException("A property type JMS has not got"))));
+        assertFalse(policy.shouldRetry(new InvalidDestinationException(new jakarta.jms.InvalidDestinationException("A deleted temporary queue"))));
     }
 
     @Test
@@ -83,52 +89,53 @@ public class SendRetryTemplateFactoryTest
     @Test
     public void sendGivesUpAfterTheConfiguredNumberOfRetries()
     {
-        AtomicInteger attempts = new AtomicInteger();
-
-        assertThrows(RetryException.class, () -> SendRetryTemplateFactory.create(2, 1, 1, 1).execute(failingSend(attempts)));
-
-        assertEquals("first attempt and 2 retries", 3, attempts.get());
+        assertEquals("first attempt and 2 retries", 3, attemptsOfASendThatAlwaysFails(SendRetryTemplateFactory.create(2, 1, 1, 1)));
     }
 
     @Test
     public void zeroMeansOneAttempt()
     {
-        AtomicInteger attempts = new AtomicInteger();
+        assertEquals(1, attemptsOfASendThatAlwaysFails(SendRetryTemplateFactory.create(0, 1, 1, 1)));
+    }
 
-        assertThrows(RetryException.class, () -> SendRetryTemplateFactory.create(0, 1, 1, 1).execute(failingSend(attempts)));
+    @Test
+    public void zeroDelayRetriesAtOnce()
+    {
+        BackOffExecution waits = SendRetryTemplateFactory.create(3, 0, 60_000, 2).getRetryPolicy().getBackOff().start();
 
-        assertEquals(1, attempts.get());
+        assertEquals(0, waits.nextBackOff());
+        assertEquals(0, waits.nextBackOff());
+        assertEquals(0, waits.nextBackOff());
+        assertEquals(BackOffExecution.STOP, waits.nextBackOff());
+        assertEquals("first attempt and 3 retries", 4, attemptsOfASendThatAlwaysFails(SendRetryTemplateFactory.create(3, 0, 1, 1)));
     }
 
     @Test
     public void invalidValuesStopStartupNamingTheProperty()
     {
-        assertRejected("messaging.send.retry.maxAttempts", () -> SendRetryTemplateFactory.create(-2, 1000, 60_000, 2));
-        assertRejected("messaging.send.retry.initialDelay", () -> SendRetryTemplateFactory.create(-1, 0, 60_000, 2));
+        assertRejected("messaging.send.retry.maxRetries", () -> SendRetryTemplateFactory.create(-2, 1000, 60_000, 2));
+        assertRejected("messaging.send.retry.delay", () -> SendRetryTemplateFactory.create(-1, -1, 60_000, 2));
         assertRejected("messaging.send.retry.maxDelay", () -> SendRetryTemplateFactory.create(-1, 1000, 999, 2));
+        assertRejected("messaging.send.retry.maxDelay", () -> SendRetryTemplateFactory.create(-1, 0, 0, 2));
         assertRejected("messaging.send.retry.backoffMultiplier", () -> SendRetryTemplateFactory.create(-1, 1000, 60_000, 0.5));
     }
 
     @Test
     public void singleAttemptTemplateNeverRetries()
     {
-        RetryPolicy singleAttempt = SendRetryTemplateFactory.createSingleAttempt().getRetryPolicy();
-
-        assertEquals(BackOffExecution.STOP, singleAttempt.getBackOff().start().nextBackOff());
+        assertEquals(BackOffExecution.STOP, SendRetryTemplateFactory.createSingleAttempt().getRetryPolicy().getBackOff().start().nextBackOff());
     }
 
-    @Test
-    public void failedAttemptsAreLogged()
+    private static int attemptsOfASendThatAlwaysFails(SendRetryTemplate template)
     {
-        assertTrue(template.getRetryListener() instanceof SendRetryLogger);
-    }
+        AtomicInteger attempts = new AtomicInteger();
 
-    private static Retryable<Void> failingSend(AtomicInteger attempts)
-    {
-        return () -> {
+        assertThrows(UncategorizedJmsException.class, () -> template.execute(new ActiveMQQueue("queue"), () -> {
             attempts.incrementAndGet();
             throw new UncategorizedJmsException("Broker down in a test");
-        };
+        }));
+
+        return attempts.get();
     }
 
     private static void assertRejected(String property, Runnable create)

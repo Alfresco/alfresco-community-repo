@@ -29,10 +29,11 @@ import java.util.Collection;
 
 import org.junit.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.core.retry.RetryTemplate;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.util.backoff.BackOffExecution;
+
+import org.alfresco.messaging.SendRetryTemplate;
 
 @TestPropertySource(properties = {"repo.event2.queue.skip=true"})
 public class DirectEventGeneratorTest extends EventGeneratorTest
@@ -61,7 +62,7 @@ public class DirectEventGeneratorTest extends EventGeneratorTest
     public void testIfDirectSenderSendsOnce()
     {
         Object sender = ReflectionTestUtils.getField(((DirectEventSender) eventSender).event2MessageProducer, "sender");
-        RetryTemplate retryTemplate = (RetryTemplate) ReflectionTestUtils.getField(sender, "retryTemplate");
+        SendRetryTemplate retryTemplate = (SendRetryTemplate) ReflectionTestUtils.getField(sender, "retryTemplate");
 
         assertEquals(BackOffExecution.STOP, retryTemplate.getRetryPolicy().getBackOff().start().nextBackOff());
     }

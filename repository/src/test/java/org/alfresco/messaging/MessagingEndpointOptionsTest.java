@@ -36,13 +36,13 @@ import java.util.Properties;
 import org.junit.After;
 import org.junit.Test;
 import org.junit.experimental.categories.Category;
-import org.springframework.beans.factory.BeanCreationException;
 import org.springframework.context.support.GenericXmlApplicationContext;
 
+import org.alfresco.repo.management.subsystems.ChildApplicationContextFactory;
 import org.alfresco.util.testing.category.NeverRunsTests;
 
 /**
- * Options on the endpoint properties, with the messaging beans wired as in production: the consumer counts Camel accepted are applied, and any other option stops the repository at startup.
+ * Options on the endpoint properties, with the messaging beans wired as in production: the consumer counts Camel accepted are applied, and any other option on a consumer endpoint fails the Messaging subsystem at startup, as on master, while the repository runs.
  */
 @Category(NeverRunsTests.class)
 public class MessagingEndpointOptionsTest
@@ -76,18 +76,19 @@ public class MessagingEndpointOptionsTest
     }
 
     @Test
-    public void anUnsupportedOptionOnAConsumerEndpointStopsTheRepositoryAtStartup()
+    public void anUnsupportedOptionOnAConsumerEndpointFailsOnlyTheMessagingSubsystem()
     {
-        BeanCreationException failure = assertThrows(BeanCreationException.class,
-                () -> repository("acs.repo.transform.request.endpoint", "jms:acs-repo-transform-request-test?concurrentConsumer=3"));
+        GenericXmlApplicationContext repository = repository("acs.repo.transform.request.endpoint", "jms:acs-repo-transform-request-test?concurrentConsumer=3");
 
+        assertTrue("the repository runs", repository.isActive());
+        ChildApplicationContextFactory messaging = repository.getBean("Messaging", ChildApplicationContextFactory.class);
+        RuntimeException failure = assertThrows(RuntimeException.class, messaging::getApplicationContext);
         Throwable cause = failure;
         while (cause != null && !(cause instanceof IllegalArgumentException))
         {
             cause = cause.getCause();
         }
-        assertTrue(String.valueOf(failure), cause != null && cause.getMessage().startsWith("acs.repo.transform.request.endpoint: "));
-        assertTrue(cause.getMessage(), cause.getMessage().contains("'concurrentConsumer=3'"));
+        assertTrue(String.valueOf(failure), cause != null && cause.getMessage().contains("'concurrentConsumer=3'"));
     }
 
     private GenericXmlApplicationContext repository(String property, String endpoint)

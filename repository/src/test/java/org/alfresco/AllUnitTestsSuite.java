@@ -293,7 +293,6 @@ import org.alfresco.util.testing.category.NonBuildTests;
         org.alfresco.messaging.EventMessageTest.class,
         org.alfresco.messaging.EventMessageFactoryTest.class,
         org.alfresco.messaging.JmsDestinationsTest.class,
-        org.alfresco.messaging.MessagingEndpointCheckTest.class,
         org.alfresco.messaging.NoObjectMessageConverterTest.class,
         org.alfresco.messaging.SendRetryLoggerTest.class,
         org.alfresco.messaging.SendRetryTemplateFactoryTest.class,

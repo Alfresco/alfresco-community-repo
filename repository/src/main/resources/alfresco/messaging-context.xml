@@ -8,17 +8,6 @@
         </property>
     </bean>
 
-    <!-- Checks the endpoints the Messaging subsystem listens to, so that a value it cannot use stops the repository at startup
-         instead of only the subsystem -->
-    <bean id="messagingEndpointCheck" class="org.alfresco.messaging.MessagingEndpointCheck">
-        <constructor-arg>
-            <map>
-                <entry key="acs.repo.rendition.events.endpoint" value="${acs.repo.rendition.events.endpoint}" />
-                <entry key="acs.repo.transform.request.endpoint" value="${acs.repo.transform.request.endpoint}" />
-            </map>
-        </constructor-arg>
-    </bean>
-
     <!-- Import the JMS template from the subsystem -->
     <bean id="messagingJmsOperations"
         class="org.alfresco.repo.management.subsystems.SubsystemProxyFactory">

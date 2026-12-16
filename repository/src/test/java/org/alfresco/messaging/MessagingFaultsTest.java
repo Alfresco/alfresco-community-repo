@@ -126,26 +126,30 @@ public class MessagingFaultsTest
         assertEquals("event2 event", receiveText(event2Queue));
     }
 
-    @Test
+    @Test(timeout = TIMEOUT_MS)
     public void rawEventWhoseCommitTheBrokerRejectsIsResent() throws Exception
     {
-        broker.start(new FailFirstCommit(queue, false));
+        var failFirstCommit = new FailFirstCommit(queue, false);
+        broker.start(failFirstCommit);
         GenericXmlApplicationContext context = context(failoverUrl);
 
         inTransaction(context, () -> rawEventProducer(context).send("jms:" + queue, "raw event"));
 
+        assertTrue("The broker did not reject a commit", failFirstCommit.failed());
         assertEquals("raw event", receiveText(queue));
     }
 
     /** The loss MNT-25976 measured: the failover transport reconnects, then rolls back the transaction whose commit was in flight. */
-    @Test
+    @Test(timeout = TIMEOUT_MS)
     public void rawEventWhoseCommitIsCutOffIsResent() throws Exception
     {
-        broker.start(new FailFirstCommit(queue, true));
+        var failFirstCommit = new FailFirstCommit(queue, true);
+        broker.start(failFirstCommit);
         GenericXmlApplicationContext context = context(failoverUrl);
 
         inTransaction(context, () -> rawEventProducer(context).send("jms:" + queue, "raw event"));
 
+        assertTrue("The broker did not cut off a commit", failFirstCommit.failed());
         assertEquals("raw event", receiveText(queue));
     }
 
@@ -295,6 +299,11 @@ public class MessagingFaultsTest
                 transactions.add(message.getTransactionId());
             }
             super.send(producerExchange, message);
+        }
+
+        boolean failed()
+        {
+            return failed.get();
         }
 
         @Override

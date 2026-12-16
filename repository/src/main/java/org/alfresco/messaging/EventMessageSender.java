@@ -65,6 +65,8 @@ public class EventMessageSender
      * @throws AlfrescoRuntimeException
      *             if the message was not sent; the cause is the last failure, or an {@link EventSenderStoppedException}
      */
+    // The RetryException holds every earlier failure as suppressed; as the cause it would log one stack trace per attempt
+    @SuppressWarnings("PMD.PreserveStackTrace")
     public void send(EventMessage message)
     {
         try

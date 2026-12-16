@@ -247,6 +247,7 @@ public class MessagingFaultsTest
 
         FailFirstCommit(String queue, boolean cutConnection)
         {
+            super();
             this.queue = queue;
             this.cutConnection = cutConnection;
         }

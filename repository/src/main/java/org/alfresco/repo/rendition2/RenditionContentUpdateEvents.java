@@ -68,7 +68,7 @@ public class RenditionContentUpdateEvents implements OnContentUpdatePolicy
 
     public void bind()
     {
-        behaviour = policyComponent.bindClassBehaviour(OnContentUpdatePolicy.QNAME, RenditionModel.ASPECT_RENDITIONED,
+        behaviour = policyComponent.bindClassBehaviour(QNAME, RenditionModel.ASPECT_RENDITIONED,
                 new JavaBehaviour(this, "onContentUpdate", NotificationFrequency.EVERY_EVENT));
     }
 

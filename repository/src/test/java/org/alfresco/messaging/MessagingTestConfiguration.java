@@ -82,15 +82,21 @@ public class MessagingTestConfiguration
 
             @Override
             protected void doBegin(Object transaction, TransactionDefinition definition)
-            {}
+            {
+                // no resources to begin
+            }
 
             @Override
             protected void doCommit(DefaultTransactionStatus status)
-            {}
+            {
+                // no resources to commit
+            }
 
             @Override
             protected void doRollback(DefaultTransactionStatus status)
-            {}
+            {
+                // no resources to roll back
+            }
         });
     }
 }

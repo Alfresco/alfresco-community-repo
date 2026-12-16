@@ -62,6 +62,7 @@ public class TransactionAwareEventProducer extends AbstractEventProducer
      */
     public TransactionAwareEventProducer(EventMessageFactory messageFactory, EventMessageSender sender, Executor committedSendExecutor)
     {
+        super();
         this.messageFactory = Objects.requireNonNull(messageFactory, "messageFactory");
         this.sender = Objects.requireNonNull(sender, "sender");
         this.committedSendExecutor = Objects.requireNonNull(committedSendExecutor, "committedSendExecutor");

@@ -26,9 +26,12 @@
 package org.alfresco.repo.rendition2;
 
 import java.io.IOException;
+import java.io.Serializable;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -67,7 +70,6 @@ import org.alfresco.service.cmr.repository.StoreRef;
 import org.alfresco.service.namespace.QName;
 import org.alfresco.util.BaseSpringTest;
 import org.alfresco.util.GUID;
-import org.alfresco.util.PropertyMap;
 
 /**
  * {@link RenditionContentUpdateEvents} with the repository context and the Messaging subsystem that binds it.
@@ -151,28 +153,30 @@ public class RenditionContentUpdateEventsIntegrationTest extends BaseSpringTest
         NodeRef otherNode = retryingTransactionHelper.doInTransaction(this::createRenditionedContentNode);
         extension.slowFor(slowNode);
         BehaviourDefinition<ClassBehaviourBinding> binding = policyComponent.bindClassBehaviour(OnContentUpdatePolicy.QNAME, ContentModel.TYPE_CONTENT, behaviour);
-        ExecutorService firstUser = Executors.newSingleThreadExecutor();
-        try
+        // close() waits for the slow update, which the inner finally releases first
+        try (ExecutorService firstUser = Executors.newSingleThreadExecutor())
         {
-            Future<List<EventMessage>> slowUpdate = firstUser.submit(() -> AuthenticationUtil.runAsSystem(() -> updateContent(slowNode)));
-            assertTrue("The extension was not called", extension.awaitSlowCall());
+            try
+            {
+                Future<List<EventMessage>> slowUpdate = firstUser.submit(() -> AuthenticationUtil.runAsSystem(() -> updateContent(slowNode)));
+                assertTrue("The extension was not called", extension.awaitSlowCall());
 
-            long start = System.nanoTime();
-            List<EventMessage> otherUpdate = updateContent(otherNode);
-            long otherUpdateMillis = (System.nanoTime() - start) / 1_000_000;
+                long start = System.nanoTime();
+                List<EventMessage> otherUpdate = updateContent(otherNode);
+                long otherUpdateMillis = (System.nanoTime() - start) / 1_000_000;
 
-            assertTrue("The other update took " + otherUpdateMillis + " ms", otherUpdateMillis < 10_000);
-            assertFalse("The slow update ended before the extension was done", slowUpdate.isDone());
-            assertEquals(List.of(otherNode.toString()), renditionEventNodes(otherUpdate));
+                assertTrue("The other update took " + otherUpdateMillis + " ms", otherUpdateMillis < 10_000);
+                assertFalse("The slow update ended before the extension was done", slowUpdate.isDone());
+                assertEquals(List.of(otherNode.toString()), renditionEventNodes(otherUpdate));
 
-            extension.release();
-            assertEquals(List.of(slowNode.toString()), renditionEventNodes(slowUpdate.get(TIMEOUT_SECONDS, TimeUnit.SECONDS)));
-        }
-        finally
-        {
-            extension.release();
-            firstUser.shutdownNow();
-            policyComponent.removeClassDefinition(binding);
+                extension.release();
+                assertEquals(List.of(slowNode.toString()), renditionEventNodes(slowUpdate.get(TIMEOUT_SECONDS, TimeUnit.SECONDS)));
+            }
+            finally
+            {
+                extension.release();
+                policyComponent.removeClassDefinition(binding);
+            }
         }
     }
 
@@ -204,7 +208,7 @@ public class RenditionContentUpdateEventsIntegrationTest extends BaseSpringTest
         {
             storeRef = nodeService.createStore(storeRef.getProtocol(), storeRef.getIdentifier());
         }
-        PropertyMap properties = new PropertyMap();
+        Map<QName, Serializable> properties = new HashMap<>();
         properties.put(ContentModel.PROP_CONTENT, new ContentData(null, "text/plain", 0L, "UTF-8", Locale.ENGLISH));
         NodeRef nodeRef = nodeService.createNode(nodeService.getRootNode(storeRef), ContentModel.ASSOC_CHILDREN, QName.createQName(TEST_NAMESPACE, GUID.generate()),
                 ContentModel.TYPE_CONTENT, properties).getChildRef();

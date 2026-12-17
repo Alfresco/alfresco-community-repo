@@ -45,12 +45,21 @@ public class DirectEventSender implements EventSender
         this.event2MessageProducer = event2MessageProducer;
     }
 
+    /**
+     * Sends the event with the headers that can be read from the event itself, see {@link Event2Message#of(RepoEvent)}.
+     */
     @Override
     public void accept(Callable<Optional<RepoEvent<?>>> eventProducer)
     {
+        acceptMessage(() -> eventProducer.call().map(Event2Message::of));
+    }
+
+    @Override
+    public void acceptMessage(Callable<Optional<Event2Message>> messageProducer)
+    {
         try
         {
-            eventProducer.call().ifPresent(event -> event2MessageProducer.send(event));
+            messageProducer.call().ifPresent(this::send);
         }
         catch (RuntimeException e)
         {
@@ -60,5 +69,13 @@ public class DirectEventSender implements EventSender
         {
             throw new AlfrescoRuntimeException("Unexpected error while executing maker function for repository event", e);
         }
+    }
+
+    /**
+     * Sends the event and its headers to the event2 topic.
+     */
+    protected void send(Event2Message message)
+    {
+        event2MessageProducer.send(message);
     }
 }

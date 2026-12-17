@@ -106,10 +106,6 @@ public class EventBehaviourTest extends BaseSpringTest
     @After
     public void tearDown() throws Exception
     {
-        if (client != null)
-        {
-            client.close();
-        }
         try
         {
             authenticationComponent.clearCurrentSecurityContext();
@@ -117,6 +113,10 @@ public class EventBehaviourTest extends BaseSpringTest
         catch (Throwable e)
         {
             // ignore
+        }
+        if (client != null)
+        {
+            client.close();
         }
     }
 

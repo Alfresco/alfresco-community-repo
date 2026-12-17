@@ -37,6 +37,7 @@ import static org.mockito.Mockito.verify;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -91,6 +92,7 @@ public class MessagingFaultsTest
     private final String event2Queue = queue + ".event2";
     private final ExecutorService senders = Executors.newCachedThreadPool();
     private final List<GenericXmlApplicationContext> contexts = new ArrayList<>();
+    private volatile Thread sender;
 
     @After
     public void tearDown() throws Exception
@@ -104,9 +106,9 @@ public class MessagingFaultsTest
     public void rawEventSentWhileTheBrokerIsDownIsDeliveredOnceItIsBack() throws Exception
     {
         GenericXmlApplicationContext context = context(plainUrl);
-        Future<?> send = senders.submit(() -> inTransaction(context, () -> rawEventProducer(context).send("jms:" + queue, "raw event")));
+        Future<?> send = sendInBackground(() -> inTransaction(context, () -> rawEventProducer(context).send("jms:" + queue, "raw event")));
 
-        Thread.sleep(OUTAGE_MS);
+        awaitRetry();
         broker.start();
 
         send.get(TIMEOUT_MS, MILLISECONDS);
@@ -117,9 +119,9 @@ public class MessagingFaultsTest
     public void event2EventSentWhileTheBrokerIsDownIsDeliveredOnceItIsBack() throws Exception
     {
         GenericXmlApplicationContext context = context(plainUrl);
-        Future<?> send = senders.submit(() -> event2Producer(context).send("event2 event"));
+        Future<?> send = sendInBackground(() -> event2Producer(context).send("event2 event"));
 
-        Thread.sleep(OUTAGE_MS);
+        awaitRetry();
         broker.start();
 
         send.get(TIMEOUT_MS, MILLISECONDS);
@@ -158,8 +160,8 @@ public class MessagingFaultsTest
     {
         GenericXmlApplicationContext context = context(plainUrl);
         Event2MessageProducer producer = event2Producer(context);
-        Future<?> send = senders.submit(() -> producer.send("event2 event"));
-        Thread.sleep(OUTAGE_MS);
+        Future<?> send = sendInBackground(() -> producer.send("event2 event"));
+        awaitRetry();
 
         context.close();
 
@@ -264,6 +266,26 @@ public class MessagingFaultsTest
     private static void inTransaction(GenericXmlApplicationContext context, Runnable work)
     {
         context.getBean(TransactionTemplate.class).executeWithoutResult(status -> work.run());
+    }
+
+    private Future<?> sendInBackground(Runnable send)
+    {
+        return senders.submit(() -> {
+            sender = Thread.currentThread();
+            send.run();
+        });
+    }
+
+    /** Waits until the background send has failed an attempt and waits to retry, so the outage really reached it. */
+    private void awaitRetry() throws InterruptedException
+    {
+        long deadline = System.currentTimeMillis() + TIMEOUT_MS;
+        while (sender == null || Arrays.stream(sender.getStackTrace())
+                .noneMatch(frame -> SendRetryTemplate.class.getName().equals(frame.getClassName()) && "waitToRetry".equals(frame.getMethodName())))
+        {
+            assertTrue("The send did not fail and wait to retry", System.currentTimeMillis() < deadline);
+            Thread.sleep(10);
+        }
     }
 
     private String receiveText(String queueName) throws Exception

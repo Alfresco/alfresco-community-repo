@@ -38,17 +38,16 @@ import org.apache.activemq.command.ActiveMQTopic;
 /**
  * Resolves the messaging endpoints the repository is configured with, such as {@code amqp:topic:alfresco.repo.event2} or {@code jms:acs-repo-rendition-events?jmsMessageType=Text}, to ActiveMQ destinations.
  * <p>
- * An endpoint is an optional {@code jms:}, {@code activemq:} or {@code amqp:} prefix, an optional {@code queue:} or {@code topic:}, the destination name and optional options. A destination without {@code topic:} is a queue. Unknown options are rejected rather than ignored, because they could have changed how messages were sent.
+ * An endpoint is an optional {@code jms:}, {@code activemq:} or {@code amqp:} prefix, an optional {@code queue:} or {@code topic:}, the destination name and optional options. A destination without {@code topic:} is a queue. Slashes after a prefix are ignored, as Camel did, so {@code jms://name} and {@code jms:queue://name} name the same queue. Unknown options are rejected rather than ignored, because they could have changed how messages were sent.
  * <p>
  * The options are {@code jmsMessageType=Text} and {@code preserveMessageQos=true}, which describe what the repository does anyway, and Camel's {@code concurrentConsumers} and {@code maxConcurrentConsumers}, which set the number of consumers of an endpoint the repository listens to.
  */
 public final class JmsDestinations
 {
-    private static final Pattern ENDPOINT = Pattern.compile("^(?:(?:jms|activemq|amqp):)?(?:(queue|topic):)?([^:?/][^:?]*)(?:\\?(.*))?$");
+    private static final Pattern ENDPOINT = Pattern.compile("^(?:(?:jms|activemq|amqp):(?://)?)?(?:(queue|topic):/*)?([^:?/][^:?]*)(?:\\?(.*))?$");
     private static final Set<String> SUPPORTED_OPTIONS = Set.of("jmsMessageType=Text", "preserveMessageQos=true");
     private static final String CONCURRENT_CONSUMERS = "concurrentConsumers";
     private static final String MAX_CONCURRENT_CONSUMERS = "maxConcurrentConsumers";
-    private static final String QUALIFIED_QUEUE_PREFIX = "queue://";
 
     private JmsDestinations()
     {}
@@ -118,14 +117,14 @@ public final class JmsDestinations
     }
 
     /**
-     * Resolves a reply queue named in a received message, in a form {@link #resolve(String)} accepts or as ActiveMQ's {@code queue://name}. Such a name is not trusted, so only a single queue without options is accepted: ActiveMQ reads a comma as a list of destinations, which could include a topic.
+     * Resolves a reply queue named in a received message, in a form {@link #resolve(String)} accepts, such as ActiveMQ's {@code queue://name}. Such a name is not trusted, so only a single queue without options is accepted: ActiveMQ reads a comma as a list of destinations, which could include a topic.
      *
      * @throws IllegalArgumentException
      *             if the name is not a single queue
      */
     public static ActiveMQQueue resolveReplyQueue(String name)
     {
-        Matcher matcher = match(name != null && name.startsWith(QUALIFIED_QUEUE_PREFIX) ? name.substring(QUALIFIED_QUEUE_PREFIX.length()) : name);
+        Matcher matcher = match(name);
         if ("topic".equals(matcher.group(1)) || matcher.group(3) != null || matcher.group(2).contains(","))
         {
             throw unsupported(name, "a reply queue must name a single queue without options");

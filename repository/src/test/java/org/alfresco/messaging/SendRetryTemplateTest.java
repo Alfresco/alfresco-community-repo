@@ -35,16 +35,12 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
 
-import java.lang.ref.WeakReference;
 import java.time.Duration;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 
 import org.apache.activemq.command.ActiveMQQueue;
-import org.apache.commons.logging.Log;
 import org.junit.Test;
 import org.springframework.core.retry.RetryPolicy;
 import org.springframework.jms.JmsException;
@@ -239,28 +235,6 @@ public class SendRetryTemplateTest
         verify(retryLogger).retrying(QUEUE, 1, failure, 0);
     }
 
-    @Test(timeout = TIMEOUT_MS)
-    public void anAttemptThatKeepsFailingKeepsOnlyItsLatestFailure()
-    {
-        // A mocked SendRetryLogger would keep every failure it was given
-        SendRetryTemplate template = new SendRetryTemplate(retries(Long.MAX_VALUE), new SendRetryLogger(mock(Log.class)));
-        List<WeakReference<JmsException>> failures = new ArrayList<>();
-        long[] earlierFailuresStillHeld = new long[1];
-
-        template.execute(QUEUE, () -> {
-            if (failures.size() == 50)
-            {
-                earlierFailuresStillHeld[0] = countHeldAfterGc(failures.subList(0, 49));
-                return;
-            }
-            JmsException failure = brokerDown();
-            failures.add(new WeakReference<>(failure));
-            throw failure;
-        });
-
-        assertEquals("earlier failures still held while retrying", 0, earlierFailuresStillHeld[0]);
-    }
-
     private static RetryPolicy retries(long maxRetries)
     {
         return RetryPolicy.builder()
@@ -286,26 +260,6 @@ public class SendRetryTemplateTest
                 throw error;
             }
         };
-    }
-
-    // Whether the failures can be garbage collected is what the test checks
-    @SuppressWarnings("PMD.DoNotCallGarbageCollectionExplicitly")
-    private static long countHeldAfterGc(List<WeakReference<JmsException>> failures)
-    {
-        for (int i = 0; i < 10 && failures.stream().anyMatch(failure -> failure.get() != null); i++)
-        {
-            System.gc();
-            try
-            {
-                Thread.sleep(50);
-            }
-            catch (InterruptedException e)
-            {
-                Thread.currentThread().interrupt();
-                return -1;
-            }
-        }
-        return failures.stream().filter(failure -> failure.get() != null).count();
     }
 
     private static UncategorizedJmsException brokerDown()

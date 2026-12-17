@@ -53,6 +53,25 @@ public class JmsDestinationsTest
         assertEquals(new ActiveMQQueue("q"), JmsDestinations.resolve("jms:q?jmsMessageType=Text&concurrentConsumers=2&maxConcurrentConsumers=5"));
     }
 
+    @Test
+    public void slashesAfterAPrefixAreIgnoredAsInCamel()
+    {
+        assertEquals(new ActiveMQQueue("my-queue"), JmsDestinations.resolve("jms://my-queue"));
+        assertEquals(new ActiveMQQueue("my-queue"), JmsDestinations.resolve("jms:queue://my-queue"));
+        assertEquals(new ActiveMQQueue("my-queue"), JmsDestinations.resolve("jms:queue:/my-queue"));
+        assertEquals(new ActiveMQQueue("my-queue"), JmsDestinations.resolve("jms://queue:my-queue"));
+        assertEquals(new ActiveMQQueue("my-queue"), JmsDestinations.resolve("jms://queue://my-queue"));
+        assertEquals(new ActiveMQQueue("my-queue"), JmsDestinations.resolve("jms://my-queue?jmsMessageType=Text"));
+        assertEquals(new ActiveMQQueue("my-queue"), JmsDestinations.resolve("activemq://my-queue"));
+        assertEquals(new ActiveMQQueue("my-queue"), JmsDestinations.resolve("amqp:queue://my-queue"));
+        assertEquals(new ActiveMQQueue("my-queue"), JmsDestinations.resolve("queue://my-queue"));
+        assertEquals(new ActiveMQTopic("my-topic"), JmsDestinations.resolve("jms:topic://my-topic"));
+        assertEquals(new ActiveMQTopic("my-topic"), JmsDestinations.resolve("amqp:topic://my-topic"));
+        assertEquals(new ActiveMQTopic("my-topic"), JmsDestinations.resolve("activemq://topic:my-topic"));
+        assertEquals(new ActiveMQTopic("my-topic"), JmsDestinations.resolve("topic://my-topic"));
+        assertEquals("2-2", JmsDestinations.concurrency("jms://my-queue?concurrentConsumers=2"));
+    }
+
     /** In the listener container's "lower-upper" form: Camel's concurrentConsumers, default 1, up to maxConcurrentConsumers. */
     @Test
     public void concurrencyComesFromTheEndpointAsInCamel()
@@ -79,7 +98,7 @@ public class JmsDestinationsTest
     @Test
     public void unsupportedEndpointsAreRejected()
     {
-        for (String endpoint : new String[]{null, "", "jms:", "jms:queue:", "mock:q", "direct:alfresco.raw.events", "queue://q", "jms:q?",
+        for (String endpoint : new String[]{null, "", "jms:", "jms://", "jms:queue:", "jms:queue://", "mock:q", "direct:alfresco.raw.events", "//q", "jms:/q", "jms:///q", "jms:q?",
                 "jms:q?jmsMessageType=Bytes", "jms:q?jmsMessageType=Text&", "jms:q?concurrentConsumer=5", "jms:q?timeToLive=5000", "jms:topic:queue:q"})
         {
             assertThrows(endpoint, IllegalArgumentException.class, () -> JmsDestinations.resolve(endpoint));
@@ -93,8 +112,10 @@ public class JmsDestinationsTest
         assertEquals(new ActiveMQQueue("reply"), JmsDestinations.resolveReplyQueue("jms:reply"));
         assertEquals(new ActiveMQQueue("reply"), JmsDestinations.resolveReplyQueue("activemq:queue:reply"));
         assertEquals(new ActiveMQQueue("reply"), JmsDestinations.resolveReplyQueue("queue://reply"));
+        assertEquals(new ActiveMQQueue("reply"), JmsDestinations.resolveReplyQueue("jms://reply"));
+        assertEquals(new ActiveMQQueue("reply"), JmsDestinations.resolveReplyQueue("jms:queue://reply"));
 
-        for (String replyQueue : new String[]{null, "", "jms:topic:reply", "reply?jmsMessageType=Text", "reply?concurrentConsumers=2", "reply,topic://alfresco.repo.event2",
+        for (String replyQueue : new String[]{null, "", "jms:topic:reply", "jms:topic://reply", "topic://reply", "reply?jmsMessageType=Text", "reply?concurrentConsumers=2", "reply,topic://alfresco.repo.event2",
                 "jms:queue:a,b", "queue://a,topic://b", "queue://", "mock:reply"})
         {
             assertThrows(replyQueue, IllegalArgumentException.class, () -> JmsDestinations.resolveReplyQueue(replyQueue));

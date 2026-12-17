@@ -31,7 +31,7 @@ import org.springframework.core.retry.RetryPolicy;
 import org.springframework.util.backoff.BackOffExecution;
 
 /**
- * Runs an attempt to send until it succeeds, waiting between attempts as a {@link RetryPolicy} says, like Spring's {@code RetryTemplate}. Unlike it, it keeps only the latest failure: {@code RetryTemplate} keeps every one until the attempts end, about 9 KB each on a request thread, so a send failing for a day could hold megabytes. {@link SendRetryLogger} logs each attempt that will be retried.
+ * Runs an attempt until it succeeds or the {@link RetryPolicy} stops retrying, waiting between attempts as its back-off says, like Spring's {@code RetryTemplate}. It keeps only the latest failure, where {@code RetryTemplate} keeps every one, so memory does not grow while a send keeps failing. {@link SendRetryLogger} logs each attempt that will be retried.
  */
 public final class SendRetryTemplate
 {

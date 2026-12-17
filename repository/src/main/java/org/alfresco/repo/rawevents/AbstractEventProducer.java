@@ -2,7 +2,7 @@
  * #%L
  * Alfresco Repository
  * %%
- * Copyright (C) 2005 - 2018 Alfresco Software Limited
+ * Copyright (C) 2005 - 2026 Alfresco Software Limited
  * %%
  * This file is part of the Alfresco software.
  * If the software was purchased under a paid Alfresco license, the terms of
@@ -32,14 +32,12 @@ import org.alfresco.messaging.JmsDestinations;
 import org.alfresco.repo.policy.EventBehaviour;
 
 /**
- * Sends events, each to the destination its caller names. A class, not an interface: {@link EventBehaviour}, which is public API, takes one, and code compiled against it calls it as a class.
+ * Abstract helper to send events to an endpoint. Each send names its endpoint, as an endpoint URI such as {@code jms:acs-repo-rendition-events} (see {@link JmsDestinations#resolve(String)}) or as a {@link Destination} with message headers.
+ * <p>
+ * A {@code String} event is sent as it is and any other event as JSON. {@link EventBehaviour} uses an event producer to send the events of a policy.
  */
 public abstract class AbstractEventProducer
 {
-    /**
-     * @param endpointUri
-     *            see {@link JmsDestinations#resolve(String)}
-     */
     public abstract void send(String endpointUri, Object event);
 
     public abstract void send(Destination destination, Object event, Map<String, Object> headers);

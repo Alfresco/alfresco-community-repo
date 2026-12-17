@@ -29,19 +29,37 @@ import java.io.Serializable;
 import jakarta.jms.JMSException;
 import jakarta.jms.ObjectMessage;
 
+import org.apache.activemq.command.ActiveMQMessage;
 import org.springframework.jms.support.converter.MessageConversionException;
 import org.springframework.jms.support.converter.SimpleMessageConverter;
+import org.springframework.util.StringUtils;
 
 /**
- * Converts received messages as {@link SimpleMessageConverter} does, but refuses an {@link ObjectMessage} without reading its payload, so a message on a queue the repository consumes cannot make it deserialize objects. The listener then fails, and ActiveMQ redelivers the message and finally moves it to its dead letter queue.
+ * Converts received messages as {@link SimpleMessageConverter} does, but refuses an {@link ObjectMessage} without reading its payload, so a message on a queue the repository consumes cannot make it deserialize objects.
  */
 public class NoObjectMessageConverter extends SimpleMessageConverter
 {
+    private static final String MESSAGE = "Refused ObjectMessage %s on %s from %s%s: ObjectMessages are not supported";
+
     @Override
     protected Serializable extractSerializableFromMessage(ObjectMessage message) throws JMSException
     {
-        throw new MessageConversionException("Refused ObjectMessage " + message.getJMSMessageID() + " on " + message.getJMSDestination()
-                + ": the repository accepts only text and bytes messages, because reading an ObjectMessage deserializes Java objects."
-                + " The broker redelivers it and then moves it to its dead letter queue. Send the message as text.");
+        var msg = MESSAGE.formatted(message.getJMSMessageID(), message.getJMSDestination(), producer(message), user(message));
+        throw new MessageConversionException(msg);
+    }
+
+    private static String producer(ObjectMessage message)
+    {
+        if (message instanceof ActiveMQMessage activeMqMessage && activeMqMessage.getProducerId() != null)
+        {
+            return "producer " + activeMqMessage.getProducerId();
+        }
+        return "an unknown producer";
+    }
+
+    private static String user(ObjectMessage message) throws JMSException
+    {
+        String user = message.getStringProperty("JMSXUserID");
+        return StringUtils.hasText(user) ? " as user " + user : "";
     }
 }

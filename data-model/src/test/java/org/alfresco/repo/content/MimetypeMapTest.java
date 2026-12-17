@@ -40,6 +40,7 @@ import java.util.Locale;
 import java.util.Map;
 
 import junit.framework.TestCase;
+import org.junit.Test;
 import org.springframework.context.ApplicationContext;
 import org.springframework.extensions.config.ConfigDeployment;
 import org.springframework.extensions.config.ConfigService;
@@ -242,6 +243,7 @@ public class MimetypeMapTest extends TestCase
         assertEquals(MimetypeMap.MIMETYPE_APPLICATION_PS, mimetypeService.guessMimetype("file.ps", reader.getContentInputStream()));
     }
 
+    @Test
     public void testTika3DetectionKeptForJsonAndNewTextTypes() throws Exception
     {
         String json = "{\"name\":\"test\",\"enabled\":true}";

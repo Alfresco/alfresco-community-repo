@@ -1068,7 +1068,7 @@ public class NodeApiTest extends AbstractSingleNetworkSiteTest
         response = post(getNodeChildrenUrl(fId), reqBody.getBody(), null, reqBody.getContentType(), 201);
         document = RestApiUtil.parseRestApiEntry(response.getJsonResponse(), Document.class);
         contentInfo = document.getContent();
-        assertEquals(MimetypeMap.MIMETYPE_TEXT_PLAIN, contentInfo.getMimeType());
+        assertEquals(MimetypeMap.MIMETYPE_JSON, contentInfo.getMimeType());
         assertEquals("UTF-8", contentInfo.getEncoding());
 
         // cleanup

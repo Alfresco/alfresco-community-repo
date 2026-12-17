@@ -40,6 +40,8 @@ import java.util.Locale;
 import java.util.Map;
 
 import junit.framework.TestCase;
+import org.junit.After;
+import org.junit.Before;
 import org.junit.Test;
 import org.springframework.context.ApplicationContext;
 import org.springframework.extensions.config.ConfigDeployment;
@@ -52,6 +54,7 @@ import org.alfresco.service.cmr.repository.ContentIOException;
 import org.alfresco.service.cmr.repository.ContentReader;
 import org.alfresco.service.cmr.repository.ContentStreamListener;
 import org.alfresco.service.cmr.repository.ContentWriter;
+import org.alfresco.service.cmr.repository.FileContentReader;
 import org.alfresco.service.cmr.repository.MimetypeService;
 import org.alfresco.util.DataModelTestApplicationContextHelper;
 
@@ -69,6 +72,7 @@ public class MimetypeMapTest extends TestCase
     private ConfigService configService;
 
     @Override
+    @Before
     public void setUp() throws Exception
     {
         mimetypeService = (MimetypeService) ctx.getBean("mimetypeService");
@@ -76,6 +80,7 @@ public class MimetypeMapTest extends TestCase
     }
 
     @Override
+    @After
     protected void tearDown() throws Exception
     {
         ((MimetypeMap) mimetypeService).setConfigService(configService);
@@ -263,6 +268,32 @@ public class MimetypeMapTest extends TestCase
     private String guess(String filename, String content)
     {
         return mimetypeService.guessMimetype(filename, new DummyContentReader(MimetypeMap.MIMETYPE_TEXT_PLAIN, content).getContentInputStream());
+    }
+
+    @Test
+    public void testGetMimetypeIfNotMatchesWithMissingBackingFile() throws Exception
+    {
+        File missingFile = File.createTempFile("MimetypeMapTest", ".txt");
+        assertTrue(missingFile.delete());
+
+        assertNull(mimetypeService.getMimetypeIfNotMatches(new MissingFileContentReader(missingFile)));
+    }
+
+    private static class MissingFileContentReader extends DummyContentReader implements FileContentReader
+    {
+        private final File file;
+
+        MissingFileContentReader(File file)
+        {
+            super(MimetypeMap.MIMETYPE_TEXT_PLAIN);
+            this.file = file;
+        }
+
+        @Override
+        public File getFile()
+        {
+            return file;
+        }
     }
 
     public void testDuplicates() throws Exception

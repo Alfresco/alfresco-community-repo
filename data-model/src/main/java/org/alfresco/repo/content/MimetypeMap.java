@@ -25,7 +25,6 @@
  */
 package org.alfresco.repo.content;
 
-import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
@@ -884,11 +883,6 @@ public class MimetypeMap implements MimetypeService
                     try
                     {
                         inp = TikaInputStream.get(((FileContentReader) reader).getFile());
-                    }
-                    catch (FileNotFoundException e)
-                    {
-                        logger.warn("No backing file found for ContentReader " + e);
-                        return null;
                     }
                     catch (IOException e)
                     {

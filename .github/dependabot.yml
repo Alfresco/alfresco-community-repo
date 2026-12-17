@@ -1,10 +1,4 @@
 version: 2
-registries:
-  maven-repository-artifacts-alfresco-com-nexus-content-groups-int:
-    type: maven-repository
-    url: https://artifacts.alfresco.com/nexus/content/groups/internal
-    username: ${{secrets.NEXUS_USERNAME}}
-    password: ${{secrets.NEXUS_PASSWORD}}
 updates:
 - package-ecosystem: maven
   directory: "/"
@@ -44,8 +38,6 @@ updates:
   - dependency-name: org.freemarker:freemarker
     versions:
     - "> 2.3.31-alfresco-patched"
-  registries:
-  - maven-repository-artifacts-alfresco-com-nexus-content-groups-int
 - package-ecosystem: "docker"
   directory: "packaging/docker-alfresco/"
   schedule:

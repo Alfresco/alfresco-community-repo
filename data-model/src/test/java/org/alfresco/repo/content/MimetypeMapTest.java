@@ -242,6 +242,27 @@ public class MimetypeMapTest extends TestCase
         assertEquals(MimetypeMap.MIMETYPE_APPLICATION_PS, mimetypeService.guessMimetype("file.ps", reader.getContentInputStream()));
     }
 
+    public void testTika3DetectionKeptForJsonAndNewTextTypes() throws Exception
+    {
+        String json = "{\"name\":\"test\",\"enabled\":true}";
+        String jsonLines = "{\"a\":1}\n{\"a\":2}\n";
+
+        assertEquals(MimetypeMap.MIMETYPE_JSON, guess("file.json", json));
+        assertEquals(MimetypeMap.MIMETYPE_TEXT_PLAIN, guess("file.txt", json));
+        assertEquals(MimetypeMap.MIMETYPE_TEXT_PLAIN, guess(null, json));
+        assertEquals(MimetypeMap.MIMETYPE_TEXT_PLAIN, guess("file.txt", jsonLines));
+        assertEquals(MimetypeMap.MIMETYPE_TEXT_PLAIN, guess("file.jsonl", jsonLines));
+        assertEquals(MimetypeMap.MIMETYPE_TEXT_PLAIN, guess("file.ndjson", jsonLines));
+        assertEquals(MimetypeMap.MIMETYPE_TEXT_PLAIN, guess("file.ipynb", json));
+        assertEquals(MimetypeMap.MIMETYPE_TEXT_PLAIN, guess("file.ggp", json));
+        assertEquals(MimetypeMap.MIMETYPE_TEXT_PLAIN, guess("file.fec", "JournalCode|JournalLib|EcritureNum\n"));
+    }
+
+    private String guess(String filename, String content)
+    {
+        return mimetypeService.guessMimetype(filename, new DummyContentReader(MimetypeMap.MIMETYPE_TEXT_PLAIN, content).getContentInputStream());
+    }
+
     public void testDuplicates() throws Exception
     {
         setConfigService(

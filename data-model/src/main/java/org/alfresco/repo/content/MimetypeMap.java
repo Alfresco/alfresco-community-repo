@@ -43,8 +43,10 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
+import org.apache.tika.config.ServiceLoader;
 import org.apache.tika.detect.DefaultDetector;
 import org.apache.tika.detect.Detector;
+import org.apache.tika.detect.json.JsonDetector;
 import org.apache.tika.io.TikaInputStream;
 import org.apache.tika.metadata.Metadata;
 import org.apache.tika.metadata.TikaCoreProperties;
@@ -350,6 +352,13 @@ public class MimetypeMap implements MimetypeService
 
     private static final Log logger = LogFactory.getLog(MimetypeMap.class);
 
+    // Text types added in Tika 4 that Alfresco and the T-Engines don't know. Tika 3 detected these files as text/plain.
+    private static final Set<String> TIKA4_TEXT_TYPES = Set.of(
+            "application/x-ndjson",
+            "application/x-ipynb+json",
+            "application/vnd.geogebra.pinboard",
+            "application/x-fec");
+
     private ConfigService configService;
 
     private ContentCharsetFinder contentCharsetFinder;
@@ -630,7 +639,8 @@ public class MimetypeMap implements MimetypeService
         // We can then be sure we only have the one, so it's quick (ALF-10813)
         MimeTypes mimeTypes = MimeTypes.getDefaultMimeTypes();
         mediaTypeRegistry = mimeTypes.getMediaTypeRegistry();
-        detector = new DefaultDetector(mimeTypes);
+        // The Tika 4 JsonDetector detects JSON from the content, whatever the file extension. Exclude it to keep the Tika 3 behaviour.
+        detector = new DefaultDetector(mimeTypes, new ServiceLoader(), List.of(JsonDetector.class));
 
         // Work out the mappings - only runs once and straight away if cronExpression is null
         configScheduler.run(true, logger, cronExpression, initialAndOnErrorCronExpression);
@@ -944,6 +954,7 @@ public class MimetypeMap implements MimetypeService
         {
             type = detector.detect(inp, metadata, new ParseContext());
             type = typeBasedOnDetectedTypeAndExtension(type, filename);
+            type = tika3TextType(type);
             logger.debug(input + " detected by Tika as being " + type.toString());
         }
         catch (Exception e)
@@ -966,6 +977,11 @@ public class MimetypeMap implements MimetypeService
             }
         }
         return type;
+    }
+
+    private static MediaType tika3TextType(MediaType type)
+    {
+        return type != null && TIKA4_TEXT_TYPES.contains(type.getBaseType().toString()) ? MediaType.TEXT_PLAIN : type;
     }
 
     // We have a problem with .ai files, as Tika detects them as .pdf, but if we can use the filename

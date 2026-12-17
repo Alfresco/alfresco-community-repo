@@ -72,6 +72,7 @@
         <property name="namespaceService" ref="namespaceService"/>
         <property name="permissionService" ref="permissionService"/>
         <property name="propertyMapper" ref="event2PropertyMapper"/>
+        <property name="filteringEnabled" value="${repo.event2.filter.enabled}"/>
     </bean>
 
     <bean id="baseEventSender" abstract="true">

@@ -65,7 +65,8 @@ import org.alfresco.service.namespace.QName;
  * <ul>
  * <li>by default, events matching the {@code repo.event2.filter.nodeTypes}, {@code childAssocTypes} or {@code users} settings are sent with {@code alfresco_legacyFilterMatch=true};</li>
  * <li>listeners using the selector {@link #LEGACY_FILTERED_EVENTS_EXCLUDED} (like the other event2 tests) don't receive them;</li>
- * <li>with filtering enabled, these events are not sent at all (ACS 26.x behaviour).</li>
+ * <li>with filtering enabled, these events are not sent at all (ACS 26.x behaviour);</li>
+ * <li>by default, aspects and properties are not removed from the event (the base class turns this on for the other tests).</li>
  * </ul>
  * Uses its own listener without a selector, to see every message and its headers.
  */
@@ -149,7 +150,7 @@ public class LegacyFilterRepoEventIT extends AbstractContextAwareRepoEvent
         assertEquals(",cm:content,cm:cmobject,sys:base,", headers.get(Event2MessageHeaders.NODE_TYPE_HIERARCHY));
         assertEquals(AuthenticationUtil.getAdminUserName(), headers.get(Event2MessageHeaders.USER));
 
-        // the aspects header has all aspects, also the sys:* ones that are still removed from the event itself
+        // the aspects header has all aspects, also the sys:* ones removed from the event itself (stripping is on in these tests)
         final String aspects = (String) headers.get(Event2MessageHeaders.ASPECTS);
         assertTrue(aspects, aspects.contains(",cm:auditable,"));
         assertTrue(aspects, aspects.contains(",sys:referenceable,"));
@@ -160,6 +161,19 @@ public class LegacyFilterRepoEventIT extends AbstractContextAwareRepoEvent
         // and listeners using the selector receive it
         checkNumOfEvents(1);
         assertTrue(isNode(content).test(getRepoEvent(1)));
+    }
+
+    @Test
+    public void shouldSendAllAspectsAndPropertiesWhenFilteringIsDisabled()
+    {
+        nodeResourceHelper.setFilteringEnabled(false); // the default; the base class turns it on, and back after the test
+        final NodeRef content = createNode(ContentModel.TYPE_CONTENT);
+
+        final NodeResource resource = (NodeResource) awaitMessage(EventType.NODE_CREATED, isNode(content)).event().getData().getResource();
+
+        // sys:* aspects (repo.event2.filter.nodeAspects) and the built-in excluded properties are kept
+        assertTrue(resource.getAspectNames().toString(), resource.getAspectNames().contains("sys:referenceable"));
+        assertTrue(resource.getProperties().toString(), resource.getProperties().keySet().containsAll(List.of("sys:node-uuid", "cm:created", "cm:creator")));
     }
 
     @Test

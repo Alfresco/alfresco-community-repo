@@ -94,6 +94,7 @@ public class NodeResourceHelper implements InitializingBean
 
     private NodeAspectFilter nodeAspectFilter;
     private NodePropertyFilter nodePropertyFilter;
+    private volatile boolean filteringEnabled = false;
 
     @Override
     public void afterPropertiesSet() throws Exception
@@ -135,6 +136,26 @@ public class NodeResourceHelper implements InitializingBean
     public void setEventFilterRegistry(EventFilterRegistry eventFilterRegistry)
     {
         this.eventFilterRegistry = eventFilterRegistry;
+    }
+
+    /**
+     * Whether the aspects and properties matching the {@code repo.event2.filter.nodeAspects} and {@code nodeProperties} settings, and the built-in excluded properties, are removed from the event (ACS 26.x behaviour). When {@code false}, the event has all aspects and properties; password properties are still masked by the {@link PropertyMapper}.
+     *
+     * @deprecated transition aid for 27.x only; removed in 28.1.
+     */
+    @Deprecated
+    public void setFilteringEnabled(boolean filteringEnabled)
+    {
+        this.filteringEnabled = filteringEnabled;
+    }
+
+    /**
+     * @deprecated transition aid for 27.x only; removed in 28.1.
+     */
+    @Deprecated
+    public boolean isFilteringEnabled()
+    {
+        return filteringEnabled;
     }
 
     public void setNamespaceService(NamespaceService namespaceService)
@@ -220,7 +241,7 @@ public class NodeResourceHelper implements InitializingBean
         Map<String, Serializable> filteredProps = new HashMap<>(props.size());
 
         props.forEach((k, v) -> {
-            if (!nodePropertyFilter.isExcluded(k))
+            if (!isPropertyExcluded(k))
             {
                 if (v instanceof MLText)
                 {
@@ -239,7 +260,7 @@ public class NodeResourceHelper implements InitializingBean
         Map<String, Map<String, String>> filteredProps = new HashMap<>(props.size());
 
         props.forEach((k, v) -> {
-            if (!nodePropertyFilter.isExcluded(k) && v instanceof MLText)
+            if (!isPropertyExcluded(k) && v instanceof MLText)
             {
                 final MLText mlTextValue = (MLText) v;
                 final HashMap<String, String> localizedValues = new HashMap<>(mlTextValue.size());
@@ -340,12 +361,22 @@ public class NodeResourceHelper implements InitializingBean
         return key;
     }
 
+    private boolean isPropertyExcluded(QName property)
+    {
+        return filteringEnabled && nodePropertyFilter.isExcluded(property);
+    }
+
+    private boolean isAspectExcluded(QName aspect)
+    {
+        return filteringEnabled && nodeAspectFilter.isExcluded(aspect);
+    }
+
     public Set<String> mapToNodeAspects(Collection<QName> aspects)
     {
         Set<String> filteredAspects = new HashSet<>(aspects.size());
 
         aspects.forEach(q -> {
-            if (!nodeAspectFilter.isExcluded(q))
+            if (!isAspectExcluded(q))
             {
                 filteredAspects.add(getQNamePrefixString(q));
             }

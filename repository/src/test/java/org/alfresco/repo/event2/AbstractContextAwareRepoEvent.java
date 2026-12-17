@@ -126,9 +126,13 @@ public abstract class AbstractContextAwareRepoEvent extends BaseSpringTest
     @Qualifier("eventGeneratorV2") protected EventGenerator eventGenerator;
 
     @Autowired
+    @Qualifier("nodeResourceHelper") protected NodeResourceHelper nodeResourceHelper;
+
+    @Autowired
     private NamespaceDAO namespaceDAO;
 
     protected NodeRef rootNodeRef;
+    private boolean strippingEnabledBefore;
 
     @BeforeClass
     public static void beforeAll()
@@ -151,6 +155,11 @@ public abstract class AbstractContextAwareRepoEvent extends BaseSpringTest
             configRoute();
             isCamelConfigured = true;
         }
+
+        // these tests check the event bodies ACS 26.x sent, with aspects and properties removed by the filters;
+        // the full bodies sent when repo.event2.filter.enabled=false are checked by LegacyFilterRepoEventIT
+        strippingEnabledBefore = nodeResourceHelper.isFilteringEnabled();
+        nodeResourceHelper.setFilteringEnabled(true);
 
         // authenticate as admin
         AuthenticationUtil.setAdminUserAsFullyAuthenticatedUser();
@@ -205,6 +214,7 @@ public abstract class AbstractContextAwareRepoEvent extends BaseSpringTest
     @After
     public void tearDown()
     {
+        nodeResourceHelper.setFilteringEnabled(strippingEnabledBefore);
         EVENT_CONTAINER.reset();
         AuthenticationUtil.clearCurrentSecurityContext();
     }

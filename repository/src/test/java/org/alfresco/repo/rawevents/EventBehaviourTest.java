@@ -25,6 +25,8 @@
  */
 package org.alfresco.repo.rawevents;
 
+import static org.junit.Assert.assertThrows;
+
 import java.util.Locale;
 import jakarta.jms.JMSException;
 import jakarta.jms.Queue;
@@ -359,6 +361,14 @@ public class EventBehaviourTest extends BaseSpringTest
 
         // Event is created once per transaction regardless how many times it is updated
         assertReceived(1);
+    }
+
+    @Test
+    public void anEndpointThatIsNotAMessagingDestinationIsRejectedWhenTheBehaviourIsCreated()
+    {
+        IllegalArgumentException rejected = assertThrows(IllegalArgumentException.class,
+                () -> new EventBehaviour(eventProducer, "direct:myRoute", this, "createOnContentUpdateEvent"));
+        assertTrue(rejected.getMessage(), rejected.getMessage().contains("direct:myRoute"));
     }
 
     private void assertReceived(int expected) throws JMSException

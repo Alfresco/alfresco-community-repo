@@ -35,16 +35,21 @@ import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.mockito.MockitoAnnotations.initMocks;
 
+import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 
 import com.nimbusds.openid.connect.sdk.claims.PersonClaims;
+import org.apache.commons.codec.digest.DigestUtils;
 import org.junit.Before;
 import org.junit.Test;
 import org.mockito.Answers;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InOrder;
 import org.mockito.Mock;
 import org.springframework.security.oauth2.client.registration.ClientRegistration;
@@ -56,6 +61,7 @@ import org.alfresco.repo.security.authentication.identityservice.user.UserInfoAt
 import org.alfresco.repo.transaction.RetryingTransactionHelper;
 import org.alfresco.repo.transaction.RetryingTransactionHelper.RetryingTransactionCallback;
 import org.alfresco.service.cmr.security.PersonService;
+import org.alfresco.service.namespace.QName;
 import org.alfresco.service.transaction.TransactionService;
 
 public class IdentityServiceJITProvisioningHandlerUnitTest
@@ -199,6 +205,29 @@ public class IdentityServiceJITProvisioningHandlerUnitTest
         callOrder.verify(jobLockService).getTransactionalLock(any(), anyLong(), anyLong(), anyInt());
         callOrder.verify(personService).personExists(USERNAME);
         verify(personService, never()).createPerson(any());
+    }
+
+    @Test
+    public void shouldHashNormalizedUsernameForLockKey()
+    {
+        String mixedCaseUsername = "John..Doe";
+        String normalizedUsername = "john..doe";
+        String trailingDotUsername = "john.";
+        when(clientRegistration.getProviderDetails().getUserInfoEndpoint().getUserNameAttributeName()).thenReturn(PersonClaims.PREFERRED_USERNAME_CLAIM_NAME);
+        when(decodedAccessToken.getClaim(PersonClaims.PREFERRED_USERNAME_CLAIM_NAME))
+                .thenReturn(mixedCaseUsername, normalizedUsername, trailingDotUsername);
+
+        jitProvisioningHandler.extractUserInfoAndCreateUserIfNeeded(JWT_TOKEN);
+        jitProvisioningHandler.extractUserInfoAndCreateUserIfNeeded(JWT_TOKEN);
+        jitProvisioningHandler.extractUserInfoAndCreateUserIfNeeded(JWT_TOKEN);
+
+        ArgumentCaptor<QName> lockQNameCaptor = ArgumentCaptor.forClass(QName.class);
+        verify(jobLockService, times(3)).getTransactionalLock(lockQNameCaptor.capture(), anyLong(), anyLong(), anyInt());
+        List<QName> lockQNames = lockQNameCaptor.getAllValues();
+        assertEquals(DigestUtils.sha256Hex(mixedCaseUsername.toLowerCase(Locale.ROOT)), lockQNames.get(0).getLocalName());
+        assertEquals(lockQNames.get(0), lockQNames.get(1));
+        assertEquals(DigestUtils.sha256Hex(trailingDotUsername), lockQNames.get(2).getLocalName());
+        assertFalse(lockQNames.stream().map(QName::getLocalName).anyMatch(lockKey -> lockKey.contains(".")));
     }
 
     @Test

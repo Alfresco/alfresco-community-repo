@@ -33,6 +33,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.function.Predicate;
 
+import org.apache.commons.codec.digest.DigestUtils;
 import org.apache.commons.lang3.StringUtils;
 
 import org.alfresco.model.ContentModel;
@@ -155,7 +156,8 @@ public class IdentityServiceJITProvisioningHandler
     private OIDCUserInfo createUserIfNeeded(OIDCUserInfo userInfo)
     {
         String username = userInfo.username();
-        QName lockQName = QName.createQName(LOCK_NAMESPACE, username.toLowerCase(Locale.ROOT));
+        String lockKey = DigestUtils.sha256Hex(username.toLowerCase(Locale.ROOT));
+        QName lockQName = QName.createQName(LOCK_NAMESPACE, lockKey);
         jobLockService.getTransactionalLock(lockQName, LOCK_TTL, LOCK_RETRY_WAIT, LOCK_RETRY_COUNT);
         if (personService.personExists(username))
         {

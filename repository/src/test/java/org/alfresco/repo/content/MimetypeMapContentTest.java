@@ -102,14 +102,33 @@ public class MimetypeMapContentTest extends TestCase
                 "application/dita+xml", // Full version: application/dita+xml;format=concept
                 mimetypeService.guessMimetype("concept.dita", openQuickTestFile("quickConcept.dita")));
 
-        // Commented out when the test class was reintroduced after many years of not being run. Failed as the type was
-        // identified as a zip. Reintroduced to check guessMimetype works without pdfbox libraries.
-        //
-        // // Alfresco Specific ones, that Tika doesn't know about
-        // assertEquals(
-        // "application/acp",
-        // mimetypeService.guessMimetype("something.acp", openQuickTestFile("quick.acp"))
-        // );
+        // Alfresco specific ones, that Tika doesn't know about (defined in custom-mimetypes.xml)
+        assertEquals(
+                "application/acp",
+                mimetypeService.guessMimetype("something.acp", openQuickTestFile("quick.acp")));
+
+        // Office and OpenDocument files without a file name, so the type comes only from the content.
+        // Fails if a Tika module needed for detection is removed from data-model/pom.xml.
+        assertEquals("application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                mimetypeService.guessMimetype(null, openQuickTestFile("quick.docx")));
+        assertEquals("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                mimetypeService.guessMimetype(null, openQuickTestFile("quick.xlsx")));
+        assertEquals("application/vnd.openxmlformats-officedocument.presentationml.presentation",
+                mimetypeService.guessMimetype(null, openQuickTestFile("quick.pptx")));
+        assertEquals("application/msword",
+                mimetypeService.guessMimetype(null, openQuickTestFile("quick.doc")));
+        assertEquals("application/vnd.ms-excel",
+                mimetypeService.guessMimetype(null, openQuickTestFile("quick.xls")));
+        assertEquals("application/vnd.ms-powerpoint",
+                mimetypeService.guessMimetype(null, openQuickTestFile("quick.ppt")));
+        assertEquals("application/vnd.ms-outlook",
+                mimetypeService.guessMimetype(null, openQuickTestFile("quick.msg")));
+        assertEquals("application/vnd.oasis.opendocument.text",
+                mimetypeService.guessMimetype(null, openQuickTestFile("quick.odt")));
+        assertEquals("application/vnd.oasis.opendocument.spreadsheet",
+                mimetypeService.guessMimetype(null, openQuickTestFile("quick.ods")));
+        assertEquals("application/vnd.oasis.opendocument.presentation",
+                mimetypeService.guessMimetype(null, openQuickTestFile("quick.odp")));
 
         // Where the file is corrupted
         File tmp = File.createTempFile("alfresco", ".tmp");

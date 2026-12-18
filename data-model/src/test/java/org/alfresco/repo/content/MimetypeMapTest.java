@@ -40,6 +40,9 @@ import java.util.Locale;
 import java.util.Map;
 
 import junit.framework.TestCase;
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
 import org.springframework.context.ApplicationContext;
 import org.springframework.extensions.config.ConfigDeployment;
 import org.springframework.extensions.config.ConfigService;
@@ -51,6 +54,7 @@ import org.alfresco.service.cmr.repository.ContentIOException;
 import org.alfresco.service.cmr.repository.ContentReader;
 import org.alfresco.service.cmr.repository.ContentStreamListener;
 import org.alfresco.service.cmr.repository.ContentWriter;
+import org.alfresco.service.cmr.repository.FileContentReader;
 import org.alfresco.service.cmr.repository.MimetypeService;
 import org.alfresco.util.DataModelTestApplicationContextHelper;
 
@@ -68,6 +72,7 @@ public class MimetypeMapTest extends TestCase
     private ConfigService configService;
 
     @Override
+    @Before
     public void setUp() throws Exception
     {
         mimetypeService = (MimetypeService) ctx.getBean("mimetypeService");
@@ -75,6 +80,7 @@ public class MimetypeMapTest extends TestCase
     }
 
     @Override
+    @After
     protected void tearDown() throws Exception
     {
         ((MimetypeMap) mimetypeService).setConfigService(configService);
@@ -240,6 +246,54 @@ public class MimetypeMapTest extends TestCase
         reader = new DummyContentReader(MimetypeMap.MIMETYPE_APPLICATION_PS, "%!PS");
         assertEquals(MimetypeMap.MIMETYPE_APPLICATION_EPS, mimetypeService.guessMimetype("file.eps", reader.getContentInputStream()));
         assertEquals(MimetypeMap.MIMETYPE_APPLICATION_PS, mimetypeService.guessMimetype("file.ps", reader.getContentInputStream()));
+    }
+
+    @Test
+    public void testTika3DetectionKeptForJsonAndNewTextTypes() throws Exception
+    {
+        String json = "{\"name\":\"test\",\"enabled\":true}";
+        String jsonLines = "{\"a\":1}\n{\"a\":2}\n";
+
+        assertEquals(MimetypeMap.MIMETYPE_JSON, guess("file.json", json));
+        assertEquals(MimetypeMap.MIMETYPE_TEXT_PLAIN, guess("file.txt", json));
+        assertEquals(MimetypeMap.MIMETYPE_TEXT_PLAIN, guess(null, json));
+        assertEquals(MimetypeMap.MIMETYPE_TEXT_PLAIN, guess("file.txt", jsonLines));
+        assertEquals(MimetypeMap.MIMETYPE_TEXT_PLAIN, guess("file.jsonl", jsonLines));
+        assertEquals(MimetypeMap.MIMETYPE_TEXT_PLAIN, guess("file.ndjson", jsonLines));
+        assertEquals(MimetypeMap.MIMETYPE_TEXT_PLAIN, guess("file.ipynb", json));
+        assertEquals(MimetypeMap.MIMETYPE_TEXT_PLAIN, guess("file.ggp", json));
+        assertEquals(MimetypeMap.MIMETYPE_TEXT_PLAIN, guess("file.fec", "JournalCode|JournalLib|EcritureNum\n"));
+    }
+
+    private String guess(String filename, String content)
+    {
+        return mimetypeService.guessMimetype(filename, new DummyContentReader(MimetypeMap.MIMETYPE_TEXT_PLAIN, content).getContentInputStream());
+    }
+
+    @Test
+    public void testGetMimetypeIfNotMatchesWithMissingBackingFile() throws Exception
+    {
+        File missingFile = File.createTempFile("MimetypeMapTest", ".txt");
+        assertTrue(missingFile.delete());
+
+        assertNull(mimetypeService.getMimetypeIfNotMatches(new MissingFileContentReader(missingFile)));
+    }
+
+    private static class MissingFileContentReader extends DummyContentReader implements FileContentReader
+    {
+        private final File file;
+
+        MissingFileContentReader(File file)
+        {
+            super(MimetypeMap.MIMETYPE_TEXT_PLAIN);
+            this.file = file;
+        }
+
+        @Override
+        public File getFile()
+        {
+            return file;
+        }
     }
 
     public void testDuplicates() throws Exception

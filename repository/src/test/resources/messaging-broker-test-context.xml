@@ -50,6 +50,20 @@
         <constructor-arg value="${repo.event2.topic.endpoint}" />
     </bean>
 
+    <bean id="singleAttemptEvent2MessageProducer" class="org.alfresco.repo.event2.Event2MessageProducer" autowire-candidate="false">
+        <constructor-arg>
+            <bean class="org.alfresco.messaging.EventMessageFactory">
+                <constructor-arg ref="event2ObjectMapper" />
+            </bean>
+        </constructor-arg>
+        <constructor-arg>
+            <bean class="org.alfresco.messaging.EventMessageSender" factory-method="singleAttempt">
+                <constructor-arg ref="messagingJmsTemplate" />
+            </bean>
+        </constructor-arg>
+        <constructor-arg value="${repo.event2.topic.endpoint}" />
+    </bean>
+
     <bean id="renditionEventProcessor" class="org.alfresco.repo.rendition2.RenditionEventProcessor">
         <property name="renditionService2" ref="renditionService2" />
         <property name="messagingObjectMapper" ref="alfrescoEventObjectMapper" />

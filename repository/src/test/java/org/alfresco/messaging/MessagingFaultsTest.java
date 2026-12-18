@@ -30,6 +30,7 @@ import static java.util.concurrent.TimeUnit.MILLISECONDS;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.Mockito.timeout;
@@ -153,6 +154,24 @@ public class MessagingFaultsTest
 
         assertTrue("The broker did not cut off a commit", failFirstCommit.failed());
         assertEquals("raw event", receiveText(queue));
+    }
+
+    /** The Enterprise outbox deletes an event once its send returns, outside any transaction, so a send whose commit fails must throw. */
+    @Test(timeout = TIMEOUT_MS)
+    public void singleAttemptSendWhoseCommitTheBrokerRejectsFails() throws Exception
+    {
+        var failFirstCommit = new FailFirstCommit(event2Queue, false);
+        broker.start(failFirstCommit);
+        GenericXmlApplicationContext context = context(failoverUrl);
+        Event2MessageProducer singleAttempt = context.getBean("singleAttemptEvent2MessageProducer", Event2MessageProducer.class);
+
+        assertThrows(AlfrescoRuntimeException.class, () -> singleAttempt.send("event2 event"));
+
+        assertTrue("The broker did not reject a commit", failFirstCommit.failed());
+        try (JmsTestClient client = new JmsTestClient(new ActiveMQConnectionFactory(plainUrl)))
+        {
+            assertNull("Delivered although the send failed", client.receive(new ActiveMQQueue(event2Queue), OUTAGE_MS));
+        }
     }
 
     @Test

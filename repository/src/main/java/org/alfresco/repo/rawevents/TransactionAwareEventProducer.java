@@ -29,16 +29,19 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import jakarta.jms.Destination;
 
-import org.apache.camel.ExchangePattern;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
+import org.alfresco.messaging.EventMessage;
+import org.alfresco.messaging.EventMessageFactory;
+import org.alfresco.messaging.EventMessageSender;
 import org.alfresco.repo.transaction.AlfrescoTransactionSupport;
 import org.alfresco.util.transaction.TransactionListenerAdapter;
 
 /**
- * A transaction aware {@link AbstractEventProducer}. Events are scheduled to be sent in post-commit phase.
+ * Sends events after the transaction commits. An event becomes a message when it is sent, inside the transaction, so an event that cannot be written fails the transaction. After commit the transaction's messages go to {@link #sendCommitted(Runnable)} as one batch; a message that is not sent is logged and does not stop the next one.
  * 
  * @author Cristian Turlica
  */
@@ -46,34 +49,47 @@ public class TransactionAwareEventProducer extends AbstractEventProducer
 {
     private static Log logger = LogFactory.getLog(TransactionAwareEventProducer.class);
 
-    private static final String POST_TRANSACTION_PENDING_REQUESTS = "postTransactionPendingEventRequests";
+    static final String POST_TRANSACTION_PENDING_REQUESTS = "postTransactionPendingEventRequests";
 
+    private final EventMessageFactory messageFactory;
+    private final EventMessageSender sender;
+
+    public TransactionAwareEventProducer(EventMessageFactory messageFactory, EventMessageSender sender)
+    {
+        super();
+        this.messageFactory = Objects.requireNonNull(messageFactory, "messageFactory");
+        this.sender = Objects.requireNonNull(sender, "sender");
+    }
+
+    @Override
     public void send(String endpointUri, Object event)
     {
-        send(endpointUri, null, event, null);
+        var eventMessage = messageFactory.create(endpointUri, event);
+        queue(eventMessage);
     }
 
-    public void send(String endpointUri, Object event, Map<String, Object> headers)
+    @Override
+    public void send(Destination destination, Object event, Map<String, Object> headers)
     {
-        send(endpointUri, null, event, headers);
+        var eventMessage = messageFactory.create(destination, event, headers);
+        queue(eventMessage);
     }
 
-    public void send(String endpointUri, ExchangePattern exchangePattern, Object event, Map<String, Object> headers)
+    private void queue(EventMessage message)
     {
         String currentTxn = AlfrescoTransactionSupport.getTransactionId();
         TransactionListener transactionListener = new TransactionListener("TxEvPr" + currentTxn);
 
         AlfrescoTransactionSupport.bindListener(transactionListener);
-        List<PendingRequest> pendingRequests = AlfrescoTransactionSupport.getResource(POST_TRANSACTION_PENDING_REQUESTS);
+        List<EventMessage> eventMessages = AlfrescoTransactionSupport.getResource(POST_TRANSACTION_PENDING_REQUESTS);
 
-        if (pendingRequests == null)
+        if (eventMessages == null)
         {
-            pendingRequests = new LinkedList<>();
-            AlfrescoTransactionSupport.bindResource(POST_TRANSACTION_PENDING_REQUESTS, pendingRequests);
+            eventMessages = new LinkedList<>();
+            AlfrescoTransactionSupport.bindResource(POST_TRANSACTION_PENDING_REQUESTS, eventMessages);
         }
 
-        PendingRequest pendingRequest = new PendingRequest(endpointUri, exchangePattern, event, headers);
-        pendingRequests.add(pendingRequest);
+        eventMessages.add(message);
     }
 
     /**
@@ -84,63 +100,18 @@ public class TransactionAwareEventProducer extends AbstractEventProducer
         sends.run();
     }
 
-    private void sendAll(List<PendingRequest> pendingRequests, String listenerId)
+    private void sendAll(List<EventMessage> eventMessages, String listenerId)
     {
-        for (PendingRequest pendingRequest : pendingRequests)
+        for (var eventMessage : eventMessages)
         {
             try
             {
-                pendingRequest.send();
+                sender.send(eventMessage);
             }
             catch (Exception e)
             {
-                logger.error("The after commit callback " + listenerId + " failed to execute: " + e.getMessage(), e);
-                // consume exception
+                logger.error("Could not send " + eventMessage + " after commit (" + listenerId + "): " + e.getMessage(), e);
             }
-        }
-    }
-
-    private class PendingRequest
-    {
-        private String endpointUri;
-        private Object event;
-        private Map<String, Object> headers;
-        private ExchangePattern exchangePattern;
-
-        private PendingRequest(String endpointUri, ExchangePattern exchangePattern, Object event, Map<String, Object> headers)
-        {
-            this.endpointUri = endpointUri;
-            this.event = event;
-            this.headers = headers;
-            this.exchangePattern = exchangePattern;
-        }
-
-        void send()
-        {
-            TransactionAwareEventProducer.super.send(endpointUri, exchangePattern, event, headers);
-        }
-
-        @Override
-        public boolean equals(Object object)
-        {
-            if (this == object)
-            {
-                return true;
-            }
-
-            if (!(object instanceof TransactionAwareEventProducer.PendingRequest))
-            {
-                return false;
-            }
-
-            TransactionAwareEventProducer.PendingRequest that = (TransactionAwareEventProducer.PendingRequest) object;
-            return Objects.equals(endpointUri, that.endpointUri) && Objects.equals(event, that.event) && Objects.equals(headers, that.headers);
-        }
-
-        @Override
-        public int hashCode()
-        {
-            return Objects.hash(endpointUri, event, headers);
         }
     }
 
@@ -161,8 +132,8 @@ public class TransactionAwareEventProducer extends AbstractEventProducer
         @Override
         public void afterCommit()
         {
-            List<PendingRequest> pendingRequests = List.copyOf(AlfrescoTransactionSupport.getResource(POST_TRANSACTION_PENDING_REQUESTS));
-            sendCommitted(() -> sendAll(pendingRequests, id));
+            List<EventMessage> eventMessages = List.copyOf(AlfrescoTransactionSupport.getResource(POST_TRANSACTION_PENDING_REQUESTS));
+            sendCommitted(() -> sendAll(eventMessages, id));
         }
 
         @Override

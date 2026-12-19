@@ -33,27 +33,20 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
-import jakarta.jms.ConnectionFactory;
+import jakarta.jms.JMSException;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import org.apache.activemq.ActiveMQConnectionFactory;
-import org.apache.camel.CamelContext;
-import org.apache.camel.Exchange;
-import org.apache.camel.Processor;
-import org.apache.camel.builder.RouteBuilder;
-import org.apache.camel.component.jackson.JacksonDataFormat;
-import org.apache.camel.component.jms.JmsComponent;
-import org.apache.camel.impl.DefaultCamelContext;
-import org.apache.camel.spi.DataFormat;
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
 import org.junit.After;
-import org.junit.AfterClass;
 import org.junit.Before;
-import org.junit.BeforeClass;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.test.context.TestPropertySource;
 
+import org.alfresco.messaging.JmsDestinations;
+import org.alfresco.messaging.JmsTestClient;
 import org.alfresco.model.ContentModel;
 import org.alfresco.repo.dictionary.NamespaceDAO;
 import org.alfresco.repo.event.v1.model.ChildAssociationResource;
@@ -82,28 +75,22 @@ import org.alfresco.util.PropertyMap;
 @TestPropertySource(properties = {"repo.event2.queue.skip=false"})
 public abstract class AbstractContextAwareRepoEvent extends BaseSpringTest
 {
+    private static final Log LOG = LogFactory.getLog(AbstractContextAwareRepoEvent.class);
+
     protected static final boolean DEBUG = false;
 
     protected static final String TEST_NAMESPACE = "http://www.alfresco.org/test/ContextAwareRepoEvent";
-    protected static final RepoEventContainer EVENT_CONTAINER = new RepoEventContainer();
-
-    private static final String BROKER_URL = "tcp://localhost:61616";
-    private static final String TOPIC_NAME = "alfresco.repo.event2";
-    private static final String CAMEL_ROUTE = "jms:topic:" + TOPIC_NAME;
-    private static final CamelContext CAMEL_CONTEXT = new DefaultCamelContext();
 
     protected final Locale defaultLocale = new Locale(MLText.getDefaultLocale().getLanguage());
     protected final Locale germanLocale = new Locale(Locale.GERMAN.getLanguage(), "XX");
     protected final Locale frenchLocale = new Locale(Locale.FRENCH.getLanguage());
     protected final Locale japaneseLocale = new Locale(Locale.JAPANESE.getLanguage(), "YY", "ZZ");
 
-    @Value("${messaging.broker.password}")
-    private String acqPassword;
-    @Value("${messaging.broker.username}")
-    private String acqUsername;
+    @Value("${repo.event2.topic.endpoint}")
+    private String topicEndpoint;
 
-    private static boolean isCamelConfigured;
-    private static DataFormat dataFormat;
+    private final RepoEventContainer repoEvents = new RepoEventContainer();
+    private RepoEventSubscriber subscriber;
 
     @Autowired
     protected RetryingTransactionHelper retryingTransactionHelper;
@@ -128,27 +115,11 @@ public abstract class AbstractContextAwareRepoEvent extends BaseSpringTest
 
     protected NodeRef rootNodeRef;
 
-    @BeforeClass
-    public static void beforeAll()
-    {
-        isCamelConfigured = false;
-    }
-
-    @AfterClass
-    public static void afterAll()
-    {
-        CAMEL_CONTEXT.stop();
-    }
-
     @Before
     public void setUp() throws Exception
     {
-        if (!isCamelConfigured)
-        {
-            dataFormat = new JacksonDataFormat(objectMapper, RepoEvent.class);
-            configRoute();
-            isCamelConfigured = true;
-        }
+        subscriber = new RepoEventSubscriber(JmsTestClient.repositoryConnectionFactory(applicationContext), JmsDestinations.resolve(topicEndpoint),
+                objectMapper, repoEvents);
 
         // authenticate as admin
         AuthenticationUtil.setAdminUserAsFullyAuthenticatedUser();
@@ -187,13 +158,13 @@ public abstract class AbstractContextAwareRepoEvent extends BaseSpringTest
         do
         {
             Thread.sleep(165L);
-            if (EVENT_CONTAINER.isEmpty())
+            if (repoEvents.isEmpty())
             {
                 count--;
             }
             else
             {
-                EVENT_CONTAINER.reset();
+                repoEvents.reset();
                 count = maxloops;
             }
 
@@ -203,8 +174,17 @@ public abstract class AbstractContextAwareRepoEvent extends BaseSpringTest
     @After
     public void tearDown()
     {
-        EVENT_CONTAINER.reset();
+        repoEvents.reset();
         AuthenticationUtil.clearCurrentSecurityContext();
+    }
+
+    @After
+    public final void unsubscribe() throws JMSException
+    {
+        if (subscriber != null)
+        {
+            subscriber.close();
+        }
     }
 
     protected NodeRef createNode(QName contentType)
@@ -260,7 +240,7 @@ public abstract class AbstractContextAwareRepoEvent extends BaseSpringTest
 
     protected RepoEventContainer getRepoEventsContainer()
     {
-        return EVENT_CONTAINER;
+        return repoEvents;
     }
 
     protected <D extends DataAttributes<? extends Resource>> RepoEvent<D> getRepoEvent(int eventSequenceNumber)
@@ -425,13 +405,13 @@ public abstract class AbstractContextAwareRepoEvent extends BaseSpringTest
     {
         try
         {
-            await().atMost(10, SECONDS).until(() -> EVENT_CONTAINER.getEvents().size() >= eventSequenceNumber);
+            await().atMost(10, SECONDS).until(() -> repoEvents.getEvents().size() >= eventSequenceNumber);
         }
         catch (Exception ex)
         {
             fail("Requested event #" + eventSequenceNumber
                     + " but, after waiting 10s, total events in the container are: "
-                    + EVENT_CONTAINER.getEvents().size());
+                    + repoEvents.getEvents().size());
         }
 
     }
@@ -440,46 +420,22 @@ public abstract class AbstractContextAwareRepoEvent extends BaseSpringTest
     {
         try
         {
-            await().atMost(10, SECONDS).until(() -> EVENT_CONTAINER.getEvents().size() == expected);
+            await().atMost(10, SECONDS).until(() -> repoEvents.getEvents().size() == expected);
         }
         catch (Exception ex)
         {
-            assertEquals("Wrong number of events ", expected, EVENT_CONTAINER.getEvents().size());
+            assertEquals("Wrong number of events ", expected, repoEvents.getEvents().size());
         }
     }
 
-    private void configRoute() throws Exception
-    {
-        final ConnectionFactory connectionFactory = new ActiveMQConnectionFactory(acqUsername, acqPassword, BROKER_URL);
-        CAMEL_CONTEXT.addComponent("jms", JmsComponent.jmsComponentAutoAcknowledge(connectionFactory));
-
-        CAMEL_CONTEXT.addRoutes(new RouteBuilder() {
-            @Override
-            public void configure()
-            {
-                from(CAMEL_ROUTE).id("RepoEvent2Test")
-                        .unmarshal(dataFormat)
-                        .process(EVENT_CONTAINER);
-            }
-        });
-
-        CAMEL_CONTEXT.start();
-    }
-
-    public static class RepoEventContainer implements Processor
+    public static class RepoEventContainer
     {
         private final List<RepoEvent<?>> events = Collections.synchronizedList(new ArrayList<>());
 
-        @Override
-        public void process(Exchange exchange)
+        void add(RepoEvent<?> event)
         {
-            Object object = exchange.getIn().getBody();
-            events.add((RepoEvent<?>) object);
-
-            if (DEBUG)
-            {
-                System.err.println("XX: " + object);
-            }
+            events.add(event);
+            LOG.debug("Received " + event);
         }
 
         public List<RepoEvent<?>> getEvents()
@@ -513,7 +469,7 @@ public abstract class AbstractContextAwareRepoEvent extends BaseSpringTest
     public <D extends DataAttributes<? extends Resource>> List<RepoEvent<D>> getFilteredEvents(EventType eventType)
     {
         List<RepoEvent<D>> assocChildCreatedEvents = new ArrayList<>();
-        for (RepoEvent<?> event : EVENT_CONTAINER.getEvents())
+        for (RepoEvent<?> event : repoEvents.getEvents())
         {
             if (event.getType().equals(eventType.getType()))
             {
@@ -527,7 +483,7 @@ public abstract class AbstractContextAwareRepoEvent extends BaseSpringTest
     public <D extends DataAttributes<? extends Resource>> RepoEvent<D> getFilteredEvent(EventType eventType, int index)
     {
         List<RepoEvent<D>> events = new ArrayList<>();
-        for (RepoEvent<?> event : EVENT_CONTAINER.getEvents())
+        for (RepoEvent<?> event : repoEvents.getEvents())
         {
             if (event.getType().equals(eventType.getType()))
             {

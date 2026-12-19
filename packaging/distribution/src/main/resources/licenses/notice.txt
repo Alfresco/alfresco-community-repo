@@ -20,7 +20,6 @@ Axiom   http://ws.apache.org/axiom/
 bcel    http://jakarta.apache.org/bcel/
 Boilerpipe  http://code.google.com/p/boilerpipe/
 Bean Scripting Framework    http://jakarta.apache.org/bsf/ 
-Apache Camel    http://camel.apache.org/
 CGLib   http://cglib.sourceforge.net/ 
 Apache Chemistry    http://chemistry.apache.org/
 commons-beanutils   http://jakarta.apache.org/commons/ 

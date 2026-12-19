@@ -77,6 +77,7 @@
         <constructor-arg ref="event2MessageProducer"/>
         <constructor-arg ref="eventAsyncEnqueueThreadPool"/>
         <constructor-arg ref="eventAsyncDequeueThreadPool"/>
+        <property name="directEvent2MessageProducer" ref="singleAttemptEvent2MessageProducer"/>
     </bean>
 
     <bean id="nodeResourceHelper" class="org.alfresco.repo.event2.NodeResourceHelper" parent="baseNodeResourceHelper"/>

@@ -2,7 +2,7 @@
  * #%L
  * Alfresco Repository
  * %%
- * Copyright (C) 2005 - 2023 Alfresco Software Limited
+ * Copyright (C) 2026 Alfresco Software Limited
  * %%
  * This file is part of the Alfresco software.
  * If the software was purchased under a paid Alfresco license, the terms of
@@ -23,25 +23,24 @@
  * along with Alfresco. If not, see <http://www.gnu.org/licenses/>.
  * #L%
  */
-package org.alfresco.messaging.camel.routes;
+package org.alfresco.repo.rawevents;
 
-import org.apache.camel.builder.RouteBuilder;
-import org.springframework.stereotype.Component;
+import java.util.List;
+
+import org.alfresco.messaging.EventMessage;
+import org.alfresco.repo.transaction.AlfrescoTransactionSupport;
 
 /**
- * Route builder for test messages
- * 
- * @author Ray Gauss II
+ * The messages that {@link TransactionAwareEventProducer} holds until the current transaction commits.
  */
-@Component
-public class TestingRouteBuilder extends RouteBuilder
+public final class PendingEventMessages
 {
+    private PendingEventMessages()
+    {}
 
-    @Override
-    public void configure() throws Exception
+    public static List<EventMessage> inCurrentTransaction()
     {
-        from("direct:alfresco.test.2")
-                .to("mock:result2");
+        List<EventMessage> pending = AlfrescoTransactionSupport.getResource(TransactionAwareEventProducer.POST_TRANSACTION_PENDING_REQUESTS);
+        return pending == null ? List.of() : List.copyOf(pending);
     }
-
 }

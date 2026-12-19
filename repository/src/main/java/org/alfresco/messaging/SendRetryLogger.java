@@ -2,7 +2,7 @@
  * #%L
  * Alfresco Repository
  * %%
- * Copyright (C) 2005 - 2023 Alfresco Software Limited
+ * Copyright (C) 2026 Alfresco Software Limited
  * %%
  * This file is part of the Alfresco software.
  * If the software was purchased under a paid Alfresco license, the terms of
@@ -25,18 +25,30 @@
  */
 package org.alfresco.messaging;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import jakarta.jms.Destination;
 
-public class LoggingDeadLetterQueue
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
+
+/**
+ * Logs each failed attempt to send a message that will be retried, as one WARN line without a stack trace, so a broker outage shows in the log without flooding it. The failure that ends a send reaches its caller instead.
+ */
+class SendRetryLogger
 {
-    private static final Logger LOG = LoggerFactory.getLogger(LoggingDeadLetterQueue.class);
+    private final Log log;
 
-    public void onReceive(Object message)
+    SendRetryLogger()
     {
-        if (message != null)
-        {
-            LOG.debug("Received:\n\n{}}\n\n", message);
-        }
+        this(LogFactory.getLog(SendRetryLogger.class));
+    }
+
+    SendRetryLogger(Log log)
+    {
+        this.log = log;
+    }
+
+    void retrying(Destination destination, int attempt, Throwable failure, long waitMillis)
+    {
+        log.warn("Failed to send to " + destination + " (attempt " + attempt + "), next attempt in " + waitMillis + " ms: " + failure);
     }
 }

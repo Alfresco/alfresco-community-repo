@@ -33,6 +33,7 @@ import java.lang.reflect.Proxy;
 import org.springframework.extensions.surf.util.ParameterCheck;
 
 import org.alfresco.api.AlfrescoPublicApi;
+import org.alfresco.messaging.JmsDestinations;
 import org.alfresco.repo.rawevents.AbstractEventProducer;
 
 /**
@@ -62,10 +63,14 @@ public class EventBehaviour extends BaseBehaviour
     /**
      * Construct.
      * 
+     * @param endpointUri
+     *            where the events go, see {@link JmsDestinations#resolve(String)}
      * @param instance
      *            the object instance holding the method
      * @param method
      *            the method name
+     * @throws IllegalArgumentException
+     *             if the endpoint is not supported
      */
     public EventBehaviour(AbstractEventProducer eventProducer, String endpointUri, Object instance, String method)
     {
@@ -75,17 +80,22 @@ public class EventBehaviour extends BaseBehaviour
     /**
      * Construct.
      * 
+     * @param endpointUri
+     *            where the events go, see {@link JmsDestinations#resolve(String)}
      * @param instance
      *            the object instance holding the method
      * @param method
      *            the method name
+     * @throws IllegalArgumentException
+     *             if the endpoint is not supported
      */
     public EventBehaviour(AbstractEventProducer eventProducer, String endpointUri, Object instance, String method, NotificationFrequency frequency)
     {
         super(frequency);
 
-        ParameterCheck.mandatory("ProducerTemplate", eventProducer);
+        ParameterCheck.mandatory("EventProducer", eventProducer);
         ParameterCheck.mandatory("EndpointUri", endpointUri);
+        JmsDestinations.resolve(endpointUri);
         ParameterCheck.mandatory("Instance", instance);
         ParameterCheck.mandatory("Method", method);
 

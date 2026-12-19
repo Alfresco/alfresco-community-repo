@@ -2,7 +2,7 @@
  * #%L
  * Alfresco Repository
  * %%
- * Copyright (C) 2005 - 2025 Alfresco Software Limited
+ * Copyright (C) 2026 Alfresco Software Limited
  * %%
  * This file is part of the Alfresco software.
  * If the software was purchased under a paid Alfresco license, the terms of
@@ -23,16 +23,17 @@
  * along with Alfresco. If not, see <http://www.gnu.org/licenses/>.
  * #L%
  */
-package org.alfresco;
+package org.alfresco.messaging;
 
-import org.junit.experimental.categories.Categories;
-import org.junit.runner.RunWith;
-import org.junit.runners.Suite;
+/**
+ * Thrown when a message is sent through an {@link EventMessageSender} that has been stopped. It is not a JMS error, so it ends the retries of the send.
+ */
+public class EventSenderStoppedException extends IllegalStateException
+{
+    private static final long serialVersionUID = 1L;
 
-@RunWith(Categories.class)
-@Suite.SuiteClasses({
-        org.alfresco.messaging.camel.CamelComponentsTest.class,
-        org.alfresco.messaging.camel.CamelRoutesTest.class
-})
-public class MessagingUnitTestSuite
-{}
+    public EventSenderStoppedException()
+    {
+        super("The event message sender is stopped because the repository is shutting down");
+    }
+}

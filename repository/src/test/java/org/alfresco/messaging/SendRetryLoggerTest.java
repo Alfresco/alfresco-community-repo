@@ -2,7 +2,7 @@
  * #%L
  * Alfresco Repository
  * %%
- * Copyright (C) 2005 - 2018 Alfresco Software Limited
+ * Copyright (C) 2026 Alfresco Software Limited
  * %%
  * This file is part of the Alfresco software.
  * If the software was purchased under a paid Alfresco license, the terms of
@@ -23,22 +23,26 @@
  * along with Alfresco. If not, see <http://www.gnu.org/licenses/>.
  * #L%
  */
-package org.alfresco.messaging.camel;
+package org.alfresco.messaging;
 
-/**
- * Consumer which just saves the last message received
- */
-public class MockConsumer
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+
+import org.apache.activemq.command.ActiveMQQueue;
+import org.apache.commons.logging.Log;
+import org.junit.Test;
+import org.springframework.jms.UncategorizedJmsException;
+
+public class SendRetryLoggerTest
 {
-    private Object lastMessage;
-
-    public Object getLastMessage()
+    @Test
+    public void attemptToBeRetriedIsLoggedAsOneWarnLine()
     {
-        return lastMessage;
-    }
+        Log log = mock(Log.class);
+        UncategorizedJmsException failure = new UncategorizedJmsException("Broker down in a test");
 
-    public void onReceive(Object body)
-    {
-        lastMessage = body;
+        new SendRetryLogger(log).retrying(new ActiveMQQueue("queue"), 3, failure, 4000);
+
+        verify(log).warn("Failed to send to queue://queue (attempt 3), next attempt in 4000 ms: " + failure);
     }
 }

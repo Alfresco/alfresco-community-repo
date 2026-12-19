@@ -70,6 +70,7 @@ import org.alfresco.util.testing.category.NonBuildTests;
 
         // Requires a running ActiveMQ
         org.alfresco.repo.rawevents.EventBehaviourTest.class,
+        org.alfresco.repo.rendition2.RenditionContentUpdateEventsIntegrationTest.class,
         org.alfresco.repo.rawevents.TransactionAwareEventProducerTest.class,
         org.alfresco.repo.event2.RepoEvent2ITSuite.class,
 })

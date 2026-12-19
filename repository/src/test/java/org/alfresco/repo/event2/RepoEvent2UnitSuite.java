@@ -36,6 +36,7 @@ import org.junit.runners.Suite.SuiteClasses;
         EventJSONSchemaUnitTest.class,
         EnqueuingEventSenderUnitTest.class,
         EventSenderFactoryBeanTest.class,
+        Event2MessageProducerTest.class,
         NodeResourceHelperUnitTest.class,
         PropertyMapperUnitTest.class,
         QNameMatcherUnitTest.class,

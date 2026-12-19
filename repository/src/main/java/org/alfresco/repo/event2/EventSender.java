@@ -44,6 +44,14 @@ public interface EventSender
     void accept(Callable<Optional<RepoEvent<?>>> eventProducer);
 
     /**
+     * Accepts a callback function creating an event together with its JMS headers ({@link Event2Message}) and sends it, with the headers, to specified destination.
+     *
+     * @param messageProducer
+     *            - callback function that creates an event and its headers
+     */
+    void acceptMessage(Callable<Optional<Event2Message>> messageProducer);
+
+    /**
      * Called by {@link org.alfresco.repo.event2.EventSenderFactoryBean} during {@link org.springframework.context.SmartLifecycle#start()}. It might be used to initialize the sender implementation.
      */
     default void initialize()

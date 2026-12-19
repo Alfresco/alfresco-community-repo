@@ -31,6 +31,7 @@ import static java.util.function.Predicate.not;
 import java.io.Serializable;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Date;
 import java.util.HashMap;
@@ -58,6 +59,7 @@ import org.alfresco.repo.node.MLPropertyInterceptor;
 import org.alfresco.repo.security.authentication.AuthenticationUtil;
 import org.alfresco.repo.security.permissions.AccessDeniedException;
 import org.alfresco.service.cmr.dictionary.DictionaryService;
+import org.alfresco.service.cmr.dictionary.TypeDefinition;
 import org.alfresco.service.cmr.repository.ChildAssociationRef;
 import org.alfresco.service.cmr.repository.ContentData;
 import org.alfresco.service.cmr.repository.MLText;
@@ -92,6 +94,7 @@ public class NodeResourceHelper implements InitializingBean
 
     private NodeAspectFilter nodeAspectFilter;
     private NodePropertyFilter nodePropertyFilter;
+    private volatile boolean filteringEnabled = false;
 
     @Override
     public void afterPropertiesSet() throws Exception
@@ -133,6 +136,26 @@ public class NodeResourceHelper implements InitializingBean
     public void setEventFilterRegistry(EventFilterRegistry eventFilterRegistry)
     {
         this.eventFilterRegistry = eventFilterRegistry;
+    }
+
+    /**
+     * Whether the aspects and properties matching the {@code repo.event2.filter.nodeAspects} and {@code nodeProperties} settings, and the built-in excluded properties, are removed from the event (ACS 26.x behaviour). When {@code false}, the event has all aspects and properties; password properties are still masked by the {@link PropertyMapper}.
+     *
+     * @deprecated transition aid for 27.x only; removed in 28.1.
+     */
+    @Deprecated
+    public void setFilteringEnabled(boolean filteringEnabled)
+    {
+        this.filteringEnabled = filteringEnabled;
+    }
+
+    /**
+     * @deprecated transition aid for 27.x only; removed in 28.1.
+     */
+    @Deprecated
+    public boolean isFilteringEnabled()
+    {
+        return filteringEnabled;
     }
 
     public void setNamespaceService(NamespaceService namespaceService)
@@ -218,7 +241,7 @@ public class NodeResourceHelper implements InitializingBean
         Map<String, Serializable> filteredProps = new HashMap<>(props.size());
 
         props.forEach((k, v) -> {
-            if (!nodePropertyFilter.isExcluded(k))
+            if (!isPropertyExcluded(k))
             {
                 if (v instanceof MLText)
                 {
@@ -237,7 +260,7 @@ public class NodeResourceHelper implements InitializingBean
         Map<String, Map<String, String>> filteredProps = new HashMap<>(props.size());
 
         props.forEach((k, v) -> {
-            if (!nodePropertyFilter.isExcluded(k) && v instanceof MLText)
+            if (!isPropertyExcluded(k) && v instanceof MLText)
             {
                 final MLText mlTextValue = (MLText) v;
                 final HashMap<String, String> localizedValues = new HashMap<>(mlTextValue.size());
@@ -338,12 +361,22 @@ public class NodeResourceHelper implements InitializingBean
         return key;
     }
 
+    private boolean isPropertyExcluded(QName property)
+    {
+        return filteringEnabled && nodePropertyFilter.isExcluded(property);
+    }
+
+    private boolean isAspectExcluded(QName aspect)
+    {
+        return filteringEnabled && nodeAspectFilter.isExcluded(aspect);
+    }
+
     public Set<String> mapToNodeAspects(Collection<QName> aspects)
     {
         Set<String> filteredAspects = new HashSet<>(aspects.size());
 
         aspects.forEach(q -> {
-            if (!nodeAspectFilter.isExcluded(q))
+            if (!isAspectExcluded(q))
             {
                 filteredAspects.add(getQNamePrefixString(q));
             }
@@ -355,6 +388,29 @@ public class NodeResourceHelper implements InitializingBean
     public QName getNodeType(NodeRef nodeRef)
     {
         return nodeService.getType(nodeRef);
+    }
+
+    /**
+     * Returns the given type followed by all its parent types, e.g. {@code [cm:content, cm:cmobject, sys:base]}.
+     * <p>
+     * The names use the same format as the event's {@code nodeType}. If the type is not known to the dictionary, only the type itself is returned.
+     *
+     * @param type
+     *            the node type
+     * @return the type hierarchy, starting with the type itself; empty if the type is {@code null}
+     */
+    public List<String> getTypeHierarchy(QName type)
+    {
+        final List<String> hierarchy = new ArrayList<>();
+        final Set<QName> visited = new HashSet<>();
+        QName current = type;
+        while (current != null && visited.add(current))
+        {
+            hierarchy.add(getQNamePrefixString(current));
+            final TypeDefinition typeDefinition = dictionaryService.getType(current);
+            current = (typeDefinition == null) ? null : typeDefinition.getParentName();
+        }
+        return hierarchy;
     }
 
     public Serializable getProperty(NodeRef nodeRef, QName qName)
@@ -422,6 +478,20 @@ public class NodeResourceHelper implements InitializingBean
     public Set<String> getMappedAspects(NodeRef nodeRef)
     {
         return mapToNodeAspects(nodeService.getAspects(nodeRef));
+    }
+
+    /**
+     * Returns all aspects of the node, including those stripped from the event body by {@code repo.event2.filter.nodeAspects}.
+     *
+     * @param nodeRef
+     *            the node
+     * @return all aspect names in the format prefix:local
+     */
+    public Set<String> getAllAspectNames(NodeRef nodeRef)
+    {
+        return nodeService.getAspects(nodeRef).stream()
+                .map(this::getQNamePrefixString)
+                .collect(Collectors.toSet());
     }
 
     public List<String> getPrimaryHierarchy(NodeRef nodeRef, boolean showLeaf)

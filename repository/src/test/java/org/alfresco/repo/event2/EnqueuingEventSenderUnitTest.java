@@ -29,8 +29,11 @@ import static java.lang.Thread.sleep;
 
 import static org.junit.Assert.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.util.HashMap;
@@ -48,6 +51,7 @@ import java.util.concurrent.TimeUnit;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
 import org.mockito.invocation.InvocationOnMock;
 import org.mockito.stubbing.Answer;
@@ -93,11 +97,11 @@ public class EnqueuingEventSenderUnitTest
             @Override
             public Void answer(InvocationOnMock invocation) throws Throwable
             {
-                RepoEvent<?> event = invocation.getArgument(0, RepoEvent.class);
+                RepoEvent<?> event = invocation.getArgument(0, Event2Message.class).getEvent();
                 recordedEvents.add(event);
                 return null;
             }
-        }).when(bus).send(any());
+        }).when(bus).send(any(Event2Message.class));
     }
 
     @Test
@@ -109,6 +113,25 @@ public class EnqueuingEventSenderUnitTest
 
         assertEquals(1, recordedEvents.size());
         assertEquals("A", recordedEvents.get(0).getId());
+    }
+
+    @Test
+    public void shouldSendMessagesWithTheirHeadersPreservingOrder() throws Exception
+    {
+        final Event2Message messageA = new Event2Message(newRepoEvent("A"), Map.of(Event2MessageHeaders.USER, "userA"));
+        final Event2Message messageB = new Event2Message(newRepoEvent("B"), Map.of(Event2MessageHeaders.USER, "userB"));
+
+        eventSender.acceptMessage(() -> {
+            sleep(100l);
+            return Optional.of(messageA);
+        });
+        eventSender.acceptMessage(() -> Optional.of(messageB));
+
+        sleep(450l);
+
+        final ArgumentCaptor<Event2Message> sent = ArgumentCaptor.forClass(Event2Message.class);
+        verify(bus, times(2)).send(sent.capture());
+        assertEquals(List.of(messageA, messageB), sent.getAllValues());
     }
 
     @Test
@@ -176,7 +199,7 @@ public class EnqueuingEventSenderUnitTest
     {
         Callable<Optional<RepoEvent<?>>> makerB = messageWithDelay("B", 55l);
         RepoEvent<?> messageB = makerB.call().get();
-        doThrow(new RuntimeException("Boom! (not to worry, this is a test)")).when(bus).send(messageB);
+        doThrow(new RuntimeException("Boom! (not to worry, this is a test)")).when(bus).send(argThat((Event2Message message) -> message.getEvent() == messageB));
         eventSender.accept(messageWithDelay("A", 300l));
         eventSender.accept(makerB);
         eventSender.accept(messageWithDelay("C", 0l));
@@ -211,7 +234,7 @@ public class EnqueuingEventSenderUnitTest
     {
         Callable<Optional<RepoEvent<?>>> makerB = messageWithDelay("B", 55l);
         RepoEvent<?> messageB = makerB.call().get();
-        doThrow(new OutOfMemoryError("Boom! (not to worry, this is a test)")).when(bus).send(messageB);
+        doThrow(new OutOfMemoryError("Boom! (not to worry, this is a test)")).when(bus).send(argThat((Event2Message message) -> message.getEvent() == messageB));
         eventSender.accept(messageWithDelay("A", 300l));
         eventSender.accept(makerB);
         eventSender.accept(messageWithDelay("C", 0l));

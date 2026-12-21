@@ -25,6 +25,9 @@
  */
 package org.alfresco.messaging;
 
+import static java.util.concurrent.TimeUnit.MILLISECONDS;
+
+import static org.awaitility.Awaitility.await;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertSame;
@@ -176,11 +179,7 @@ public class SendRetryTemplateTest
             interruptedAfterwards.set(Thread.currentThread().isInterrupted());
         });
         sending.start();
-        while (attempts.get() == 0)
-        {
-            Thread.sleep(10);
-        }
-        Thread.sleep(100);
+        await().atMost(TIMEOUT_MS, MILLISECONDS).until(() -> sending.getState() == Thread.State.TIMED_WAITING);
 
         sending.interrupt();
         sending.join(TIMEOUT_MS);

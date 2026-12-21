@@ -27,8 +27,8 @@ package org.alfresco.messaging;
 
 import static java.util.concurrent.TimeUnit.MILLISECONDS;
 
+import static org.awaitility.Awaitility.await;
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertThrows;
@@ -61,6 +61,7 @@ import org.apache.activemq.broker.ProducerBrokerExchange;
 import org.apache.activemq.command.ActiveMQQueue;
 import org.apache.activemq.command.ConnectionInfo;
 import org.apache.activemq.command.TransactionId;
+import org.apache.activemq.transport.failover.FailoverTransport;
 import org.junit.After;
 import org.junit.Test;
 import org.junit.experimental.categories.Category;
@@ -109,7 +110,7 @@ public class MessagingFaultsTest
         GenericXmlApplicationContext context = context(plainUrl);
         Future<?> send = sendInBackground(() -> inTransaction(context, () -> rawEventProducer(context).send("jms:" + queue, "raw event")));
 
-        awaitRetry();
+        awaitSendIn(SendRetryTemplate.class, "waitToRetry");
         broker.start();
 
         send.get(TIMEOUT_MS, MILLISECONDS);
@@ -122,7 +123,7 @@ public class MessagingFaultsTest
         GenericXmlApplicationContext context = context(plainUrl);
         Future<?> send = sendInBackground(() -> event2Producer(context).send("event2 event"));
 
-        awaitRetry();
+        awaitSendIn(SendRetryTemplate.class, "waitToRetry");
         broker.start();
 
         send.get(TIMEOUT_MS, MILLISECONDS);
@@ -180,7 +181,7 @@ public class MessagingFaultsTest
         GenericXmlApplicationContext context = context(plainUrl);
         Event2MessageProducer producer = event2Producer(context);
         Future<?> send = sendInBackground(() -> producer.send("event2 event"));
-        awaitRetry();
+        awaitSendIn(SendRetryTemplate.class, "waitToRetry");
 
         context.close();
 
@@ -204,9 +205,8 @@ public class MessagingFaultsTest
     {
         GenericXmlApplicationContext context = context(failoverUrl);
         Event2MessageProducer producer = event2Producer(context);
-        Future<?> send = senders.submit(() -> producer.send("event2 event"));
-        Thread.sleep(OUTAGE_MS);
-        assertFalse("The send did not wait for the broker", send.isDone());
+        Future<?> send = sendInBackground(() -> producer.send("event2 event"));
+        awaitSendIn(FailoverTransport.class, "oneway");
 
         senders.submit(context::close).get(TIMEOUT_MS, MILLISECONDS);
 
@@ -295,16 +295,11 @@ public class MessagingFaultsTest
         });
     }
 
-    /** Waits until the background send has failed an attempt and waits to retry, so the outage really reached it. */
-    private void awaitRetry() throws InterruptedException
+    /** Waits until the background send is in the method, so the outage really reached it. */
+    private void awaitSendIn(Class<?> type, String method)
     {
-        long deadline = System.currentTimeMillis() + TIMEOUT_MS;
-        while (sender == null || Arrays.stream(sender.getStackTrace())
-                .noneMatch(frame -> SendRetryTemplate.class.getName().equals(frame.getClassName()) && "waitToRetry".equals(frame.getMethodName())))
-        {
-            assertTrue("The send did not fail and wait to retry", System.currentTimeMillis() < deadline);
-            Thread.sleep(10);
-        }
+        await().atMost(TIMEOUT_MS, MILLISECONDS).until(() -> sender != null && Arrays.stream(sender.getStackTrace())
+                .anyMatch(frame -> type.getName().equals(frame.getClassName()) && method.equals(frame.getMethodName())));
     }
 
     private String receiveText(String queueName) throws Exception
@@ -355,7 +350,8 @@ public class MessagingFaultsTest
                 if (cutConnection)
                 {
                     context.getConnection().serviceExceptionAsync(new IOException("Connection cut by the test"));
-                    Thread.sleep(500);
+                    // A stopping connection drops the error response, so the client sees only the cut
+                    await().atMost(TIMEOUT_MS, MILLISECONDS).untilTrue(context.getStopping());
                 }
                 throw new IOException("Commit failed by the test");
             }

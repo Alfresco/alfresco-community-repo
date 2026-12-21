@@ -25,7 +25,10 @@
  */
 package org.alfresco.messaging;
 
-import static org.junit.Assert.assertEquals;
+import static java.util.concurrent.TimeUnit.MILLISECONDS;
+
+import static org.awaitility.Awaitility.await;
+import static org.hamcrest.CoreMatchers.equalTo;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
@@ -67,12 +70,7 @@ public class MessagingEndpointOptionsTest
 
         repository("acs.repo.rendition.events.endpoint", "jms:" + RENDITION_EVENTS + "?jmsMessageType=Text&concurrentConsumers=3");
 
-        long deadline = System.currentTimeMillis() + TIMEOUT_MS;
-        while (broker.consumerCount(RENDITION_EVENTS) < 3 && System.currentTimeMillis() < deadline)
-        {
-            Thread.sleep(100);
-        }
-        assertEquals(3, broker.consumerCount(RENDITION_EVENTS));
+        await().atMost(TIMEOUT_MS, MILLISECONDS).until(() -> broker.consumerCount(RENDITION_EVENTS), equalTo(3));
     }
 
     @Test

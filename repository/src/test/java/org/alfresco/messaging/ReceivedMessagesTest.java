@@ -194,10 +194,8 @@ public class ReceivedMessagesTest
     {
         client.sendText(CONTENT_UPDATES, "not an event", testId);
 
-        await().atMost(TIMEOUT_MS, MILLISECONDS).until(() -> !client.contains(CONTENT_UPDATES, testId));
-        Thread.sleep(REDELIVERY_WINDOW_MS);
-        assertFalse(client.contains(CONTENT_UPDATES, testId));
-        assertFalse(client.contains(DEAD_LETTER_QUEUE, testId));
+        await().during(REDELIVERY_WINDOW_MS, MILLISECONDS).atMost(TIMEOUT_MS + REDELIVERY_WINDOW_MS, MILLISECONDS)
+                .until(() -> !client.contains(CONTENT_UPDATES, testId) && !client.contains(DEAD_LETTER_QUEUE, testId));
         verify(renditionService2, never()).onContentUpdate(any(), anyBoolean());
     }
 

@@ -228,7 +228,7 @@ jobs:
         continue-on-error: true
         uses: Alfresco/alfresco-build-tools/.github/actions/changelog-check@39dd0a6612481cda26d15f4addfd4430ad714d18 # feature/ACS-13253_add_changelog_check
         with:
-          directory: changelog-check-test-no-fragments
+          directory: changelog-check-test
 
       - name: "Assert the missing fragment failed the check"
         if: steps.missing-fragment.outcome != 'failure'

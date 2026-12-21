@@ -32,6 +32,7 @@ import org.junit.runners.Suite;
 import org.alfresco.repo.security.authentication.identityservice.CachingUserTokenProviderTest;
 import org.alfresco.repo.security.authentication.identityservice.ClientRegistrationProviderUnitTest;
 import org.alfresco.repo.security.authentication.identityservice.DirectUserTokenProviderTest;
+import org.alfresco.repo.security.authentication.identityservice.DiscoveryDocumentCompressionUnitTest;
 import org.alfresco.repo.security.authentication.identityservice.IdentityServiceFacadeFactoryBeanTest;
 import org.alfresco.repo.security.authentication.identityservice.IdentityServiceJITProvisioningHandlerUnitTest;
 import org.alfresco.repo.security.authentication.identityservice.IdentityServiceUserTokenWiringTest;
@@ -166,6 +167,7 @@ import org.alfresco.util.testing.category.NonBuildTests;
         IdentityServiceAdminConsoleAuthenticatorUnitTest.class,
         IdentityServiceWebScriptsHomeAuthenticatorUnitTest.class,
         ClientRegistrationProviderUnitTest.class,
+        DiscoveryDocumentCompressionUnitTest.class,
         CachingUserTokenProviderTest.class,
         DirectUserTokenProviderTest.class,
         IdentityServiceUserTokenWiringTest.class,

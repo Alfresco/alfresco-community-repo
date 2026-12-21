@@ -220,15 +220,15 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: "Passes when no fragment is required"
-        uses: Alfresco/alfresco-build-tools/.github/actions/changelog-check@e1b9beb4134facca9259d62748b9226ad6f19678 # feature/ACS-13253_add_changelog_check
+        uses: Alfresco/alfresco-build-tools/.github/actions/changelog-check@39dd0a6612481cda26d15f4addfd4430ad714d18 # feature/ACS-13253_add_changelog_check
         with:
-          directory: changelog-check-test-no-fragments
+          directory: changelog-check-test
           require-fragment: "false"
 
       - name: "Fails when a fragment is required but missing"
         id: missing-fragment
         continue-on-error: true
-        uses: Alfresco/alfresco-build-tools/.github/actions/changelog-check@e1b9beb4134facca9259d62748b9226ad6f19678 # feature/ACS-13253_add_changelog_check
+        uses: Alfresco/alfresco-build-tools/.github/actions/changelog-check@39dd0a6612481cda26d15f4addfd4430ad714d18 # feature/ACS-13253_add_changelog_check
         with:
           directory: changelog-check-test-no-fragments
 

@@ -1,0 +1,26 @@
+name: Changelog check
+
+on:
+  pull_request:
+    branches: [ master ]
+    # edited reruns the check when [skip changelog] is added to or removed from the title.
+    types: [ opened, synchronize, reopened, edited, ready_for_review ]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  changelog_check:
+    name: "Validate changelog fragments"
+    runs-on: ubuntu-slim
+    if: github.event.pull_request.user.login != 'dependabot[bot]'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: "Check changelog fragments"
+        uses: Alfresco/alfresco-build-tools/.github/actions/changelog-check@feature/ACS-13253_add_changelog_check
+        with:
+          require-fragment: ${{ !contains(github.event.pull_request.title, '[skip changelog]') || !contains(github.event.pull_request.title, '[force]') }}

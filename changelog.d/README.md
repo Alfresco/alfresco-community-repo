@@ -1,8 +1,8 @@
 # Changelog fragments
 
-Each pull request adds one file here for each change that a customer can see. The ACS release
-in `acs-packaging` assembles these files into the product changelog, under the ACS version
-(for example `27.1.0-A.4` or `27.1.0`).
+Each pull request adds one file here for each change that belongs in the changelog. When a version
+of ACS is released, `acs-packaging` and `acs-community-packaging` build the product changelog from
+these files.
 
 ## File name
 
@@ -14,7 +14,7 @@ The slug is lowercase kebab case.
 ```markdown
 ---
 type: fixed              # added | changed | deprecated | removed | fixed | security
-title: One line that a customer understands
+title: One line that describes the change to a reader of the changelog
 issues: [ACS-12345]
 audience: public         # public = published; internal = recorded, not published
 breaking: false          # optional; true requires a body
@@ -25,5 +25,5 @@ It goes into the release notes file, and the changelog entry links to it.
 
 ## Rules
 
-- Changes that customers do not need to see (refactoring, tests, CI) use `audience: internal`.
+- Changes that do not belong in the published changelog (refactoring, tests, CI) use `audience: internal`.
 - Revert the fragment together with the code it describes.

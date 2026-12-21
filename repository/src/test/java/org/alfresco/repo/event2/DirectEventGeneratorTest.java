@@ -30,10 +30,6 @@ import java.util.Collection;
 import org.junit.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.TestPropertySource;
-import org.springframework.test.util.ReflectionTestUtils;
-import org.springframework.util.backoff.BackOffExecution;
-
-import org.alfresco.messaging.SendRetryTemplate;
 
 @TestPropertySource(properties = {"repo.event2.queue.skip=true"})
 public class DirectEventGeneratorTest extends EventGeneratorTest
@@ -55,15 +51,5 @@ public class DirectEventGeneratorTest extends EventGeneratorTest
     {
         assertEquals(DirectEventSender.class, eventSender.getClass());
         assertEquals(eventSender, eventGenerator.getEventSender());
-    }
-
-    /** Direct sends run after commit while the thread holds its DB connections, so a failed send is not retried. */
-    @Test
-    public void testIfDirectSenderSendsOnce()
-    {
-        Object sender = ReflectionTestUtils.getField(((DirectEventSender) eventSender).event2MessageProducer, "sender");
-        SendRetryTemplate retryTemplate = (SendRetryTemplate) ReflectionTestUtils.getField(sender, "retryTemplate");
-
-        assertEquals(BackOffExecution.STOP, retryTemplate.getRetryPolicy().getBackOff().start().nextBackOff());
     }
 }

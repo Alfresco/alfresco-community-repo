@@ -48,7 +48,6 @@ public class EventSenderFactoryBean extends AbstractFactoryBean<EventSender> imp
 
     private final PropertyResolver propertyResolver;
     private final Event2MessageProducer event2MessageProducer;
-    private Event2MessageProducer directEvent2MessageProducer;
     private final Executor enqueueThreadPoolExecutor;
     private final Executor dequeueThreadPoolExecutor;
 
@@ -69,14 +68,6 @@ public class EventSenderFactoryBean extends AbstractFactoryBean<EventSender> imp
         this.event2MessageProducer = event2MessageProducer;
         this.enqueueThreadPoolExecutor = enqueueThreadPoolExecutor;
         this.dequeueThreadPoolExecutor = dequeueThreadPoolExecutor;
-    }
-
-    /**
-     * The producer of the direct strategy. Direct sends run after commit while the thread holds its DB connections, so this producer sends once instead of retrying.
-     */
-    public void setDirectEvent2MessageProducer(Event2MessageProducer directEvent2MessageProducer)
-    {
-        this.directEvent2MessageProducer = directEvent2MessageProducer;
     }
 
     @Value("${" + LEGACY_SKIP_QUEUE_PROPERTY + "}")
@@ -130,8 +121,7 @@ public class EventSenderFactoryBean extends AbstractFactoryBean<EventSender> imp
 
     private DirectEventSender instantiateDirectSender()
     {
-        PropertyCheck.mandatory(this, "directEvent2MessageProducer", directEvent2MessageProducer);
-        return new DirectEventSender(directEvent2MessageProducer);
+        return new DirectEventSender(getEvent2MessageProducer());
     }
 
     private EnqueuingEventSender instantiateAsyncSender()

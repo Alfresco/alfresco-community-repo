@@ -294,9 +294,6 @@ import org.alfresco.util.testing.category.NonBuildTests;
         org.alfresco.messaging.EventMessageFactoryTest.class,
         org.alfresco.messaging.JmsDestinationsTest.class,
         org.alfresco.messaging.NoObjectMessageConverterTest.class,
-        org.alfresco.messaging.SendRetryLoggerTest.class,
-        org.alfresco.messaging.SendRetryTemplateFactoryTest.class,
-        org.alfresco.messaging.SendRetryTemplateTest.class,
         org.alfresco.repo.rawevents.TransactionAwareEventProducerUnitTest.class,
 
         org.alfresco.repo.event2.RepoEvent2UnitSuite.class,

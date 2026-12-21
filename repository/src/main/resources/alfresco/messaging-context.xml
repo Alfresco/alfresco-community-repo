@@ -24,17 +24,9 @@
         </property>
     </bean>
 
-    <!-- Sends every producer's messages, retrying as the messaging.send.retry.* properties say; stopped when the repository stops -->
-    <bean id="eventMessageSender" class="org.alfresco.messaging.EventMessageSender" destroy-method="stop">
+    <!-- Sends every producer's messages -->
+    <bean id="eventMessageSender" class="org.alfresco.messaging.EventMessageSender">
         <constructor-arg ref="messagingJmsOperations" />
-        <constructor-arg>
-            <bean class="org.alfresco.messaging.SendRetryTemplateFactory" factory-method="create">
-                <constructor-arg value="${messaging.send.retry.maxRetries}" />
-                <constructor-arg value="${messaging.send.retry.delay}" />
-                <constructor-arg value="${messaging.send.retry.maxDelay}" />
-                <constructor-arg value="${messaging.send.retry.backoffMultiplier}" />
-            </bean>
-        </constructor-arg>
     </bean>
 
     <bean id="alfrescoEventObjectMapper" class="org.springframework.http.converter.json.Jackson2ObjectMapperFactoryBean">
@@ -61,19 +53,6 @@
     <bean id="event2MessageProducer" class="org.alfresco.repo.event2.Event2MessageProducer">
         <constructor-arg ref="event2MessageFactory" />
         <constructor-arg ref="eventMessageSender" />
-        <constructor-arg value="${repo.event2.topic.endpoint}" />
-    </bean>
-
-    <!-- Sends once, for senders that hold a DB connection while they send: the direct strategy (after commit) and the
-         Enterprise outbox. Retrying would keep that connection while a failure repeats. Not a candidate for autowiring,
-         so that code asking for an Event2MessageProducer by type still gets event2MessageProducer. -->
-    <bean id="singleAttemptEvent2MessageProducer" class="org.alfresco.repo.event2.Event2MessageProducer" autowire-candidate="false">
-        <constructor-arg ref="event2MessageFactory" />
-        <constructor-arg>
-            <bean class="org.alfresco.messaging.EventMessageSender" factory-method="singleAttempt">
-                <constructor-arg ref="messagingJmsOperations" />
-            </bean>
-        </constructor-arg>
         <constructor-arg value="${repo.event2.topic.endpoint}" />
     </bean>
 </beans>

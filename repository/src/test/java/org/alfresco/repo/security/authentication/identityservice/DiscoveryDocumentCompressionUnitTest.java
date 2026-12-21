@@ -52,6 +52,7 @@ import org.springframework.web.client.RestTemplate;
 
 import org.alfresco.repo.security.authentication.identityservice.IdentityServiceFacadeFactoryBean.CustomClientHttpRequestFactory;
 
+@SuppressWarnings("PMD.AvoidAccessibilityAlteration")
 public class DiscoveryDocumentCompressionUnitTest
 {
     private static final String DISCOVERY_JSON = "{\"issuer\":\"http://localhost/realms/alfresco\","

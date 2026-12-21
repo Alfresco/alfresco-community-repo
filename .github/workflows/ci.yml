@@ -213,9 +213,7 @@ jobs:
     name: "Test changelog-check"
     runs-on: ubuntu-slim
     needs: [commit_parser]
-    if: >
-      github.event_name == 'pull_request' &&
-      !contains(needs.commit_parser.outputs.title, '[skip tests]')
+    if: github.event_name == 'pull_request'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 

@@ -1,7 +1,7 @@
 ---
-type: bugfixed
+type: fixed
 title: Folder listings return the correct `totalItems` for non-admin users with the default sort
-issues: ACS-13428
+issues: [ACS-13428]
 audience: public
 breaking: false
 ---

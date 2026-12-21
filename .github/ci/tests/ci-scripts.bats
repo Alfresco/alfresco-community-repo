@@ -98,7 +98,7 @@ make_repo() {
     run bash "$RESOLVE"
 
     [ "$status" -eq 0 ]
-    [ "$(query db-tests '[.[].name] | join(",")')" = "MariaDB 11.8,MySQL 8,PostgreSQL 17.9" ]
+    [ "$(query db-tests '[.[].name] | join(",")')" = "MariaDB 12.3,MySQL 8,PostgreSQL 17.9" ]
 }
 
 @test "a PR with [DB] in its title keeps every DB test (case-insensitive)" {

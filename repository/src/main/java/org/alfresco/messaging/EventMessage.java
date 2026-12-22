@@ -47,6 +47,6 @@ public record EventMessage(Destination destination, String body, Map<String, Obj
     @Override
     public String toString()
     {
-        return "EventMessage[destination=" + destination + ", headers=" + headers + "]";
+        return "EventMessage[destination=" + destination + ", headers=" + headers.keySet() + "]";
     }
 }

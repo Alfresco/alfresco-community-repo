@@ -131,6 +131,7 @@ public final class JmsDestinations
      */
     private static String withoutOptions(String endpoint)
     {
-        return endpoint == null ? null : endpoint.replaceFirst("\\?.*", "");
+        int options = endpoint == null ? -1 : endpoint.indexOf('?');
+        return options < 0 ? endpoint : endpoint.substring(0, options);
     }
 }

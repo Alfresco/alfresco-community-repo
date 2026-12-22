@@ -26,6 +26,8 @@
 package org.alfresco.messaging;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -47,5 +49,14 @@ public class EventMessageTest
         headers.put("custom", 8);
 
         assertEquals(Map.of("custom", 7), message.headers());
+    }
+
+    @Test
+    public void describesTheHeadersByNameOnly()
+    {
+        String text = new EventMessage(QUEUE, "event", Map.of("custom", "header-value")).toString();
+
+        assertTrue(text, text.contains("custom"));
+        assertFalse(text, text.contains("header-value"));
     }
 }

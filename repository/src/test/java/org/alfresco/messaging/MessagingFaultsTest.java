@@ -104,9 +104,8 @@ public class MessagingFaultsTest
     @Test(timeout = 2 * TIMEOUT_MS)
     public void consumersStartWhileTheBrokerIsDownAndConsumeOnceItIsBack() throws Exception
     {
-        long started = System.currentTimeMillis();
+        // The broker starts only after the context, so a start that waits for it fails on the test timeout.
         context = context(failoverUrl);
-        assertTrue("Start waited for the broker", System.currentTimeMillis() - started < OUTAGE_MS);
 
         broker.start();
         NodeRef nodeRef = new NodeRef("workspace://SpacesStore/" + GUID.generate());

@@ -142,6 +142,15 @@ public class JmsDestinationsTest
     }
 
     @Test
+    public void errorsLeaveOutOptionsThatSpanLines()
+    {
+        IllegalArgumentException error = assertThrows(IllegalArgumentException.class, () -> JmsDestinations.resolve("jms:q?password=first-line\nsecond-line"));
+
+        assertTrue(error.getMessage(), error.getMessage().startsWith("Unsupported messaging endpoint 'jms:q':"));
+        assertFalse(error.getMessage(), error.getMessage().contains("second-line"));
+    }
+
+    @Test
     public void replyQueueMustBeASingleQueueWithoutOptions()
     {
         assertEquals(new ActiveMQQueue("reply"), JmsDestinations.resolveReplyQueue("reply"));

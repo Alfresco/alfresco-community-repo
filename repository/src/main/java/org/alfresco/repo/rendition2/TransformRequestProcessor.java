@@ -44,7 +44,7 @@ import org.alfresco.util.ParameterCheck;
  */
 public class TransformRequestProcessor
 {
-    private static Log logger = LogFactory.getLog(TransformRequestProcessor.class);
+    private static final Log LOG = LogFactory.getLog(TransformRequestProcessor.class);
 
     private RenditionService2Impl renditionService2;
     private ObjectMapper messagingObjectMapper;
@@ -70,15 +70,15 @@ public class TransformRequestProcessor
      */
     public void process(String body)
     {
-        if (logger.isDebugEnabled())
+        if (LOG.isDebugEnabled())
         {
-            logger.debug("Processing message [thread=" + Thread.currentThread().getId() + ", body=" + body + "]");
+            LOG.debug("Processing message [thread=" + Thread.currentThread().getId() + ", body=" + body + "]");
         }
         if (body == null || body.isEmpty())
         {
-            if (logger.isDebugEnabled())
+            if (LOG.isDebugEnabled())
             {
-                logger.debug("Message body is null or empty");
+                LOG.debug("Message body is null or empty");
             }
             return;
         }
@@ -89,7 +89,7 @@ public class TransformRequestProcessor
         }
         catch (Exception e)
         {
-            logger.error("Failed to process transform request event: " + body, e);
+            LOG.error("Failed to process transform request event: " + body, e);
         }
     }
 

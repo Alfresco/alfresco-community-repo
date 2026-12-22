@@ -27,20 +27,31 @@ package org.alfresco.repo.rawevents;
 
 import java.util.List;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+
 import org.alfresco.messaging.EventMessage;
+import org.alfresco.messaging.EventMessageFactory;
+import org.alfresco.repo.rawevents.TransactionAwareEventProducer.PendingEvent;
 import org.alfresco.repo.transaction.AlfrescoTransactionSupport;
 
 /**
- * The messages that {@link TransactionAwareEventProducer} holds until the current transaction commits.
+ * The events that {@link TransactionAwareEventProducer} holds until the current transaction commits, as the messages they become.
  */
 public final class PendingEventMessages
 {
+    private static final EventMessageFactory MESSAGE_FACTORY = new EventMessageFactory(new ObjectMapper());
+
     private PendingEventMessages()
     {}
 
-    public static List<EventMessage> inCurrentTransaction()
+    public static List<EventMessage> getEventMessages()
     {
-        List<EventMessage> pending = AlfrescoTransactionSupport.getResource(TransactionAwareEventProducer.POST_TRANSACTION_PENDING_REQUESTS);
-        return pending == null ? List.of() : List.copyOf(pending);
+        List<PendingEvent> pending = AlfrescoTransactionSupport.getResource(TransactionAwareEventProducer.POST_TRANSACTION_PENDING_REQUESTS);
+        return pending == null ? List.of() : pending.stream().map(PendingEventMessages::createEvent).toList();
+    }
+
+    private static EventMessage createEvent(PendingEvent pendingEvent)
+    {
+        return MESSAGE_FACTORY.create(pendingEvent.destination(), pendingEvent.event(), pendingEvent.headers());
     }
 }

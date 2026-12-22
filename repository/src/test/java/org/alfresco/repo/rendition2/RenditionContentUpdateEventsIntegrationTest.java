@@ -122,9 +122,9 @@ public class RenditionContentUpdateEventsIntegrationTest extends BaseSpringTest
         }
         NodeRef nodeRef = retryingTransactionHelper.doInTransaction(this::createRenditionedContentNode);
 
-        List<EventMessage> pending = updateContent(nodeRef);
+        List<EventMessage> eventMessages = updateContent(nodeRef);
 
-        assertEquals(List.of(nodeRef.toString()), renditionEventNodes(pending));
+        assertEquals(List.of(nodeRef.toString()), renditionEventNodes(eventMessages));
     }
 
     @Test
@@ -184,7 +184,7 @@ public class RenditionContentUpdateEventsIntegrationTest extends BaseSpringTest
     {
         return retryingTransactionHelper.doInTransaction(() -> {
             contentService.getWriter(nodeRef, ContentModel.PROP_CONTENT, true).putContent("content update");
-            return PendingEventMessages.inCurrentTransaction();
+            return PendingEventMessages.getEventMessages();
         });
     }
 

@@ -26,15 +26,16 @@
 package org.alfresco.repo.rawevents;
 
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertThrows;
 import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import jakarta.jms.Destination;
@@ -118,10 +119,28 @@ public class TransactionAwareEventProducerUnitTest
     }
 
     @Test
-    public void eventThatCannotBePreparedFailsTheTransaction()
+    public void eventThatCannotBeWrittenDoesNotFailTheTransactionOrStopTheNextOne()
     {
-        assertThrows(AlfrescoRuntimeException.class, () -> transaction.executeWithoutResult(status -> producer.send(QUEUE, new Object())));
-        verifyNoInteractions(sender);
+        transaction.executeWithoutResult(status -> {
+            producer.send(QUEUE, new UnwritableEvent());
+            producer.send(QUEUE, "next");
+        });
+
+        verify(sender).send(argThat(message -> "next".equals(message.body())));
+        verifyNoMoreInteractions(sender);
+    }
+
+    @Test
+    public void headersAreTakenWhenTheEventIsSent()
+    {
+        Map<String, Object> headers = new HashMap<>(Map.of(EventMessageConverter.JMS_CORRELATION_ID, "request-1"));
+
+        transaction.executeWithoutResult(status -> {
+            producer.send(QUEUE, "reply", headers);
+            headers.put(EventMessageConverter.JMS_CORRELATION_ID, "changed");
+        });
+
+        verify(sender).send(argThat(message -> "request-1".equals(message.headers().get(EventMessageConverter.JMS_CORRELATION_ID))));
     }
 
     @Test
@@ -141,5 +160,14 @@ public class TransactionAwareEventProducerUnitTest
     private static ArgumentMatcher<EventMessage> sentTo(Destination destination)
     {
         return message -> message != null && message.destination().equals(destination);
+    }
+
+    /** No mapper can write it: its only property throws. */
+    public static class UnwritableEvent
+    {
+        public String getName()
+        {
+            throw new IllegalStateException("Not written in a test");
+        }
     }
 }

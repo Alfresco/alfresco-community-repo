@@ -9,7 +9,8 @@ java-version: "21"
 db-tests:
   - { name: MariaDB 11.8, profile: mariadb, version: "11.8", pr-gated: true }
   - { name: MariaDB 12.3, profile: mariadb, version: "12.3"}
-  - { name: MySQL 8, profile: mysql, version: "8" }
+  - { name: MySQL 8.4, profile: mysql, version: "8.4" }
+  - { name: MySQL 9.7, profile: mysql, version: "9.7" }
   - { name: PostgreSQL 15.17, profile: postgres, version: "15.17", pr-gated: true }
   - { name: PostgreSQL 16.13, profile: postgres, version: "16.13", pr-gated: true }
   - { name: PostgreSQL 17.9, profile: postgres, version: "17.9" }

@@ -98,7 +98,7 @@ make_repo() {
     run bash "$RESOLVE"
 
     [ "$status" -eq 0 ]
-    [ "$(query db-tests '[.[].name] | join(",")')" = "MariaDB 12.3,MySQL 8,PostgreSQL 17.9" ]
+    [ "$(query db-tests '[.[].name] | join(",")')" = "MariaDB 12.3,MySQL 8.4,MySQL 9.7,PostgreSQL 17.9" ]
 }
 
 @test "a PR with [DB] in its title keeps every DB test (case-insensitive)" {
@@ -218,7 +218,7 @@ make_repo() {
     as_release
     export INPUT_JAVA_VERSION="21"
     # The caller passes everything except tas-tests, as if tas-tests had been added on master after the cut
-    export INPUT_DB_TESTS='- { name: MySQL 8, profile: mysql, version: "8" }'
+    export INPUT_DB_TESTS='- { name: MySQL 8.4, profile: mysql, version: "8.4" }'
     export INPUT_ACTIVEMQ_PROFILES="[activemq6]"
     export INPUT_APP_CONTEXT_TESTS="- { testSuite: AppContext01TestSuite, compose-profile: with-transform-core-aio }"
     export INPUT_AGS_REST_API_SUITES="[testng.xml]"
@@ -227,7 +227,7 @@ make_repo() {
 
     [ "$status" -eq 0 ]
     [ "$(get_output tas-tests)" = "[]" ]
-    [ "$(query db-tests '[.[].name] | join(",")')" = "MySQL 8" ]
+    [ "$(query db-tests '[.[].name] | join(",")')" = "MySQL 8.4" ]
 }
 
 @test "release branch: a caller without java-version fails instead of taking master's Java" {

@@ -151,8 +151,8 @@
         <spotless-plugin.version>2.45.0</spotless-plugin.version>
 
         <dependency.postgresql.version>42.7.12</dependency.postgresql.version>
-        <dependency.mysql.version>8.0.30</dependency.mysql.version>
-        <dependency.mysql-image.version>8</dependency.mysql-image.version>
+        <dependency.mysql.version>26.10.0</dependency.mysql.version>
+        <dependency.mysql-image.version>8.4</dependency.mysql-image.version>
         <dependency.mariadb.version>3.5.11</dependency.mariadb.version>
         <dependency.tas-utility.version>6.0.4</dependency.tas-utility.version>
         <dependency.rest-assured.version>5.5.7</dependency.rest-assured.version>
@@ -882,8 +882,8 @@
                 <version>${dependency.postgresql.version}</version>
             </dependency>
             <dependency>
-                <groupId>mysql</groupId>
-                <artifactId>mysql-connector-java</artifactId>
+                <groupId>com.mysql</groupId>
+                <artifactId>mysql-connector-j</artifactId>
                 <version>${dependency.mysql.version}</version>
             </dependency>
             <dependency>

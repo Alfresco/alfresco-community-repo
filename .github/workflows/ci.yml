@@ -41,7 +41,7 @@ on:
         description: "Full TAS test matrix: list of {test-name, pom-dir, test-profile, compose-file, mvn-options}"
         type: string
         default: ""
-      ags-rest-api-suites:
+      ags-suites:
         description: "TestNG suite files for the AGS Community REST API tests"
         type: string
         default: ""
@@ -127,7 +127,7 @@ jobs:
           INPUT_ACTIVEMQ_PROFILES: ${{ inputs.activemq-profiles }}
           INPUT_APP_CONTEXT_TESTS: ${{ inputs.app-context-tests }}
           INPUT_TAS_TESTS: ${{ inputs.tas-tests }}
-          INPUT_AGS_REST_API_SUITES: ${{ inputs.ags-rest-api-suites }}
+          INPUT_AGS_REST_API_SUITES: ${{ inputs.ags-suites }}
         run: bash .ci-logic/.github/ci/resolve-ci-config.sh
 
   pre_commit:
@@ -148,7 +148,7 @@ jobs:
           remove-tools-cache: 'false'
       - uses: Alfresco/alfresco-build-tools/.github/actions/setup-java-build@44e7455032c2f1c0cc471bb0f132b3fdd074bbbd # v19.23.0
         with:
-          java-version: ${{ needs.commit_parser.outputs.java-version }}
+          java-version: "17"
           # Separate cache so this job (which only resolves plugins) never saves a partial Maven repository
           # under the main key. The prefix must not start with "maven" or other jobs' restore-keys would match it.
           cache-key-prefix: pre-commit-maven

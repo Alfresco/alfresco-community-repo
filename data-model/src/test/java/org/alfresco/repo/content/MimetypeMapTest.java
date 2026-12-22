@@ -88,7 +88,7 @@ public class MimetypeMapTest extends TestCase
     {
         ((MimetypeMap) mimetypeService).setConfigService(configService);
         ((MimetypeMap) mimetypeService).setMimetypeJsonConfigDir(null);
-        ((MimetypeMap) mimetypeService).setDetectionMappings(MimetypeMap.DEFAULT_DETECTION_MAPPINGS);
+        ((MimetypeMap) mimetypeService).setDetectionMappings("");
         ((MimetypeMap) mimetypeService).init();
     }
 
@@ -253,8 +253,10 @@ public class MimetypeMapTest extends TestCase
     }
 
     @Test
-    public void testDefaultDetectionMappings() throws Exception
+    public void testDetectionMappingsToTextPlain() throws Exception
     {
+        ((MimetypeMap) mimetypeService).setDetectionMappings("application/json=text/plain,application/x-ndjson=text/plain,application/x-ipynb+json=text/plain,application/vnd.geogebra.pinboard=text/plain,application/x-fec=text/plain");
+
         assertEquals(MimetypeMap.MIMETYPE_JSON, guess("file.json", JSON));
         assertEquals(MimetypeMap.MIMETYPE_TEXT_PLAIN, guess("file.txt", JSON));
         assertEquals(MimetypeMap.MIMETYPE_TEXT_PLAIN, guess(null, JSON));
@@ -270,26 +272,18 @@ public class MimetypeMapTest extends TestCase
     @Test
     public void testEmptyDetectionMappingsKeepDetectedTypes() throws Exception
     {
+        ((MimetypeMap) mimetypeService).setDetectionMappings("application/json=text/plain,application/x-ndjson=text/plain");
         ((MimetypeMap) mimetypeService).setDetectionMappings("");
 
         assertEquals(MimetypeMap.MIMETYPE_JSON, guess("file.json", JSON));
         assertEquals(MimetypeMap.MIMETYPE_JSON, guess("file.txt", JSON));
         assertEquals(MimetypeMap.MIMETYPE_JSON, guess(null, JSON));
         assertEquals("application/x-ndjson", guess("file.jsonl", JSON_LINES));
-    }
 
-    @Test
-    public void testMissingDetectionMappingsKeepDefault() throws Exception
-    {
-        ((MimetypeMap) mimetypeService).setDetectionMappings("${mimetype.detection.mappings}");
+        ((MimetypeMap) mimetypeService).setDetectionMappings("application/json=text/plain");
+        ((MimetypeMap) mimetypeService).setDetectionMappings(" ");
 
-        assertEquals(MimetypeMap.MIMETYPE_TEXT_PLAIN, guess("file.txt", JSON));
-        assertEquals(MimetypeMap.MIMETYPE_TEXT_PLAIN, guess("file.jsonl", JSON_LINES));
-
-        ((MimetypeMap) mimetypeService).setDetectionMappings(null);
-
-        assertEquals(MimetypeMap.MIMETYPE_TEXT_PLAIN, guess("file.txt", JSON));
-        assertEquals(MimetypeMap.MIMETYPE_TEXT_PLAIN, guess("file.jsonl", JSON_LINES));
+        assertEquals(MimetypeMap.MIMETYPE_JSON, guess("file.txt", JSON));
     }
 
     @Test
@@ -321,6 +315,8 @@ public class MimetypeMapTest extends TestCase
     @Test
     public void testGetMimetypeIfNotMatchesForJson() throws Exception
     {
+        ((MimetypeMap) mimetypeService).setDetectionMappings("application/json=text/plain");
+
         assertNull(mimetypeService.getMimetypeIfNotMatches(new DummyContentReader(MimetypeMap.MIMETYPE_JSON, JSON)));
         assertNull(mimetypeService.getMimetypeIfNotMatches(new DummyContentReader(MimetypeMap.MIMETYPE_TEXT_PLAIN, JSON)));
 

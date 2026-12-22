@@ -42,13 +42,15 @@ Flag each of these, naming the job or line and the release branches it would bre
    script predates the change.
 6. **Secrets and permissions.** A new secret is fine with `secrets: inherit` only if it exists at repo or org level.
    Declare it under `on.workflow_call.secrets` in `ci.yml` and in `.github/ci/release-branch-ci-example.yml` too.
+   A release branch whose `master_release.yml` passes an explicit secret map to its own `ci.yml` (26.3, for example)
+   needs the secret added there as well, or it never reaches the caller to be inherited on push builds.
    Release callers grant `contents: read`, `id-token: write` and `security-events: write`. A job that needs any other
    `permissions:` value fails on release branches until each caller grants it, because a called workflow cannot
    exceed its caller's permissions.
 7. **Job outputs.** Values that look like passwords are dropped from job outputs. Keep credentials, such as the Auth0
    ones of `app-context-tests`, out of `defaults.yml` and the resolver's outputs; map them inside the job instead.
-8. **Re-runs.** Re-running a release branch run reuses the old workflow version. Do not suggest a re-run to pick up
-   a master CI fix; a new commit on the branch is needed.
+8. **Re-runs.** To pick up a master CI fix on a release branch, suggest "Re-run all jobs", which resolves `@master`
+   again. "Re-run failed jobs" or a single job keeps the workflow commit of the first attempt.
 9. **Tests.** A change to `.github/ci/` must update `.github/ci/tests/ci-scripts.bats`.
 
 If none of these apply, say that the change is safe for release branches and why, in one sentence.

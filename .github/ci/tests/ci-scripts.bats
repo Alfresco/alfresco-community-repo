@@ -52,7 +52,7 @@ make_repo() {
 
     [ "$status" -eq 0 ]
     [ "$(get_output java-version)" = "21" ]
-    [ "$(query db-tests 'length')" = "6" ]
+    [ "$(query db-tests 'length')" = "7" ]
     [ "$(get_output activemq-profiles)" = '["activemq6","activemq5"]' ]
     [ "$(query tas-tests 'length')" = "16" ]
     [ "$(query tas-tests 'any(.[]; ."test-name" == "REST API TAS tests part4")')" = "true" ]
@@ -88,7 +88,7 @@ make_repo() {
 
     [ "$status" -eq 0 ]
     [ "$(query tas-tests 'length')" = "1" ]
-    [ "$(query db-tests 'length')" = "6" ]
+    [ "$(query db-tests 'length')" = "7" ]
 }
 
 @test "a PR without [db] in its title drops the pr-gated DB tests" {
@@ -108,7 +108,7 @@ make_repo() {
     run bash "$RESOLVE"
 
     [ "$status" -eq 0 ]
-    [ "$(query db-tests 'length')" = "6" ]
+    [ "$(query db-tests 'length')" = "7" ]
 }
 
 @test "[] means none, and JSON is accepted as well as YAML" {
@@ -186,7 +186,7 @@ make_repo() {
 
     [ "$status" -eq 0 ]
     [ "$(query tas-tests 'length')" = "16" ]
-    [ "$(query db-tests 'length')" = "6" ]
+    [ "$(query db-tests 'length')" = "7" ]
 }
 
 @test "a PR into master runs its own CI too (both refs are the PR merge ref)" {

@@ -36,7 +36,6 @@ import java.util.Map;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.apache.activemq.command.ActiveMQQueue;
-import org.apache.activemq.command.ActiveMQTopic;
 import org.junit.Test;
 
 import org.alfresco.error.AlfrescoRuntimeException;
@@ -50,38 +49,31 @@ public class EventMessageFactoryTest
     @Test
     public void objectIsWrittenAsJsonAndStringUnchanged()
     {
-        EventMessage object = factory.create("jms:queue", Map.of("key", "value"));
-        EventMessage text = factory.create("amqp:topic:topic", "{not json");
+        EventMessage object = factory.create(QUEUE, Map.of("key", "value"));
+        EventMessage text = factory.create(QUEUE, "{not json");
 
-        assertEquals(QUEUE, object.getDestination());
-        assertEquals("{\"key\":\"value\"}", object.getBody());
-        assertEquals(new ActiveMQTopic("topic"), text.getDestination());
-        assertEquals("{not json", text.getBody());
+        assertEquals(QUEUE, object.destination());
+        assertEquals("{\"key\":\"value\"}", object.body());
+        assertEquals("{not json", text.body());
     }
 
     @Test
     public void messageCarriesTheCallersHeadersAndTheAmqpMessageFormat()
     {
         Map<String, Object> headers = new HashMap<>();
-        headers.put(EventMessage.JMS_CORRELATION_ID, "request-1");
+        headers.put(EventMessageConverter.JMS_CORRELATION_ID, "request-1");
         headers.put("custom", 7);
 
         EventMessage message = factory.create(QUEUE, "event", headers);
 
-        assertEquals(Map.of(EventMessage.JMS_CORRELATION_ID, "request-1", "custom", 7, JMS_AMQP_MESSAGE_FORMAT, AMQP_UNKNOWN), message.getHeaders());
+        assertEquals(Map.of(EventMessageConverter.JMS_CORRELATION_ID, "request-1", "custom", 7, JMS_AMQP_MESSAGE_FORMAT, AMQP_UNKNOWN), message.headers());
         assertEquals("The caller's headers changed", 2, headers.size());
-    }
-
-    @Test
-    public void unsupportedEndpointIsRejected()
-    {
-        assertThrows(AlfrescoRuntimeException.class, () -> factory.create("mock:queue", "event"));
     }
 
     @Test
     public void eventThatCannotBeWrittenAsJsonIsRejected()
     {
-        assertThrows(AlfrescoRuntimeException.class, () -> factory.create(QUEUE, new Object(), null));
+        assertThrows(AlfrescoRuntimeException.class, () -> factory.create(QUEUE, new Object()));
     }
 
     @Test

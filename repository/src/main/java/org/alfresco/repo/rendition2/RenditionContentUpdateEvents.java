@@ -25,6 +25,8 @@
  */
 package org.alfresco.repo.rendition2;
 
+import jakarta.jms.Destination;
+
 import org.alfresco.model.RenditionModel;
 import org.alfresco.repo.content.ContentServicePolicies.OnContentUpdatePolicy;
 import org.alfresco.repo.policy.Behaviour.NotificationFrequency;
@@ -40,7 +42,7 @@ import org.alfresco.service.cmr.repository.NodeRef;
 import org.alfresco.util.GUID;
 
 /**
- * Sends a content updated event to the endpoint when the content of a node with renditions changes. {@link RenditionEventProcessor} consumes it.
+ * Sends a content updated event to the destination when the content of a node with renditions changes. {@link RenditionEventProcessor} consumes it.
  * <p>
  * Bound while the Messaging subsystem runs, and unbound when it stops, so a restart does not bind it twice.
  */
@@ -48,7 +50,7 @@ public class RenditionContentUpdateEvents implements OnContentUpdatePolicy
 {
     private PolicyComponent policyComponent;
     private TransactionAwareEventProducer transactionAwareEventProducer;
-    private String endpoint;
+    private Destination destination;
     private BehaviourDefinition<ClassBehaviourBinding> behaviour;
 
     public void setPolicyComponent(PolicyComponent policyComponent)
@@ -61,9 +63,9 @@ public class RenditionContentUpdateEvents implements OnContentUpdatePolicy
         this.transactionAwareEventProducer = transactionAwareEventProducer;
     }
 
-    public void setEndpoint(String endpoint)
+    public void setDestination(Destination destination)
     {
-        this.endpoint = endpoint;
+        this.destination = destination;
     }
 
     public void bind()
@@ -85,7 +87,7 @@ public class RenditionContentUpdateEvents implements OnContentUpdatePolicy
     public void onContentUpdate(NodeRef nodeRef, boolean newContent)
     {
         OnContentUpdatePolicyEvent event = createOnContentUpdateEvent(nodeRef, newContent);
-        transactionAwareEventProducer.send(endpoint, event);
+        transactionAwareEventProducer.send(destination, event);
     }
 
     private OnContentUpdatePolicyEvent createOnContentUpdateEvent(NodeRef sourceNodeRef, boolean newContent)

@@ -34,9 +34,12 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
+import java.util.ArrayList;
 import jakarta.jms.ObjectMessage;
+import jakarta.jms.Session;
 
 import org.apache.activemq.command.ActiveMQBytesMessage;
 import org.apache.activemq.command.ActiveMQObjectMessage;
@@ -47,9 +50,9 @@ import org.apache.activemq.command.ProducerId;
 import org.junit.Test;
 import org.springframework.jms.support.converter.MessageConversionException;
 
-public class NoObjectMessageConverterTest
+public class ObjectMessageRejectingConverterTest
 {
-    private final NoObjectMessageConverter converter = new NoObjectMessageConverter();
+    private final ObjectMessageRejectingConverter converter = new ObjectMessageRejectingConverter();
 
     @Test
     public void textIsReadAsAString() throws Exception
@@ -85,6 +88,17 @@ public class NoObjectMessageConverterTest
         assertEquals("Refused ObjectMessage " + message.getJMSMessageID() + " on queue://acs-repo-rendition-events from producer " + producer
                 + " as user alice: ObjectMessages are not supported", refused.getMessage());
         verify(message, never()).getObject();
+    }
+
+    @Test
+    public void serializableObjectIsNotSentAsAnObjectMessage()
+    {
+        Session session = mock(Session.class);
+
+        MessageConversionException refused = assertThrows(MessageConversionException.class, () -> converter.toMessage(new ArrayList<>(), session));
+
+        assertEquals("Refused to send a java.util.ArrayList as an ObjectMessage: ObjectMessages are not supported", refused.getMessage());
+        verifyNoInteractions(session);
     }
 
     @Test

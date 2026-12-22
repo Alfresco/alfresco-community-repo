@@ -30,68 +30,18 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 import jakarta.jms.Destination;
-import jakarta.jms.JMSException;
-import jakarta.jms.Session;
-import jakarta.jms.TextMessage;
 
 /**
- * A text message to send: its destination, body and headers. It does not change, so it can be kept until a transaction commits and sent again after a failed attempt.
- * <p>
- * Headers become message properties, except {@link #JMS_CORRELATION_ID} (a String) and {@link #JMS_REPLY_TO} (a {@link Destination}), which set the message fields of the same name. A header without a value is left out.
+ * A text message to send: its destination, body and headers. It does not change, so it can be kept until a transaction commits. {@link EventMessageConverter} describes how it is written.
  */
-public final class EventMessage
+public record EventMessage(Destination destination, String body, Map<String, Object> headers)
 {
-    public static final String JMS_CORRELATION_ID = "JMSCorrelationID";
-    public static final String JMS_REPLY_TO = "JMSReplyTo";
-
-    private final Destination destination;
-    private final String body;
-    private final Map<String, Object> headers;
-
-    /**
-     * @param headers
-     *            copied, may be null
-     */
-    public EventMessage(Destination destination, String body, Map<String, Object> headers)
+    public EventMessage
     {
-        this.destination = Objects.requireNonNull(destination, "destination");
-        this.body = Objects.requireNonNull(body, "body");
-        this.headers = headers == null ? Map.of() : Collections.unmodifiableMap(new HashMap<>(headers));
-    }
-
-    public Destination getDestination()
-    {
-        return destination;
-    }
-
-    public String getBody()
-    {
-        return body;
-    }
-
-    public Map<String, Object> getHeaders()
-    {
-        return headers;
-    }
-
-    public TextMessage toTextMessage(Session session) throws JMSException
-    {
-        TextMessage message = session.createTextMessage(body);
-        for (Map.Entry<String, Object> header : headers.entrySet())
-        {
-            Object value = header.getValue();
-            if (value == null)
-            {
-                continue;
-            }
-            switch (header.getKey())
-            {
-            case JMS_CORRELATION_ID -> message.setJMSCorrelationID((String) value);
-            case JMS_REPLY_TO -> message.setJMSReplyTo((Destination) value);
-            default -> message.setObjectProperty(header.getKey(), value);
-            }
-        }
-        return message;
+        Objects.requireNonNull(destination, "destination");
+        Objects.requireNonNull(body, "body");
+        Objects.requireNonNull(headers, "headers");
+        headers = Collections.unmodifiableMap(new HashMap<>(headers));
     }
 
     @Override

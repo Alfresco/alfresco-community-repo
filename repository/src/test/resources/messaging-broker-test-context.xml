@@ -39,7 +39,11 @@
             </bean>
         </constructor-arg>
         <constructor-arg ref="eventMessageSender" />
-        <constructor-arg value="${repo.event2.topic.endpoint}" />
+        <constructor-arg>
+            <bean class="org.alfresco.messaging.JmsDestinations" factory-method="resolve">
+                <constructor-arg value="${repo.event2.topic.endpoint}" />
+            </bean>
+        </constructor-arg>
     </bean>
 
     <bean id="renditionEventProcessor" class="org.alfresco.repo.rendition2.RenditionEventProcessor">

@@ -124,7 +124,7 @@ public class SentMessagesTest
         event.setNodeRef("workspace://SpacesStore/" + GUID.generate());
 
         transactionTemplate.executeWithoutResult(status -> {
-            transactionAwareEventProducer.send("jms:" + queue + "?jmsMessageType=Text", event);
+            transactionAwareEventProducer.send(new ActiveMQQueue(queue), event);
             assertNull("Sent before commit", receive(new ActiveMQQueue(queue), 500));
         });
 
@@ -137,7 +137,7 @@ public class SentMessagesTest
     {
         String queue = uniqueName();
 
-        transactionTemplate.executeWithoutResult(status -> transactionAwareEventProducer.send("jms:" + queue, "plain text"));
+        transactionTemplate.executeWithoutResult(status -> transactionAwareEventProducer.send(new ActiveMQQueue(queue), "plain text"));
 
         assertEquals(new ReceivedMessage("queue://" + queue, TEXT, "plain text", null, null, DeliveryMode.PERSISTENT, DEFAULT_PRIORITY, 0,
                 null, PROPERTIES), receive(new ActiveMQQueue(queue), TIMEOUT_MS));
@@ -179,7 +179,7 @@ public class SentMessagesTest
 
         transactionTemplate.executeWithoutResult(status -> {
             transactionAwareEventProducer.send(new ActiveMQQueue(queue), "unsendable", new HashMap<>(Map.of("unsupportedType", new Object())));
-            transactionAwareEventProducer.send("jms:" + queue, "next");
+            transactionAwareEventProducer.send(new ActiveMQQueue(queue), "next");
         });
 
         assertEquals(new ReceivedMessage("queue://" + queue, TEXT, "next", null, null, DeliveryMode.PERSISTENT, DEFAULT_PRIORITY, 0, null,
@@ -205,7 +205,7 @@ public class SentMessagesTest
         {
             try (MessageConsumer consumer = client.subscribe(endpoint.getValue()))
             {
-                transactionTemplate.executeWithoutResult(status -> transactionAwareEventProducer.send(endpoint.getKey(), endpoint.getKey()));
+                transactionTemplate.executeWithoutResult(status -> transactionAwareEventProducer.send(JmsDestinations.resolve(endpoint.getKey()), endpoint.getKey()));
 
                 ReceivedMessage received = ReceivedMessage.of(consumer.receive(TIMEOUT_MS));
                 assertEquals(endpoint.getKey(), endpoint.getKey(), received == null ? null : received.body());

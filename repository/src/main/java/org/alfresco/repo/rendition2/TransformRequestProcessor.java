@@ -25,14 +25,12 @@
  */
 package org.alfresco.repo.rendition2;
 
-import java.io.IOException;
 import java.util.Map;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
-import org.alfresco.error.AlfrescoRuntimeException;
 import org.alfresco.messaging.JmsDestinations;
 import org.alfresco.repo.security.authentication.AuthenticationUtil;
 import org.alfresco.service.cmr.repository.NodeRef;
@@ -46,7 +44,7 @@ import org.alfresco.util.ParameterCheck;
  */
 public class TransformRequestProcessor
 {
-    private static Log logger = LogFactory.getLog(RenditionEventProcessor.class);
+    private static Log logger = LogFactory.getLog(TransformRequestProcessor.class);
 
     private RenditionService2Impl renditionService2;
     private ObjectMapper messagingObjectMapper;
@@ -74,7 +72,7 @@ public class TransformRequestProcessor
     {
         if (logger.isDebugEnabled())
         {
-            logger.info("Processing message [thread=" + Thread.currentThread().getId() + ", body=" + body + "]");
+            logger.debug("Processing message [thread=" + Thread.currentThread().getId() + ", body=" + body + "]");
         }
         if (body == null || body.isEmpty())
         {
@@ -86,17 +84,8 @@ public class TransformRequestProcessor
         }
         try
         {
-            TransformRequest event;
-            try
-            {
-                event = messagingObjectMapper.readValue(body, TransformRequest.class);
-            }
-            catch (IOException e)
-            {
-                logger.error("Failed to unmarshal event [" + body + "]", e);
-                throw new AlfrescoRuntimeException("Failed to unmarshal event, skipping processing of this event.");
-            }
-            processEvent(event);
+            var transformRequest = messagingObjectMapper.readValue(body, TransformRequest.class);
+            processEvent(transformRequest);
         }
         catch (Exception e)
         {

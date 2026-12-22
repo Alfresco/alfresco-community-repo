@@ -25,29 +25,28 @@
  */
 package org.alfresco.messaging;
 
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Set;
+import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 import jakarta.jms.Destination;
 
 import org.apache.activemq.command.ActiveMQQueue;
 import org.apache.activemq.command.ActiveMQTopic;
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
 
 /**
- * Resolves the messaging endpoints the repository is configured with, such as {@code amqp:topic:alfresco.repo.event2} or {@code jms:acs-repo-rendition-events?jmsMessageType=Text}, to ActiveMQ destinations.
+ * Resolves the messaging endpoints the repository is configured with, such as {@code amqp:topic:alfresco.repo.event2} or {@code jms:acs-repo-rendition-events}, to ActiveMQ destinations.
  * <p>
- * An endpoint is an optional {@code jms:}, {@code activemq:} or {@code amqp:} prefix, an optional {@code queue:} or {@code topic:}, the destination name and optional options. A destination without {@code topic:} is a queue. Slashes after a prefix are ignored, as Camel did, so {@code jms://name} and {@code jms:queue://name} name the same queue. Unknown options are rejected rather than ignored, because they could have changed how messages were sent.
+ * An endpoint is an optional {@code jms:}, {@code activemq:} or {@code amqp:} prefix, an optional {@code queue:} or {@code topic:}, the destination name and optional options. A destination without {@code topic:} is a queue. Slashes after a prefix are ignored, as Camel did, so {@code jms://name} and {@code jms:queue://name} name the same queue.
  * <p>
- * The options are {@code jmsMessageType=Text} and {@code preserveMessageQos=true}, which describe what the repository does anyway, and Camel's {@code concurrentConsumers} and {@code maxConcurrentConsumers}, which set the number of consumers of an endpoint the repository listens to.
+ * Options the repository does not use, such as Camel's {@code jmsMessageType} or {@code preserveMessageQos}, are ignored with a warning.
  */
 public final class JmsDestinations
 {
+    private static final Log LOG = LogFactory.getLog(JmsDestinations.class);
     private static final Pattern ENDPOINT = Pattern.compile("^(?:(?:jms|activemq|amqp):(?://)?)?(?:(queue|topic):/*)?([^:?/][^:?]*)(?:\\?(.*))?$");
-    private static final Set<String> SUPPORTED_OPTIONS = Set.of("jmsMessageType=Text", "preserveMessageQos=true");
-    private static final String CONCURRENT_CONSUMERS = "concurrentConsumers";
-    private static final String MAX_CONCURRENT_CONSUMERS = "maxConcurrentConsumers";
 
     private JmsDestinations()
     {}
@@ -58,10 +57,15 @@ public final class JmsDestinations
      */
     public static Destination resolve(String endpoint)
     {
-        Matcher matcher = match(endpoint);
-        concurrency(endpoint, matcher.group(3));
-        String name = matcher.group(2);
-        return "topic".equals(matcher.group(1)) ? new ActiveMQTopic(name) : new ActiveMQQueue(name);
+        Endpoint parsed = parse(endpoint);
+        List<String> ignored = parsed.options().ignored();
+        if (!ignored.isEmpty())
+        {
+            String ignoredOptions = ignored.stream().map(name -> "'" + name + "'").collect(Collectors.joining(", "));
+            LOG.warn("Messaging endpoint '" + withoutOptions(endpoint) + "': ignoring options the repository does not use: "
+                    + ignoredOptions);
+        }
+        return parsed.topic() ? new ActiveMQTopic(parsed.name()) : new ActiveMQQueue(parsed.name());
     }
 
     /**
@@ -72,48 +76,8 @@ public final class JmsDestinations
      */
     public static String concurrency(String endpoint)
     {
-        return concurrency(endpoint, match(endpoint).group(3));
-    }
-
-    private static String concurrency(String endpoint, String options)
-    {
-        Map<String, Integer> counts = new HashMap<>();
-        if (options != null)
-        {
-            for (String option : options.split("&", -1))
-            {
-                String name = option.substring(0, Math.max(option.indexOf('='), 0));
-                if (CONCURRENT_CONSUMERS.equals(name) || MAX_CONCURRENT_CONSUMERS.equals(name))
-                {
-                    if (counts.put(name, positiveNumber(endpoint, option, name)) != null)
-                    {
-                        throw unsupported(endpoint, "option '" + name + "' is set more than once");
-                    }
-                }
-                else if (!SUPPORTED_OPTIONS.contains(option))
-                {
-                    throw unsupported(endpoint, "option '" + option + "' is not supported, only " + SUPPORTED_OPTIONS + ", "
-                            + CONCURRENT_CONSUMERS + " and " + MAX_CONCURRENT_CONSUMERS);
-                }
-            }
-        }
-        int concurrent = counts.getOrDefault(CONCURRENT_CONSUMERS, 1);
-        int max = counts.getOrDefault(MAX_CONCURRENT_CONSUMERS, concurrent);
-        if (max < concurrent)
-        {
-            throw unsupported(endpoint, MAX_CONCURRENT_CONSUMERS + " must not be lower than " + CONCURRENT_CONSUMERS);
-        }
-        return concurrent + "-" + max;
-    }
-
-    private static int positiveNumber(String endpoint, String option, String name)
-    {
-        String value = option.substring(name.length() + 1);
-        if (!value.matches("[1-9][0-9]{0,8}"))
-        {
-            throw unsupported(endpoint, "option '" + option + "' must be a positive number");
-        }
-        return Integer.parseInt(value);
+        EndpointOptions options = parse(endpoint).options();
+        return options.concurrentConsumers() + "-" + options.maxConcurrentConsumers();
     }
 
     /**
@@ -132,6 +96,21 @@ public final class JmsDestinations
         return new ActiveMQQueue(matcher.group(2));
     }
 
+    private record Endpoint(boolean topic, String name, EndpointOptions options)
+    {}
+
+    private static Endpoint parse(String endpoint)
+    {
+        Matcher matcher = match(endpoint);
+        EndpointOptions options = EndpointOptions.parse(matcher.group(3));
+        List<String> problems = options.problems();
+        if (!problems.isEmpty())
+        {
+            throw unsupported(endpoint, String.join("; ", problems));
+        }
+        return new Endpoint("topic".equals(matcher.group(1)), matcher.group(2), options);
+    }
+
     private static Matcher match(String endpoint)
     {
         Matcher matcher = ENDPOINT.matcher(endpoint == null ? "" : endpoint.trim());
@@ -144,6 +123,14 @@ public final class JmsDestinations
 
     private static IllegalArgumentException unsupported(String endpoint, String reason)
     {
-        return new IllegalArgumentException("Unsupported messaging endpoint '" + endpoint + "': " + reason);
+        return new IllegalArgumentException("Unsupported messaging endpoint '" + withoutOptions(endpoint) + "': " + reason);
+    }
+
+    /**
+     * The endpoint without its options, which may hold values such as Camel's {@code password} that must not be logged.
+     */
+    private static String withoutOptions(String endpoint)
+    {
+        return endpoint == null ? null : endpoint.replaceFirst("\\?.*", "");
     }
 }

@@ -42,32 +42,31 @@ import org.alfresco.messaging.EventMessageSender;
 
 public class Event2MessageProducerTest
 {
-    private static final String ENDPOINT = "amqp:topic:alfresco.repo.event2";
+    private static final ActiveMQTopic TOPIC = new ActiveMQTopic("alfresco.repo.event2");
 
     private final EventMessageSender sender = mock(EventMessageSender.class);
     private final EventMessageFactory messageFactory = new EventMessageFactory(new ObjectMapper());
 
     @Test
-    public void eventIsSentToTheEndpointResolvedAtStartup()
+    public void eventIsSentToTheDestination()
     {
-        new Event2MessageProducer(messageFactory, sender, ENDPOINT).send("event");
+        new Event2MessageProducer(messageFactory, sender, TOPIC).send("event");
 
-        verify(sender).send(argThat(message -> message.getDestination().equals(new ActiveMQTopic("alfresco.repo.event2"))));
+        verify(sender).send(argThat(message -> message.destination().equals(TOPIC)));
     }
 
     @Test
     public void failedSendFailsTheCaller()
     {
         doThrow(new AlfrescoRuntimeException("Not sent in a test")).when(sender).send(any());
-        Event2MessageProducer producer = new Event2MessageProducer(messageFactory, sender, ENDPOINT);
+        Event2MessageProducer producer = new Event2MessageProducer(messageFactory, sender, TOPIC);
 
         assertThrows(AlfrescoRuntimeException.class, () -> producer.send("event"));
     }
 
     @Test
-    public void unsupportedEndpointStopsStartup()
+    public void aDestinationIsRequired()
     {
-        assertThrows(IllegalArgumentException.class, () -> new Event2MessageProducer(messageFactory, sender, ENDPOINT + "?unknown=option"));
         assertThrows(NullPointerException.class, () -> new Event2MessageProducer(messageFactory, sender, null));
     }
 }

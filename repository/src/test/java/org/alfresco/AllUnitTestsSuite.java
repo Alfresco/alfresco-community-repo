@@ -290,10 +290,11 @@ import org.alfresco.util.testing.category.NonBuildTests;
         org.alfresco.repo.rendition2.TransformRequestProcessorTest.class,
         org.alfresco.repo.rendition2.RenditionContentUpdateEventsTest.class,
         org.alfresco.messaging.EventMessageSenderTest.class,
+        org.alfresco.messaging.EventMessageConverterTest.class,
         org.alfresco.messaging.EventMessageTest.class,
         org.alfresco.messaging.EventMessageFactoryTest.class,
         org.alfresco.messaging.JmsDestinationsTest.class,
-        org.alfresco.messaging.NoObjectMessageConverterTest.class,
+        org.alfresco.messaging.ObjectMessageRejectingConverterTest.class,
         org.alfresco.repo.rawevents.TransactionAwareEventProducerUnitTest.class,
 
         org.alfresco.repo.event2.RepoEvent2UnitSuite.class,

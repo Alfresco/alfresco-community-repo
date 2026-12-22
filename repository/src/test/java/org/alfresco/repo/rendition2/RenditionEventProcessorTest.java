@@ -25,6 +25,8 @@
  */
 package org.alfresco.repo.rendition2;
 
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
@@ -32,7 +34,10 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
+import java.util.List;
+
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.apache.logging.log4j.Level;
 import org.junit.Before;
 import org.junit.Test;
 
@@ -42,6 +47,7 @@ import org.alfresco.repo.transaction.RetryingTransactionHelper;
 import org.alfresco.repo.transaction.RetryingTransactionHelper.RetryingTransactionCallback;
 import org.alfresco.service.cmr.repository.NodeRef;
 import org.alfresco.service.transaction.TransactionService;
+import org.alfresco.util.log4j.Log4jAppenderUtil;
 
 /**
  * Provides a base set of tests for {@link RenditionEventProcessor}
@@ -98,9 +104,11 @@ public class RenditionEventProcessorTest
     @Test
     public void processInvalidBody()
     {
-        renditionEventProcessor.process("invalidContent");
+        List<String> errors = Log4jAppenderUtil.messagesLoggedWhile(RenditionEventProcessor.class, Level.ERROR, () -> renditionEventProcessor.process("invalidContent"));
 
         verifyNoInteractions(renditionService2);
+        assertEquals("The body is logged once: " + errors, 1, errors.size());
+        assertTrue(errors.get(0), errors.get(0).contains("invalidContent"));
     }
 
     @Test

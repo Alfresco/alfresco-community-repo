@@ -230,7 +230,7 @@ public class ReceivedMessagesTest
         for (DefaultMessageListenerContainer container : List.of(renditionEventsListenerContainer, transformRequestListenerContainer))
         {
             assertTrue(String.valueOf(container.getDestination()),
-                    ReflectionTestUtils.getField(container.getMessageListener(), "messageConverter") instanceof NoObjectMessageConverter);
+                    ReflectionTestUtils.getField(container.getMessageListener(), "messageConverter") instanceof ObjectMessageRejectingConverter);
         }
     }
 

@@ -193,9 +193,9 @@ public class RenditionContentUpdateEventsIntegrationTest extends BaseSpringTest
         List<String> nodes = new ArrayList<>();
         for (EventMessage message : messages)
         {
-            if (RENDITION_EVENTS.equals(message.getDestination()))
+            if (RENDITION_EVENTS.equals(message.destination()))
             {
-                nodes.add(new ObjectMapper().readValue(message.getBody(), OnContentUpdatePolicyEvent.class).getNodeRef());
+                nodes.add(new ObjectMapper().readValue(message.body(), OnContentUpdatePolicyEvent.class).getNodeRef());
             }
         }
         return nodes;

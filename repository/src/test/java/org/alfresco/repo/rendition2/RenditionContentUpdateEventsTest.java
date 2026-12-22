@@ -35,6 +35,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
+import org.apache.activemq.command.ActiveMQQueue;
 import org.junit.Before;
 import org.junit.Test;
 import org.mockito.ArgumentCaptor;
@@ -52,7 +53,7 @@ import org.alfresco.service.cmr.repository.NodeRef;
 
 public class RenditionContentUpdateEventsTest
 {
-    private static final String ENDPOINT = "jms:acs-repo-rendition-events?jmsMessageType=Text";
+    private static final ActiveMQQueue DESTINATION = new ActiveMQQueue("acs-repo-rendition-events");
 
     private final PolicyComponent policyComponent = mock(PolicyComponent.class);
     private final TransactionAwareEventProducer producer = mock(TransactionAwareEventProducer.class);
@@ -63,7 +64,7 @@ public class RenditionContentUpdateEventsTest
     {
         events.setPolicyComponent(policyComponent);
         events.setTransactionAwareEventProducer(producer);
-        events.setEndpoint(ENDPOINT);
+        events.setDestination(DESTINATION);
     }
 
     @Test
@@ -91,7 +92,7 @@ public class RenditionContentUpdateEventsTest
         boundBehaviour().getInterface(OnContentUpdatePolicy.class).onContentUpdate(nodeRef, true);
 
         ArgumentCaptor<Object> sent = ArgumentCaptor.forClass(Object.class);
-        verify(producer).send(eq(ENDPOINT), sent.capture());
+        verify(producer).send(eq(DESTINATION), sent.capture());
         OnContentUpdatePolicyEvent event = (OnContentUpdatePolicyEvent) sent.getValue();
         assertEquals(nodeRef.toString(), event.getNodeRef());
         assertTrue(event.isNewContent());

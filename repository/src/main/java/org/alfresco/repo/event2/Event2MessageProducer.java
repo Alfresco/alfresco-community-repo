@@ -31,10 +31,9 @@ import jakarta.jms.Destination;
 import org.alfresco.messaging.EventMessage;
 import org.alfresco.messaging.EventMessageFactory;
 import org.alfresco.messaging.EventMessageSender;
-import org.alfresco.messaging.JmsDestinations;
 
 /**
- * Sends repo event2 events to the configured endpoint.
+ * Sends repo event2 events to the configured destination.
  */
 public class Event2MessageProducer
 {
@@ -42,20 +41,16 @@ public class Event2MessageProducer
     private final EventMessageSender sender;
     private final Destination destination;
 
-    /**
-     * @param endpoint
-     *            see {@link JmsDestinations#resolve(String)}
-     */
-    public Event2MessageProducer(EventMessageFactory messageFactory, EventMessageSender sender, String endpoint)
+    public Event2MessageProducer(EventMessageFactory messageFactory, EventMessageSender sender, Destination destination)
     {
         this.messageFactory = Objects.requireNonNull(messageFactory, "messageFactory");
         this.sender = Objects.requireNonNull(sender, "sender");
-        this.destination = JmsDestinations.resolve(Objects.requireNonNull(endpoint, "endpoint"));
+        this.destination = Objects.requireNonNull(destination, "destination");
     }
 
     public void send(Object event)
     {
-        EventMessage eventMessage = messageFactory.create(destination, event, null);
+        EventMessage eventMessage = messageFactory.create(destination, event);
         sender.send(eventMessage);
     }
 }

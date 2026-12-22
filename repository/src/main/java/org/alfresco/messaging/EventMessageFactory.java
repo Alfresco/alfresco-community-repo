@@ -36,7 +36,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.alfresco.error.AlfrescoRuntimeException;
 
 /**
- * Turns events into {@link EventMessage}s. An event that is not a {@link String} is written as JSON by the <code>ObjectMapper</code>. Every message carries the {@link #JMS_AMQP_MESSAGE_FORMAT} property, and the headers are mapped as {@link EventMessage} describes.
+ * Turns events into {@link EventMessage}s. An event that is not a {@link String} is written as JSON by the <code>ObjectMapper</code>. Every message carries the {@link #JMS_AMQP_MESSAGE_FORMAT} property, and the headers are written as {@link EventMessageConverter} describes.
  */
 public class EventMessageFactory
 {
@@ -51,23 +51,12 @@ public class EventMessageFactory
     }
 
     /**
-     * @param endpointUri
-     *            see {@link JmsDestinations#resolve(String)}
      * @throws AlfrescoRuntimeException
-     *             if the endpoint is not supported or the event cannot be written as JSON
+     *             if the event cannot be written as JSON
      */
-    public EventMessage create(String endpointUri, Object event)
+    public EventMessage create(Destination destination, Object event)
     {
-        Destination destination;
-        try
-        {
-            destination = JmsDestinations.resolve(endpointUri);
-        }
-        catch (IllegalArgumentException e)
-        {
-            throw new AlfrescoRuntimeException("Could not send an event to '" + endpointUri + "'", e);
-        }
-        return create(destination, event, null);
+        return create(destination, event, Map.of());
     }
 
     /**

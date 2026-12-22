@@ -45,7 +45,7 @@ import org.alfresco.repo.management.subsystems.ChildApplicationContextFactory;
 import org.alfresco.util.testing.category.NeverRunsTests;
 
 /**
- * Options on the endpoint properties, with the messaging beans wired as in production: the consumer counts Camel accepted are applied, and any other option on a consumer endpoint fails the Messaging subsystem at startup, as on master, while the repository runs.
+ * Options on the endpoint properties, with the messaging beans wired as in production: the consumer counts Camel accepted are applied, and a wrong one on a consumer endpoint fails the Messaging subsystem at startup, as on master, while the repository runs.
  */
 @Category(NeverRunsTests.class)
 public class MessagingEndpointOptionsTest
@@ -68,15 +68,15 @@ public class MessagingEndpointOptionsTest
     {
         broker.start();
 
-        repository("acs.repo.rendition.events.endpoint", "jms:" + RENDITION_EVENTS + "?jmsMessageType=Text&concurrentConsumers=3");
+        repository("acs.repo.rendition.events.endpoint", "jms:" + RENDITION_EVENTS + "?concurrentConsumers=3");
 
         await().atMost(TIMEOUT_MS, MILLISECONDS).until(() -> broker.consumerCount(RENDITION_EVENTS), equalTo(3));
     }
 
     @Test
-    public void anUnsupportedOptionOnAConsumerEndpointFailsOnlyTheMessagingSubsystem()
+    public void aWrongConsumerCountOnAConsumerEndpointFailsOnlyTheMessagingSubsystem()
     {
-        GenericXmlApplicationContext repository = repository("acs.repo.transform.request.endpoint", "jms:acs-repo-transform-request-test?concurrentConsumer=3");
+        GenericXmlApplicationContext repository = repository("acs.repo.transform.request.endpoint", "jms:acs-repo-transform-request-test?concurrentConsumers=0");
 
         assertTrue("the repository runs", repository.isActive());
         ChildApplicationContextFactory messaging = repository.getBean("Messaging", ChildApplicationContextFactory.class);
@@ -86,7 +86,7 @@ public class MessagingEndpointOptionsTest
         {
             cause = cause.getCause();
         }
-        assertTrue(String.valueOf(failure), cause != null && cause.getMessage().contains("'concurrentConsumer=3'"));
+        assertTrue(String.valueOf(failure), cause != null && cause.getMessage().contains("'concurrentConsumers=0'"));
     }
 
     private GenericXmlApplicationContext repository(String property, String endpoint)

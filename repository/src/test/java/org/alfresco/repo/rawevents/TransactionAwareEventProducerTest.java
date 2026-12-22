@@ -62,7 +62,6 @@ public class TransactionAwareEventProducerTest extends BaseSpringTest
     public void send() throws Exception
     {
         Queue queue = new ActiveMQQueue(this.getClass().getSimpleName() + "." + GUID.generate());
-        String endpointUri = "jms:" + queue.getQueueName();
 
         String stringMessage = "stringMessage";
         OnContentUpdatePolicyEvent objectMessage = new OnContentUpdatePolicyEvent();
@@ -73,8 +72,8 @@ public class TransactionAwareEventProducerTest extends BaseSpringTest
         try (JmsTestClient client = JmsTestClient.connectToRepositoryBroker(applicationContext))
         {
             retryingTransactionHelper.doInTransaction(() -> {
-                eventProducer.send(endpointUri, stringMessage);
-                eventProducer.send(endpointUri, objectMessage);
+                eventProducer.send(queue, stringMessage);
+                eventProducer.send(queue, objectMessage);
 
                 // Events are sent only on transaction commit.
                 assertNull(client.receive(queue, 500));

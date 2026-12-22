@@ -49,11 +49,11 @@ public class EventMessageSender
     {
         try
         {
-            jmsOperations.send(message.getDestination(), message::toTextMessage);
+            jmsOperations.send(message.destination(), session -> EventMessageConverter.toTextMessage(message, session));
         }
         catch (RuntimeException e)
         {
-            throw new AlfrescoRuntimeException("Could not send a message to " + message.getDestination(), e);
+            throw new AlfrescoRuntimeException("Could not send a message to " + message.destination(), e);
         }
     }
 }

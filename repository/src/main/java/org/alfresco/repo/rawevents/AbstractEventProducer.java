@@ -32,13 +32,16 @@ import org.alfresco.messaging.JmsDestinations;
 import org.alfresco.repo.policy.EventBehaviour;
 
 /**
- * Abstract helper to send events to an endpoint. Each send names its endpoint, as an endpoint URI such as {@code jms:acs-repo-rendition-events} (see {@link JmsDestinations#resolve(String)}) or as a {@link Destination} with message headers.
+ * Abstract helper to send events to a {@link Destination}, with or without message headers. {@link JmsDestinations#resolve(String)} gives the destination of an endpoint such as {@code jms:acs-repo-rendition-events}.
  * <p>
  * A {@code String} event is sent as it is and any other event as JSON. {@link EventBehaviour} uses an event producer to send the events of a policy.
  */
 public abstract class AbstractEventProducer
 {
-    public abstract void send(String endpointUri, Object event);
+    public void send(Destination destination, Object event)
+    {
+        send(destination, event, Map.of());
+    }
 
     public abstract void send(Destination destination, Object event, Map<String, Object> headers);
 }

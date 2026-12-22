@@ -26,11 +26,18 @@
 package org.alfresco.messaging;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertThrows;
+import static org.junit.Assert.assertTrue;
+
+import java.util.List;
 
 import org.apache.activemq.command.ActiveMQQueue;
 import org.apache.activemq.command.ActiveMQTopic;
+import org.apache.logging.log4j.Level;
 import org.junit.Test;
+
+import org.alfresco.util.log4j.Log4jAppenderUtil;
 
 public class JmsDestinationsTest
 {
@@ -87,7 +94,7 @@ public class JmsDestinationsTest
     public void invalidConsumerCountsAreRejected()
     {
         for (String endpoint : new String[]{"jms:q?concurrentConsumers=0", "jms:q?concurrentConsumers=-1", "jms:q?concurrentConsumers=two",
-                "jms:q?concurrentConsumers=", "jms:q?maxConcurrentConsumers=0", "jms:q?concurrentConsumers=3&maxConcurrentConsumers=2",
+                "jms:q?concurrentConsumers=", "jms:q?concurrentConsumers", "jms:q?concurrentConsumers=null", "jms:q?maxConcurrentConsumers=0", "jms:q?concurrentConsumers=3&maxConcurrentConsumers=2",
                 "jms:q?concurrentConsumers=2&concurrentConsumers=3"})
         {
             assertThrows(endpoint, IllegalArgumentException.class, () -> JmsDestinations.resolve(endpoint));
@@ -98,11 +105,40 @@ public class JmsDestinationsTest
     @Test
     public void unsupportedEndpointsAreRejected()
     {
-        for (String endpoint : new String[]{null, "", "jms:", "jms://", "jms:queue:", "jms:queue://", "mock:q", "direct:alfresco.raw.events", "//q", "jms:/q", "jms:///q", "jms:q?",
-                "jms:q?jmsMessageType=Bytes", "jms:q?jmsMessageType=Text&", "jms:q?concurrentConsumer=5", "jms:q?timeToLive=5000", "jms:topic:queue:q"})
+        for (String endpoint : new String[]{null, "", "jms:", "jms://", "jms:queue:", "jms:queue://", "mock:q", "direct:alfresco.raw.events", "//q", "jms:/q", "jms:///q",
+                "jms:topic:queue:q"})
         {
             assertThrows(endpoint, IllegalArgumentException.class, () -> JmsDestinations.resolve(endpoint));
         }
+    }
+
+    @Test
+    public void oneErrorNamesEveryWrongConsumerCountAndWhy()
+    {
+        IllegalArgumentException error = assertThrows(IllegalArgumentException.class,
+                () -> JmsDestinations.concurrency("jms:q?timeToLive=5000&concurrentConsumers=3&concurrentConsumers=4&maxConcurrentConsumers=two&maxConcurrentConsumers=2"));
+
+        for (String problem : new String[]{"'concurrentConsumers=4' sets concurrentConsumers more than once", "'maxConcurrentConsumers=two' must be a positive number",
+                "'maxConcurrentConsumers=2' must not be lower than concurrentConsumers"})
+        {
+            assertTrue(error.getMessage(), error.getMessage().contains(problem));
+        }
+        assertFalse(error.getMessage(), error.getMessage().contains("timeToLive"));
+    }
+
+    /** Camel's options other than the consumer counts, unknown names and empty ones are not checked. Values are not logged: Camel's password is an option. */
+    @Test
+    public void optionsTheRepositoryDoesNotUseAreIgnoredWithAWarning()
+    {
+        String endpoint = "jms:q?jmsMessageType=Bytes&preserveMessageQos=false&password=secret&concurrentConsumer=5&&concurrentConsumers=2&jmsMessageType=Text&";
+
+        List<String> warnings = Log4jAppenderUtil.messagesLoggedWhile(JmsDestinations.class, Level.WARN, () -> {
+            assertEquals(new ActiveMQQueue("q"), JmsDestinations.resolve(endpoint));
+            assertEquals("2-2", JmsDestinations.concurrency(endpoint));
+            assertEquals(new ActiveMQQueue("q"), JmsDestinations.resolve("jms:q?"));
+        });
+
+        assertEquals(List.of("Messaging endpoint 'jms:q': ignoring options the repository does not use: 'jmsMessageType', 'preserveMessageQos', 'password', 'concurrentConsumer'"), warnings);
     }
 
     @Test

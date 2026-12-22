@@ -28,6 +28,7 @@ package org.alfresco.messaging;
 import java.io.Serializable;
 import jakarta.jms.JMSException;
 import jakarta.jms.ObjectMessage;
+import jakarta.jms.Session;
 
 import org.apache.activemq.command.ActiveMQMessage;
 import org.springframework.jms.support.converter.MessageConversionException;
@@ -35,9 +36,9 @@ import org.springframework.jms.support.converter.SimpleMessageConverter;
 import org.springframework.util.StringUtils;
 
 /**
- * Converts received messages as {@link SimpleMessageConverter} does, but refuses an {@link ObjectMessage} without reading its payload, so a message on a queue the repository consumes cannot make it deserialize objects.
+ * Converts messages as {@link SimpleMessageConverter} does, but without {@link ObjectMessage}s. A received one is refused without reading its payload, so a message on a queue the repository consumes cannot make it deserialize objects. A {@link Serializable} object, such as a listener's reply, is not turned into one.
  */
-public class NoObjectMessageConverter extends SimpleMessageConverter
+public class ObjectMessageRejectingConverter extends SimpleMessageConverter
 {
     private static final String MESSAGE = "Refused ObjectMessage %s on %s from %s%s: ObjectMessages are not supported";
 
@@ -46,6 +47,12 @@ public class NoObjectMessageConverter extends SimpleMessageConverter
     {
         var msg = MESSAGE.formatted(message.getJMSMessageID(), message.getJMSDestination(), producer(message), user(message));
         throw new MessageConversionException(msg);
+    }
+
+    @Override
+    protected ObjectMessage createMessageForSerializable(Serializable object, Session session)
+    {
+        throw new MessageConversionException("Refused to send a " + object.getClass().getName() + " as an ObjectMessage: ObjectMessages are not supported");
     }
 
     private static String producer(ObjectMessage message)

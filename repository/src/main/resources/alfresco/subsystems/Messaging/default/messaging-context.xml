@@ -30,7 +30,7 @@
     </bean>
 
     <!-- Text and bytes only: an ObjectMessage is refused without being deserialized -->
-    <bean id="messagingMessageConverter" class="org.alfresco.messaging.NoObjectMessageConverter" />
+    <bean id="messagingMessageConverter" class="org.alfresco.messaging.ObjectMessageRejectingConverter" />
 
     <!-- Parent of every listener: passes the message body to the processor's process method, through the converter above -->
     <bean id="messagingListenerAdapter" abstract="true" class="org.springframework.jms.listener.adapter.MessageListenerAdapter">
@@ -77,7 +77,11 @@
     <bean id="renditionContentUpdateEvents" class="org.alfresco.repo.rendition2.RenditionContentUpdateEvents" init-method="bind" destroy-method="unbind">
         <property name="policyComponent" ref="policyComponent" />
         <property name="transactionAwareEventProducer" ref="transactionAwareEventProducer" />
-        <property name="endpoint" value="${acs.repo.rendition.events.endpoint}" />
+        <property name="destination">
+            <bean class="org.alfresco.messaging.JmsDestinations" factory-method="resolve">
+                <constructor-arg value="${acs.repo.rendition.events.endpoint}" />
+            </bean>
+        </property>
     </bean>
 
 </beans>

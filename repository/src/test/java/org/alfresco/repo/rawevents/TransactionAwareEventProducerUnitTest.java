@@ -47,12 +47,15 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 import org.alfresco.error.AlfrescoRuntimeException;
 import org.alfresco.messaging.EventMessage;
+import org.alfresco.messaging.EventMessageConverter;
 import org.alfresco.messaging.EventMessageFactory;
 import org.alfresco.messaging.EventMessageSender;
 import org.alfresco.messaging.MessagingTestConfiguration;
 
 public class TransactionAwareEventProducerUnitTest
 {
+    private static final Destination QUEUE = new ActiveMQQueue("queue");
+
     private final EventMessageSender sender = mock(EventMessageSender.class);
     private final EventMessageFactory messageFactory = new EventMessageFactory(new ObjectMapper());
     private final TransactionAwareEventProducer producer = new TransactionAwareEventProducer(messageFactory, sender);
@@ -62,12 +65,12 @@ public class TransactionAwareEventProducerUnitTest
     public void eventsAreSentAfterCommit()
     {
         transaction.executeWithoutResult(status -> {
-            producer.send("jms:queue", "first");
-            producer.send("jms:queue", "second");
+            producer.send(QUEUE, "first");
+            producer.send(QUEUE, "second");
             verifyNoInteractions(sender);
         });
 
-        verify(sender, times(2)).send(argThat(sentTo(new ActiveMQQueue("queue"))));
+        verify(sender, times(2)).send(argThat(sentTo(QUEUE)));
     }
 
     @Test
@@ -83,14 +86,14 @@ public class TransactionAwareEventProducerUnitTest
         };
 
         transaction.executeWithoutResult(status -> {
-            deferring.send("jms:queue", "first");
-            deferring.send("jms:queue", "second");
+            deferring.send(QUEUE, "first");
+            deferring.send(QUEUE, "second");
         });
         verifyNoInteractions(sender);
         assertEquals(1, batches.size());
 
         batches.get(0).run();
-        verify(sender, times(2)).send(argThat(sentTo(new ActiveMQQueue("queue"))));
+        verify(sender, times(2)).send(argThat(sentTo(QUEUE)));
     }
 
     @Test
@@ -98,16 +101,16 @@ public class TransactionAwareEventProducerUnitTest
     {
         Destination replies = new ActiveMQQueue("replies");
 
-        transaction.executeWithoutResult(status -> producer.send(replies, "reply", Map.of(EventMessage.JMS_CORRELATION_ID, "request-1")));
+        transaction.executeWithoutResult(status -> producer.send(replies, "reply", Map.of(EventMessageConverter.JMS_CORRELATION_ID, "request-1")));
 
-        verify(sender).send(argThat(message -> message.getDestination().equals(replies) && "request-1".equals(message.getHeaders().get(EventMessage.JMS_CORRELATION_ID))));
+        verify(sender).send(argThat(message -> message.destination().equals(replies) && "request-1".equals(message.headers().get(EventMessageConverter.JMS_CORRELATION_ID))));
     }
 
     @Test
     public void eventsAreNotSentAfterRollback()
     {
         transaction.executeWithoutResult(status -> {
-            producer.send("jms:queue", "event");
+            producer.send(QUEUE, "event");
             status.setRollbackOnly();
         });
 
@@ -117,8 +120,7 @@ public class TransactionAwareEventProducerUnitTest
     @Test
     public void eventThatCannotBePreparedFailsTheTransaction()
     {
-        assertThrows(AlfrescoRuntimeException.class, () -> transaction.executeWithoutResult(status -> producer.send("jms:queue?unknown=option", "event")));
-        assertThrows(AlfrescoRuntimeException.class, () -> transaction.executeWithoutResult(status -> producer.send("jms:queue", new Object())));
+        assertThrows(AlfrescoRuntimeException.class, () -> transaction.executeWithoutResult(status -> producer.send(QUEUE, new Object())));
         verifyNoInteractions(sender);
     }
 
@@ -129,8 +131,8 @@ public class TransactionAwareEventProducerUnitTest
         doThrow(new AlfrescoRuntimeException("Not sent in a test")).when(sender).send(argThat(sentTo(first)));
 
         transaction.executeWithoutResult(status -> {
-            producer.send("jms:first", "event");
-            producer.send("jms:second", "event");
+            producer.send(first, "event");
+            producer.send(new ActiveMQQueue("second"), "event");
         });
 
         verify(sender).send(argThat(sentTo(new ActiveMQQueue("second"))));
@@ -138,6 +140,6 @@ public class TransactionAwareEventProducerUnitTest
 
     private static ArgumentMatcher<EventMessage> sentTo(Destination destination)
     {
-        return message -> message != null && message.getDestination().equals(destination);
+        return message -> message != null && message.destination().equals(destination);
     }
 }

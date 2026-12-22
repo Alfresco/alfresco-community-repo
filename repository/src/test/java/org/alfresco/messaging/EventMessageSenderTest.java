@@ -35,6 +35,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.util.Map;
 import jakarta.jms.Session;
 import jakarta.jms.TextMessage;
 
@@ -51,7 +52,7 @@ import org.alfresco.error.AlfrescoRuntimeException;
 public class EventMessageSenderTest
 {
     private static final ActiveMQQueue QUEUE = new ActiveMQQueue("queue");
-    private static final EventMessage MESSAGE = new EventMessage(QUEUE, "event", null);
+    private static final EventMessage MESSAGE = new EventMessage(QUEUE, "event", Map.of());
 
     private final JmsOperations jmsOperations = mock(JmsOperations.class);
     private final EventMessageSender sender = new EventMessageSender(jmsOperations);

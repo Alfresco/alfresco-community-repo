@@ -25,13 +25,10 @@
  */
 package org.alfresco.repo.rendition2;
 
-import java.io.IOException;
-
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
-import org.alfresco.error.AlfrescoRuntimeException;
 import org.alfresco.repo.rawevents.types.OnContentUpdatePolicyEvent;
 import org.alfresco.repo.security.authentication.AuthenticationUtil;
 import org.alfresco.service.cmr.repository.NodeRef;
@@ -73,7 +70,7 @@ public class RenditionEventProcessor
     {
         if (logger.isDebugEnabled())
         {
-            logger.info("Processing message [thread=" + Thread.currentThread().getId() + ", body=" + body + "]");
+            logger.debug("Processing message [thread=" + Thread.currentThread().getId() + ", body=" + body + "]");
         }
 
         if (body == null || body.isEmpty())
@@ -88,18 +85,8 @@ public class RenditionEventProcessor
 
         try
         {
-            OnContentUpdatePolicyEvent event;
-            try
-            {
-                event = messagingObjectMapper.readValue(body, OnContentUpdatePolicyEvent.class);
-            }
-            catch (IOException e)
-            {
-                logger.error("Failed to unmarshal event [" + body + "]", e);
-                throw new AlfrescoRuntimeException("Failed to unmarshal event, skipping processing of this event.\"");
-            }
-
-            processEvent(event);
+            var onContentUpdatePolicyEvent = messagingObjectMapper.readValue(body, OnContentUpdatePolicyEvent.class);
+            processEvent(onContentUpdatePolicyEvent);
         }
         catch (Exception e)
         {

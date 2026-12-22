@@ -29,6 +29,7 @@ import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
+import jakarta.jms.Destination;
 
 import org.springframework.extensions.surf.util.ParameterCheck;
 
@@ -52,7 +53,7 @@ public class EventBehaviour extends BaseBehaviour
 
     private AbstractEventProducer eventProducer;
 
-    private String endpointUri;
+    private Destination destination;
 
     // The object instance holding the method
     private Object instance;
@@ -95,12 +96,12 @@ public class EventBehaviour extends BaseBehaviour
 
         ParameterCheck.mandatory("EventProducer", eventProducer);
         ParameterCheck.mandatory("EndpointUri", endpointUri);
-        JmsDestinations.resolve(endpointUri);
+        Destination destination = JmsDestinations.resolve(endpointUri);
         ParameterCheck.mandatory("Instance", instance);
         ParameterCheck.mandatory("Method", method);
 
         this.eventProducer = eventProducer;
-        this.endpointUri = endpointUri;
+        this.destination = destination;
         this.instance = instance;
         this.method = method;
     }
@@ -118,7 +119,7 @@ public class EventBehaviour extends BaseBehaviour
         Object proxy = proxies.get(policy);
         if (proxy == null)
         {
-            InvocationHandler handler = getInvocationHandler(eventProducer, endpointUri, instance, method, policy);
+            InvocationHandler handler = getInvocationHandler(eventProducer, destination, instance, method, policy);
             proxy = Proxy.newProxyInstance(policy.getClassLoader(), new Class[]{policy}, handler);
             proxies.put(policy, proxy);
         }
@@ -138,7 +139,7 @@ public class EventBehaviour extends BaseBehaviour
      *            the policy interface class
      * @return the invocation handler
      */
-    <T> InvocationHandler getInvocationHandler(AbstractEventProducer eventProducer, String endpointUri, Object instance, String method, Class<T> policyIF)
+    <T> InvocationHandler getInvocationHandler(AbstractEventProducer eventProducer, Destination destination, Object instance, String method, Class<T> policyIF)
     {
         Method[] policyIFMethods = policyIF.getMethods();
         if (policyIFMethods.length != 1)
@@ -157,7 +158,7 @@ public class EventBehaviour extends BaseBehaviour
         {
             Class instanceClass = instance.getClass();
             Method delegateMethod = instanceClass.getMethod(method, (Class[]) policyIFMethod.getParameterTypes());
-            return new JavaMethodInvocationHandler(eventProducer, endpointUri, this, delegateMethod);
+            return new JavaMethodInvocationHandler(eventProducer, destination, this, delegateMethod);
         }
         catch (NoSuchMethodException e)
         {
@@ -172,7 +173,7 @@ public class EventBehaviour extends BaseBehaviour
     private static class JavaMethodInvocationHandler implements InvocationHandler
     {
         private AbstractEventProducer eventProducer;
-        private String endpointUri;
+        private Destination destination;
         private EventBehaviour behaviour;
         private Method delegateMethod;
 
@@ -184,10 +185,10 @@ public class EventBehaviour extends BaseBehaviour
          * @param delegateMethod
          *            the method to invoke
          */
-        private JavaMethodInvocationHandler(AbstractEventProducer eventProducer, String endpointUri, EventBehaviour behaviour, Method delegateMethod)
+        private JavaMethodInvocationHandler(AbstractEventProducer eventProducer, Destination destination, EventBehaviour behaviour, Method delegateMethod)
         {
             this.eventProducer = eventProducer;
-            this.endpointUri = endpointUri;
+            this.destination = destination;
             this.behaviour = behaviour;
             this.delegateMethod = delegateMethod;
         }
@@ -219,7 +220,7 @@ public class EventBehaviour extends BaseBehaviour
                 {
                     behaviour.disable();
                     Object object = delegateMethod.invoke(behaviour.instance, args);
-                    eventProducer.send(endpointUri, object);
+                    eventProducer.send(destination, object);
                     return object;
                 }
                 catch (InvocationTargetException e)

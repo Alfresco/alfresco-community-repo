@@ -62,13 +62,6 @@ public class TransactionAwareEventProducer extends AbstractEventProducer
     }
 
     @Override
-    public void send(String endpointUri, Object event)
-    {
-        var eventMessage = messageFactory.create(endpointUri, event);
-        queue(eventMessage);
-    }
-
-    @Override
     public void send(Destination destination, Object event, Map<String, Object> headers)
     {
         var eventMessage = messageFactory.create(destination, event, headers);

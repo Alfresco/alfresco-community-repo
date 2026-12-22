@@ -89,7 +89,9 @@ public abstract class AbstractContextAwareRepoEvent extends BaseSpringTest
 
     private static final String BROKER_URL = "tcp://localhost:61616";
     private static final String TOPIC_NAME = "alfresco.repo.event2";
-    private static final String CAMEL_ROUTE = "jms:topic:" + TOPIC_NAME;
+    /** Receive only the events ACS 26.x would have sent, like a 27.x consumer that ignores legacy-filtered events. */
+    protected static final String LEGACY_FILTERED_EVENTS_EXCLUDED = "alfresco_legacyFilterMatch IS NULL OR alfresco_legacyFilterMatch = FALSE";
+    private static final String CAMEL_ROUTE = "jms:topic:" + TOPIC_NAME + "?selector=RAW(" + LEGACY_FILTERED_EVENTS_EXCLUDED + ")";
     private static final CamelContext CAMEL_CONTEXT = new DefaultCamelContext();
 
     protected final Locale defaultLocale = new Locale(MLText.getDefaultLocale().getLanguage());
@@ -124,9 +126,13 @@ public abstract class AbstractContextAwareRepoEvent extends BaseSpringTest
     @Qualifier("eventGeneratorV2") protected EventGenerator eventGenerator;
 
     @Autowired
+    @Qualifier("nodeResourceHelper") protected NodeResourceHelper nodeResourceHelper;
+
+    @Autowired
     private NamespaceDAO namespaceDAO;
 
     protected NodeRef rootNodeRef;
+    private boolean strippingEnabledBefore;
 
     @BeforeClass
     public static void beforeAll()
@@ -149,6 +155,11 @@ public abstract class AbstractContextAwareRepoEvent extends BaseSpringTest
             configRoute();
             isCamelConfigured = true;
         }
+
+        // these tests check the event bodies ACS 26.x sent, with aspects and properties removed by the filters;
+        // the full bodies sent when repo.event2.filter.enabled=false are checked by LegacyFilterRepoEventIT
+        strippingEnabledBefore = nodeResourceHelper.isFilteringEnabled();
+        nodeResourceHelper.setFilteringEnabled(true);
 
         // authenticate as admin
         AuthenticationUtil.setAdminUserAsFullyAuthenticatedUser();
@@ -203,6 +214,7 @@ public abstract class AbstractContextAwareRepoEvent extends BaseSpringTest
     @After
     public void tearDown()
     {
+        nodeResourceHelper.setFilteringEnabled(strippingEnabledBefore);
         EVENT_CONTAINER.reset();
         AuthenticationUtil.clearCurrentSecurityContext();
     }

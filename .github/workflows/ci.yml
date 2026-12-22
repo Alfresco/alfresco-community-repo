@@ -221,7 +221,6 @@ jobs:
         uses: Alfresco/alfresco-build-tools/.github/actions/changelog-check@feature/ACS-13253_add_changelog_check
         with:
           directory: changelog-check-test
-          require-fragment: "false"
 
       - name: "Fails when a fragment is required but missing"
         id: missing-fragment

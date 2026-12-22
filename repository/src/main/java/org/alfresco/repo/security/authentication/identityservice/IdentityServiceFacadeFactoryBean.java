@@ -79,6 +79,7 @@ import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.apache.hc.client5.http.classic.HttpClient;
 import org.apache.hc.client5.http.config.ConnectionConfig;
+import org.apache.hc.client5.http.impl.ChainElement;
 import org.apache.hc.client5.http.impl.classic.HttpClientBuilder;
 import org.apache.hc.client5.http.impl.classic.HttpClients;
 import org.apache.hc.client5.http.impl.io.PoolingHttpClientConnectionManagerBuilder;
@@ -86,6 +87,8 @@ import org.apache.hc.client5.http.ssl.NoopHostnameVerifier;
 import org.apache.hc.client5.http.ssl.SSLConnectionSocketFactory;
 import org.apache.hc.client5.http.ssl.SSLConnectionSocketFactoryBuilder;
 import org.apache.hc.client5.http.ssl.TrustAllStrategy;
+import org.apache.hc.core5.http.ClassicHttpResponse;
+import org.apache.hc.core5.http.HttpHeaders;
 import org.apache.hc.core5.ssl.SSLContextBuilder;
 import org.apache.hc.core5.ssl.SSLContexts;
 import org.springframework.beans.factory.FactoryBean;
@@ -320,6 +323,20 @@ public class IdentityServiceFacadeFactoryBean implements FactoryBean<IdentitySer
             applySSLConfiguration(connectionManagerBuilder);
 
             builder.setConnectionManager(connectionManagerBuilder.build());
+            applyDecompressedResponseHeaders(builder);
+        }
+
+        private void applyDecompressedResponseHeaders(HttpClientBuilder builder)
+        {
+            builder.addExecInterceptorBefore(ChainElement.COMPRESS.name(), "removeStaleEncodingHeaders", (request, scope, chain) -> {
+                final ClassicHttpResponse response = chain.proceed(request, scope);
+                if (response.containsHeader(HttpHeaders.CONTENT_ENCODING))
+                {
+                    response.removeHeaders(HttpHeaders.CONTENT_LENGTH);
+                    response.removeHeaders(HttpHeaders.CONTENT_ENCODING);
+                }
+                return response;
+            });
         }
 
         private void applyConnectionConfiguration(PoolingHttpClientConnectionManagerBuilder connectionManagerBuilder)

@@ -126,15 +126,12 @@ public class ElasticsearchIndexServiceIT extends ElasticsearchSpringTest
         assertNewFieldsAddedOnStartup(newFields);
     }
 
-    /**
-     * Checks that an index from an earlier release, which lacks the given fields, is reported as not loaded and gets them with the expected kinds on startup. List an alias together with its target. When a release adds fields, add them to this list rather than adding a test: only an index without the most recently added field is reported as not loaded.
-     */
     private void assertNewFieldsAddedOnStartup(Map<String, Property.Kind> newFields) throws IOException
     {
         toTest.createIndex();
         contentModelSynchronizer.loadSupportedAnalyzersOnStartup();
         putBasicMappingWithout(newFields.keySet());
-        assertThat(mappedKinds(newFields.keySet())).as("Fields mapped before startup").isEmpty();
+        assertThat(fetchFieldKinds(newFields.keySet())).as("Fields mapped before startup").isEmpty();
         assertThat(toTest.isMappingLoaded())
                 .as("An index without %s must be reported as not loaded, so that they are added on startup. Is MOST_RECENTLY_ADDED_BASIC_FIELD one of them?", newFields.keySet())
                 .isFalse();
@@ -142,10 +139,9 @@ public class ElasticsearchIndexServiceIT extends ElasticsearchSpringTest
         assertThat(contentModelSynchronizer.loadBasicIndexMappingsOnStartup()).isTrue();
 
         assertThat(toTest.isMappingLoaded()).isTrue();
-        assertThat(mappedKinds(newFields.keySet())).containsExactlyInAnyOrderEntriesOf(newFields);
+        assertThat(fetchFieldKinds(newFields.keySet())).containsExactlyInAnyOrderEntriesOf(newFields);
     }
 
-    /** Puts the current basic mapping minus the given fields, as an earlier version would have left it. */
     @SuppressWarnings("unchecked")
     private void putBasicMappingWithout(Collection<String> fields) throws IOException
     {
@@ -165,8 +161,7 @@ public class ElasticsearchIndexServiceIT extends ElasticsearchSpringTest
         }
     }
 
-    /** The kinds of those given fields that are mapped in the test index. */
-    private Map<String, Property.Kind> mappedKinds(Collection<String> fields) throws IOException
+    private Map<String, Property.Kind> fetchFieldKinds(Collection<String> fields) throws IOException
     {
         Map<String, FieldMapping> mappings = client.indices()
                 .getFieldMapping(new GetFieldMappingRequest.Builder().index(TEST_INDEX_NAME).fields(List.copyOf(fields)).build())

@@ -9,7 +9,7 @@ services:
     ports:
       - "8090:8090"
   postgres:
-    image: postgres:17.9
+    image: postgres:19.0
     profiles: ["default", "with-transform-core-aio", "postgres", "with-mtls-transform-core-aio", "with-sso", "with-elasticsearch"]
     environment:
       POSTGRES_PASSWORD: alfresco #pragma: allowlist secret

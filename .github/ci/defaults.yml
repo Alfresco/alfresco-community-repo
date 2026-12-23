@@ -10,9 +10,10 @@ db-tests:
   - { name: MariaDB 11.8, profile: mariadb, version: "11.8", pr-gated: true }
   - { name: MariaDB 12.3, profile: mariadb, version: "12.3"}
   - { name: MySQL 8, profile: mysql, version: "8" }
-  - { name: PostgreSQL 15.17, profile: postgres, version: "15.17", pr-gated: true }
-  - { name: PostgreSQL 16.13, profile: postgres, version: "16.13", pr-gated: true }
-  - { name: PostgreSQL 17.9, profile: postgres, version: "17.9" }
+  - { name: PostgreSQL 16.16, profile: postgres, version: "16.16", pr-gated: true }
+  - { name: PostgreSQL 17.12, profile: postgres, version: "17.12", pr-gated: true }
+  - { name: PostgreSQL 18.7, profile: postgres, version: "18.7", pr-gated: true }
+  - { name: PostgreSQL 19.0, profile: postgres, version: "19.0" }
 
 # Profiles in scripts/ci/docker-compose/docker-compose.yaml
 activemq-profiles: [activemq6, activemq5]

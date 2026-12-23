@@ -422,7 +422,7 @@
                   <configuration>
                      <images>
                         <image>
-                           <name>postgres:17.9</name>
+                           <name>postgres:19.0</name>
                            <run>
                               <ports>
                                  <port>${postgresql.tests.port}:${postgresql.port}</port>

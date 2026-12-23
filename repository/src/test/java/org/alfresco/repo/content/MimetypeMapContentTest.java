@@ -34,6 +34,8 @@ import java.nio.charset.StandardCharsets;
 
 import junit.framework.TestCase;
 import org.apache.poi.util.IOUtils;
+import org.junit.Before;
+import org.junit.Test;
 import org.junit.experimental.categories.Category;
 import org.springframework.context.ApplicationContext;
 
@@ -57,6 +59,7 @@ public class MimetypeMapContentTest extends TestCase
     private MimetypeService mimetypeService;
 
     @Override
+    @Before
     public void setUp() throws Exception
     {
         mimetypeService = (MimetypeService) ctx.getBean("mimetypeService");
@@ -166,6 +169,7 @@ public class MimetypeMapContentTest extends TestCase
                 mimetypeService.guessMimetype("something.eml", openQuickTestFile("quickLotus.eml")));
     }
 
+    @Test
     public void testDetectionMappingsFromRepositoryProperties() throws Exception
     {
         byte[] json = "{\"name\":\"test\",\"enabled\":true}".getBytes(StandardCharsets.UTF_8);

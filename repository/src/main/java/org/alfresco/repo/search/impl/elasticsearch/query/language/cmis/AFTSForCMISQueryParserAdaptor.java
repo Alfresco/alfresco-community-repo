@@ -38,6 +38,7 @@ import org.alfresco.repo.search.adaptor.LuceneFunction;
 import org.alfresco.repo.search.adaptor.QueryConstants;
 import org.alfresco.repo.search.impl.elasticsearch.contentmodelsync.config.ElasticsearchExactTermSearchConfig;
 import org.alfresco.repo.search.impl.elasticsearch.model.FieldName;
+import org.alfresco.repo.search.impl.elasticsearch.query.fingerprint.UnsupportedFingerprintQueryFactory;
 import org.alfresco.repo.search.impl.elasticsearch.query.language.EsTypeResolver;
 import org.alfresco.repo.search.impl.elasticsearch.query.language.afts.AFTSQueryParserAdaptor;
 import org.alfresco.service.cmr.dictionary.DictionaryService;
@@ -53,7 +54,7 @@ public class AFTSForCMISQueryParserAdaptor extends AFTSQueryParserAdaptor
             EsTypeResolver esTypeResolver)
     {
         super(searchParameters, namespacePrefixResolver, dictionaryService, siteService, exactTermSearchConfig,
-                esTypeResolver);
+                esTypeResolver, new UnsupportedFingerprintQueryFactory());
     }
 
     @Override

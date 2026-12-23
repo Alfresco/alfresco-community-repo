@@ -31,6 +31,7 @@ import org.opensearch.client.opensearch._types.query_dsl.Query;
 
 import org.alfresco.repo.search.adaptor.QueryParserAdaptor;
 import org.alfresco.repo.search.impl.elasticsearch.contentmodelsync.config.ElasticsearchExactTermSearchConfig;
+import org.alfresco.repo.search.impl.elasticsearch.query.fingerprint.FingerprintQueryFactory;
 import org.alfresco.repo.search.impl.elasticsearch.query.language.EsTypeResolver;
 import org.alfresco.repo.search.impl.querymodel.impl.lucene.QueryBuilderContext;
 import org.alfresco.service.cmr.dictionary.DictionaryService;
@@ -49,13 +50,15 @@ public class AFTSQueryBuilderContext implements QueryBuilderContext<Query, Sort,
     private final ElasticsearchExactTermSearchConfig exactTermSearchConfig;
     private final SiteService siteService;
     private final EsTypeResolver esTypeResolver;
+    private final FingerprintQueryFactory fingerprintQueryFactory;
 
     public AFTSQueryBuilderContext(SearchParameters searchParameters,
             NamespacePrefixResolver namespacePrefixResolver,
             DictionaryService dictionaryService,
             ElasticsearchExactTermSearchConfig exactTermSearchConfig,
             SiteService siteService,
-            EsTypeResolver esTypeResolver)
+            EsTypeResolver esTypeResolver,
+            FingerprintQueryFactory fingerprintQueryFactory)
     {
         this.searchParameters = searchParameters;
         this.namespacePrefixResolver = namespacePrefixResolver;
@@ -63,12 +66,13 @@ public class AFTSQueryBuilderContext implements QueryBuilderContext<Query, Sort,
         this.exactTermSearchConfig = exactTermSearchConfig;
         this.siteService = siteService;
         this.esTypeResolver = esTypeResolver;
+        this.fingerprintQueryFactory = fingerprintQueryFactory;
     }
 
     @Override
     public QueryParserAdaptor<Query, Sort, ParseException> getLuceneQueryParserAdaptor()
     {
-        return new AFTSQueryParserAdaptor(searchParameters, namespacePrefixResolver, dictionaryService, siteService, exactTermSearchConfig, esTypeResolver);
+        return new AFTSQueryParserAdaptor(searchParameters, namespacePrefixResolver, dictionaryService, siteService, exactTermSearchConfig, esTypeResolver, fingerprintQueryFactory);
     }
 
     @Override

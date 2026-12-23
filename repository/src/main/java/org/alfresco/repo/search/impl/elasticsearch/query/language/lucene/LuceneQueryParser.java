@@ -132,6 +132,7 @@ import org.alfresco.repo.search.impl.QueryParserUtils;
 import org.alfresco.repo.search.impl.elasticsearch.contentmodelsync.config.ElasticsearchExactTermSearchConfig;
 import org.alfresco.repo.search.impl.elasticsearch.model.FieldName;
 import org.alfresco.repo.search.impl.elasticsearch.query.AlfrescoDefaultTextFields;
+import org.alfresco.repo.search.impl.elasticsearch.query.fingerprint.FingerprintQueryFactory;
 import org.alfresco.repo.search.impl.elasticsearch.query.language.FieldQueryTransformer;
 import org.alfresco.repo.search.impl.elasticsearch.util.ThrowingFunction;
 import org.alfresco.service.cmr.dictionary.ClassDefinition;
@@ -175,6 +176,7 @@ public class LuceneQueryParser extends QueryParser
     private final SiteService siteService;
     private final ElasticsearchExactTermSearchConfig exactTermSearchConfig;
     private final SearchParameters parameters;
+    private final FingerprintQueryFactory fingerprintQueryFactory;
     private static final FieldQueryTransformer fieldQueryTransformer = FieldQueryTransformer.DEFAULT;
 
     private final BiFunction<BooleanQuery.Builder, Query, BooleanQuery.Builder> accumulateDisjunctionClauses = (accumulator, nthQuery) -> accumulator.add(nthQuery, SHOULD);
@@ -186,12 +188,13 @@ public class LuceneQueryParser extends QueryParser
 
     private final Supplier<BooleanQuery.Builder> booleanQuerySupplier = BooleanQuery.Builder::new;
 
-    public LuceneQueryParser(NamespacePrefixResolver namespaceResolver, DictionaryService dictionaryService, SiteService siteService, SearchParameters parameters)
+    public LuceneQueryParser(NamespacePrefixResolver namespaceResolver, DictionaryService dictionaryService, SiteService siteService, SearchParameters parameters, FingerprintQueryFactory fingerprintQueryFactory)
     {
-        this(namespaceResolver, dictionaryService, siteService, parameters, null);
+        this(namespaceResolver, dictionaryService, siteService, parameters, null, fingerprintQueryFactory);
     }
 
-    public LuceneQueryParser(NamespacePrefixResolver namespaceResolver, DictionaryService dictionaryService, SiteService siteService, SearchParameters parameters, ElasticsearchExactTermSearchConfig exactTermSearchConfig)
+    public LuceneQueryParser(NamespacePrefixResolver namespaceResolver, DictionaryService dictionaryService, SiteService siteService, SearchParameters parameters, ElasticsearchExactTermSearchConfig exactTermSearchConfig,
+            FingerprintQueryFactory fingerprintQueryFactory)
     {
         super(FIELD_TEXT, new Analyzer() {
             @Override
@@ -206,6 +209,7 @@ public class LuceneQueryParser extends QueryParser
         this.parameters = parameters;
         this.namespaceResolver = namespaceResolver;
         this.exactTermSearchConfig = exactTermSearchConfig;
+        this.fingerprintQueryFactory = fingerprintQueryFactory;
         this.setSplitOnWhitespace(false);
         this.setAllowLeadingWildcard(true);
         this.setDefaultOperator(ofNullable(parameters.getDefaultOperator())
@@ -333,6 +337,7 @@ public class LuceneQueryParser extends QueryParser
         case FIELD_ISROOT:
         case FIELD_ISCONTAINER:
         case FIELD_TENANT:
+            // TODO move FIELD_FINGERPRINT to its own case: return fingerprintQuery(queryText);
         case FIELD_FINGERPRINT:
             return unsupportedField(fieldName);
         default:
@@ -1202,6 +1207,15 @@ public class LuceneQueryParser extends QueryParser
     {
         logIgnoringField(message);
         return null;
+    }
+
+    /**
+     * {@code FINGERPRINT:<node id>[_<overlap>]} matches documents with the same or similar content as the referenced node. The edition decides how they are matched.
+     */
+    private Query fingerprintQuery(String queryText)
+    {
+        // TODO return fingerprintQueryFactory.create(FingerprintClause.parse(queryText));
+        throw new UnsupportedOperationException("Not implemented yet");
     }
 
     private Query unsupportedField(String name)

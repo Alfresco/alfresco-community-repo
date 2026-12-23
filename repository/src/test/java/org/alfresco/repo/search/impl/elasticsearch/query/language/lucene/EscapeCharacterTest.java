@@ -30,6 +30,7 @@ import static org.junit.Assert.assertEquals;
 import org.junit.Before;
 import org.junit.Test;
 
+import org.alfresco.repo.search.impl.elasticsearch.query.fingerprint.UnsupportedFingerprintQueryFactory;
 import org.alfresco.service.cmr.search.SearchParameters;
 
 public class EscapeCharacterTest
@@ -115,7 +116,7 @@ public class EscapeCharacterTest
     {
         public LuceneQueryParserUnderTest()
         {
-            super(null, null, null, new SearchParameters());
+            super(null, null, null, new SearchParameters(), new UnsupportedFingerprintQueryFactory());
         }
     }
 }

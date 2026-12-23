@@ -44,6 +44,7 @@ import org.mockito.stubbing.Answer;
 import org.opensearch.client.opensearch._types.query_dsl.BoolQuery;
 import org.opensearch.client.opensearch._types.query_dsl.Query;
 
+import org.alfresco.repo.search.impl.elasticsearch.query.fingerprint.UnsupportedFingerprintQueryFactory;
 import org.alfresco.repo.search.impl.elasticsearch.query.language.EsTypeResolver;
 import org.alfresco.repo.search.impl.elasticsearch.util.MockNamespaceService;
 import org.alfresco.service.cmr.dictionary.DictionaryService;
@@ -179,6 +180,6 @@ public class ElasticsearchAFTSQueryBuilderTest extends TestCase
 
     private AFTSQueryBuilder givenAFTSQueryBuilder()
     {
-        return new AFTSQueryBuilder(namespace, dictionaryService, null, siteService, esTypeResolver);
+        return new AFTSQueryBuilder(namespace, dictionaryService, null, siteService, esTypeResolver, new UnsupportedFingerprintQueryFactory());
     }
 }

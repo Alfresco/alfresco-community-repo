@@ -1,6 +1,6 @@
 ---
 type: added
-title: Pull requests are checked for a changelog fragment
-issues: [ACS-13253]
+related: [ACS-13253]
 audience: internal
 ---
+Pull requests are checked for a changelog fragment

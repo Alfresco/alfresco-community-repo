@@ -3,7 +3,7 @@ name: Changelog fragment check
 on:
   pull_request:
     branches: [ "master", "release/**" ]
-    # edited reruns the check when [skip changelog] is added to or removed from the title.
+    # Rerun when the no-changelog label is added or removed.
     types: [ opened, synchronize, reopened, edited, ready_for_review ]
 
 permissions:

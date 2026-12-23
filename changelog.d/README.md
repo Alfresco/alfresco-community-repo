@@ -4,6 +4,9 @@ Each pull request adds one file here for each change that belongs in the changel
 of ACS is released, `acs-packaging` and `acs-community-packaging` build the product changelog from
 these files.
 
+The full format specification, including all fields and their rules, is in the
+[check-changelog-fragments README](https://github.com/Alfresco/alfresco-build-tools/blob/master/.github/actions/check-changelog-fragments/README.md).
+
 ## File name
 
 `<JIRA-KEY>-<slug>.md`, for example `ACS-13428-list-children-total-items-non-admin.md`.
@@ -14,16 +17,20 @@ The slug is lowercase kebab case.
 ```markdown
 ---
 type: fixed              # added | changed | deprecated | removed | fixed | security
-title: One line that describes the change to a reader of the changelog
-issues: [ACS-12345]
 audience: public         # public = published; internal = recorded, not published
-breaking: false          # optional; true requires a body
+related: [MNT-24567]     # optional; other Jira keys, never empty
+breaking: false          # optional; true requires a description, required for type removed
 ---
-Optional Markdown body: details, property names, examples, migration steps.
-It goes into the release notes file, and the changelog entry links to it.
+Folder listings return the correct totalItems for non-admin users
+
+Optional description after the title: details, property names, examples, migration steps.
 ```
+
+The title is the first line after the front matter. It becomes the changelog entry, so write it as one
+complete sentence.
 
 ## Rules
 
 - Changes that do not belong in the published changelog (refactoring, tests, CI) use `audience: internal`.
+- If a pull request needs no record at all, add the `no-changelog` label instead.
 - Revert the fragment together with the code it describes.

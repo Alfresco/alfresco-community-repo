@@ -1,6 +1,6 @@
 ---
 type: added
-title: Pull requests are checked for a changelog fragment
-issues: [ACS-13253]
+related: [ACS-1]
 audience: internal
 ---
+Community Repo 1 - Lorem ipsum dolor sit amet

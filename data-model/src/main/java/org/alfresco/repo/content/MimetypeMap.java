@@ -34,6 +34,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Properties;
 import java.util.Set;
 import java.util.SortedSet;
 import java.util.TreeMap;
@@ -566,24 +567,29 @@ public class MimetypeMap implements MimetypeService
 
     private static Map<MediaType, MediaType> parseDetectionMappings(String detectionMappings)
     {
-        Map<MediaType, MediaType> result = new HashMap<>();
-        for (String pair : StringUtils.tokenizeToStringArray(detectionMappings, ","))
+        Properties pairs = StringUtils.splitArrayElementsIntoProperties(
+                StringUtils.tokenizeToStringArray(detectionMappings, ","), "=");
+        if (pairs == null)
         {
-            String[] mimetypes = StringUtils.split(pair, "=");
-            MediaType from = mimetypes == null ? null : MediaType.parse(mimetypes[0].trim());
-            MediaType to = mimetypes == null ? null : MediaType.parse(mimetypes[1].trim());
-            if (from == null || to == null)
-            {
-                logger.warn("Ignoring the invalid mimetype detection mapping: " + pair);
-                continue;
-            }
-            MediaType previous = result.put(from.getBaseType(), to);
-            if (previous != null)
-            {
-                logger.warn("Replacing the mimetype detection mapping for " + from.getBaseType() + " '" + previous + "' with '" + to + "'");
-            }
+            return Map.of();
         }
-        return Collections.unmodifiableMap(result);
+        Map<MediaType, MediaType> mappings = new HashMap<>();
+        pairs.forEach((from, to) -> addDetectionMapping(mappings, (String) from, (String) to));
+        return Map.copyOf(mappings);
+    }
+
+    private static void addDetectionMapping(Map<MediaType, MediaType> mappings, String from, String to)
+    {
+        MediaType fromType = MediaType.parse(from);
+        MediaType toType = MediaType.parse(to);
+        if (fromType != null && toType != null)
+        {
+            mappings.put(fromType.getBaseType(), toType.getBaseType());
+        }
+        else
+        {
+            logger.warn("Ignoring the invalid mimetype detection mapping: " + from + "=" + to);
+        }
     }
 
     /**

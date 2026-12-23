@@ -2,7 +2,7 @@
  * #%L
  * Alfresco Repository
  * %%
- * Copyright (C) 2005 - 2021 Alfresco Software Limited
+ * Copyright (C) 2005 - 2026 Alfresco Software Limited
  * %%
  * This file is part of the Alfresco software. 
  * If the software was purchased under a paid Alfresco license, the terms of 
@@ -25,10 +25,12 @@
  */
 package org.alfresco.repo.content;
 
+import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.net.URL;
+import java.nio.charset.StandardCharsets;
 
 import junit.framework.TestCase;
 import org.apache.poi.util.IOUtils;
@@ -162,6 +164,27 @@ public class MimetypeMapContentTest extends TestCase
         assertEquals(
                 "message/rfc822",
                 mimetypeService.guessMimetype("something.eml", openQuickTestFile("quickLotus.eml")));
+    }
+
+    public void testDetectionMappingsFromRepositoryProperties() throws Exception
+    {
+        byte[] json = "{\"name\":\"test\",\"enabled\":true}".getBytes(StandardCharsets.UTF_8);
+        byte[] jsonLines = "{\"a\":1}\n{\"a\":2}\n".getBytes(StandardCharsets.UTF_8);
+
+        String mimetype = mimetypeService.guessMimetype("sample.json", new ByteArrayInputStream(json));
+        assertEquals(MimetypeMap.MIMETYPE_JSON, mimetype);
+
+        mimetype = mimetypeService.guessMimetype("sample.txt", new ByteArrayInputStream(json));
+        assertEquals(MimetypeMap.MIMETYPE_TEXT_PLAIN, mimetype);
+
+        mimetype = mimetypeService.guessMimetype(null, new ByteArrayInputStream(json));
+        assertEquals(MimetypeMap.MIMETYPE_TEXT_PLAIN, mimetype);
+
+        mimetype = mimetypeService.guessMimetype("sample.jsonl", new ByteArrayInputStream(jsonLines));
+        assertEquals(MimetypeMap.MIMETYPE_TEXT_PLAIN, mimetype);
+
+        mimetype = mimetypeService.guessMimetype(null, new ByteArrayInputStream(jsonLines));
+        assertEquals(MimetypeMap.MIMETYPE_TEXT_PLAIN, mimetype);
     }
 
     private ContentReader openQuickTestFile(String filename)

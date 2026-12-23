@@ -253,7 +253,7 @@ public class MimetypeMapTest extends TestCase
     }
 
     @Test
-    public void testDetectionMappingsToTextPlain() throws Exception
+    public void testDefaultDetectionMappings() throws Exception
     {
         ((MimetypeMap) mimetypeService).setDetectionMappings("application/json=text/plain,application/x-ndjson=text/plain,application/x-ipynb+json=text/plain,application/vnd.geogebra.pinboard=text/plain,application/x-fec=text/plain");
 
@@ -284,6 +284,46 @@ public class MimetypeMapTest extends TestCase
         ((MimetypeMap) mimetypeService).setDetectionMappings(" ");
 
         assertEquals(MimetypeMap.MIMETYPE_JSON, guess("file.txt", JSON));
+    }
+
+    @Test
+    public void testDetectionMappingsWithOnlyCommasKeepDetectedTypes() throws Exception
+    {
+        ((MimetypeMap) mimetypeService).setDetectionMappings("application/json=text/plain");
+        ((MimetypeMap) mimetypeService).setDetectionMappings(",");
+
+        assertEquals(MimetypeMap.MIMETYPE_JSON, guess("file.txt", JSON));
+    }
+
+    @Test
+    public void testDetectionMappingsAreCaseInsensitive() throws Exception
+    {
+        ((MimetypeMap) mimetypeService).setDetectionMappings("APPLICATION/JSON=TEXT/PLAIN");
+
+        assertEquals(MimetypeMap.MIMETYPE_TEXT_PLAIN, guess("file.txt", JSON));
+        assertEquals(MimetypeMap.MIMETYPE_TEXT_PLAIN, guess(null, JSON));
+    }
+
+    @Test
+    public void testDetectionMappingsMatchDetectedTypesWithParameters() throws Exception
+    {
+        // Tika detects this as application/dita+xml; format=concept
+        String dita = "<?xml version=\"1.0\"?><concept id=\"c1\"><title>Test</title></concept>";
+        assertEquals("application/dita+xml", guess(null, dita));
+
+        ((MimetypeMap) mimetypeService).setDetectionMappings("application/dita+xml=text/plain");
+
+        assertEquals(MimetypeMap.MIMETYPE_TEXT_PLAIN, guess(null, dita));
+    }
+
+    @Test
+    public void testDetectionMappingTargetParametersAreIgnored() throws Exception
+    {
+        ((MimetypeMap) mimetypeService).setDetectionMappings("application/json=text/plain; charset=UTF-8");
+
+        assertEquals(MimetypeMap.MIMETYPE_JSON, guess("file.json", JSON));
+        assertEquals(MimetypeMap.MIMETYPE_TEXT_PLAIN, guess("file.txt", JSON));
+        assertEquals(MimetypeMap.MIMETYPE_TEXT_PLAIN, guess(null, JSON));
     }
 
     @Test

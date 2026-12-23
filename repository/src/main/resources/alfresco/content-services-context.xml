@@ -221,6 +221,7 @@
       </property>
       <property name="jsonObjectMapper" ref="mimetypeServiceJsonObjectMapper" />
       <property name="mimetypeJsonConfigDir" value="${mimetype.config.dir}" />
+      <property name="detectionMappings" value="${mimetype.detection.mappings}" />
       <property name="cronExpression" value="${mimetype.config.cronExpression}" />
       <property name="initialAndOnErrorCronExpression" value="${mimetype.config.initialAndOnError.cronExpression}" />
       <property name="shutdownIndicator" ref="shutdownIndicator" />

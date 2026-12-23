@@ -2,7 +2,7 @@
  * #%L
  * Alfresco Data model classes
  * %%
- * Copyright (C) 2005 - 2021 Alfresco Software Limited
+ * Copyright (C) 2005 - 2026 Alfresco Software Limited
  * %%
  * This file is part of the Alfresco software. 
  * If the software was purchased under a paid Alfresco license, the terms of 
@@ -34,6 +34,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Properties;
 import java.util.Set;
 import java.util.SortedSet;
 import java.util.TreeMap;
@@ -42,10 +43,8 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
-import org.apache.tika.config.ServiceLoader;
 import org.apache.tika.detect.DefaultDetector;
 import org.apache.tika.detect.Detector;
-import org.apache.tika.detect.json.JsonDetector;
 import org.apache.tika.io.TikaInputStream;
 import org.apache.tika.metadata.Metadata;
 import org.apache.tika.metadata.TikaCoreProperties;
@@ -59,6 +58,7 @@ import org.springframework.extensions.config.ConfigElement;
 import org.springframework.extensions.config.ConfigLookupContext;
 import org.springframework.extensions.config.ConfigService;
 import org.springframework.extensions.config.element.GenericConfigElement;
+import org.springframework.util.StringUtils;
 
 import org.alfresco.repo.content.encoding.ContentCharsetFinder;
 import org.alfresco.service.cmr.repository.ContentReader;
@@ -351,12 +351,7 @@ public class MimetypeMap implements MimetypeService
 
     private static final Log logger = LogFactory.getLog(MimetypeMap.class);
 
-    // Text types added in Tika 4 that Alfresco and the T-Engines don't know. Tika 3 detected these files as text/plain.
-    private static final Set<String> TIKA4_TEXT_TYPES = Set.of(
-            "application/x-ndjson",
-            "application/x-ipynb+json",
-            "application/vnd.geogebra.pinboard",
-            "application/x-fec");
+    private Map<MediaType, MediaType> detectionMappings = Collections.emptyMap();
 
     private ConfigService configService;
 
@@ -561,6 +556,43 @@ public class MimetypeMap implements MimetypeService
     }
 
     /**
+     * Maps detected mimetypes to Alfresco mimetypes, as a comma separated list of from=to pairs. An empty or blank value turns it off.
+     */
+    public void setDetectionMappings(String detectionMappings)
+    {
+        this.detectionMappings = StringUtils.hasText(detectionMappings)
+                ? parseDetectionMappings(detectionMappings)
+                : Collections.emptyMap();
+    }
+
+    private static Map<MediaType, MediaType> parseDetectionMappings(String detectionMappings)
+    {
+        Properties pairs = StringUtils.splitArrayElementsIntoProperties(
+                StringUtils.tokenizeToStringArray(detectionMappings, ","), "=");
+        if (pairs == null)
+        {
+            return Map.of();
+        }
+        Map<MediaType, MediaType> mappings = new HashMap<>();
+        pairs.forEach((from, to) -> addDetectionMapping(mappings, (String) from, (String) to));
+        return Map.copyOf(mappings);
+    }
+
+    private static void addDetectionMapping(Map<MediaType, MediaType> mappings, String from, String to)
+    {
+        MediaType fromType = MediaType.parse(from);
+        MediaType toType = MediaType.parse(to);
+        if (fromType != null && toType != null)
+        {
+            mappings.put(fromType.getBaseType(), toType.getBaseType());
+        }
+        else
+        {
+            logger.warn("Ignoring the invalid mimetype detection mapping: " + from + "=" + to);
+        }
+    }
+
+    /**
      * Initialises the map using the configuration service provided
      */
     public void init()
@@ -638,8 +670,7 @@ public class MimetypeMap implements MimetypeService
         // We can then be sure we only have the one, so it's quick (ALF-10813)
         MimeTypes mimeTypes = MimeTypes.getDefaultMimeTypes();
         mediaTypeRegistry = mimeTypes.getMediaTypeRegistry();
-        // The Tika 4 JsonDetector detects JSON from the content, whatever the file extension. Exclude it to keep the Tika 3 behaviour.
-        detector = new DefaultDetector(mimeTypes, new ServiceLoader(), List.of(JsonDetector.class));
+        detector = new DefaultDetector(mimeTypes);
 
         // Work out the mappings - only runs once and straight away if cronExpression is null
         configScheduler.run(true, logger, cronExpression, initialAndOnErrorCronExpression);
@@ -948,7 +979,7 @@ public class MimetypeMap implements MimetypeService
         {
             type = detector.detect(inp, metadata, new ParseContext());
             type = typeBasedOnDetectedTypeAndExtension(type, filename);
-            type = tika3TextType(type);
+            type = detectionMappings.getOrDefault(type.getBaseType(), type);
             logger.debug(input + " detected by Tika as being " + type.toString());
         }
         catch (Exception e)
@@ -971,11 +1002,6 @@ public class MimetypeMap implements MimetypeService
             }
         }
         return type;
-    }
-
-    private static MediaType tika3TextType(MediaType type)
-    {
-        return type != null && TIKA4_TEXT_TYPES.contains(type.getBaseType().toString()) ? MediaType.TEXT_PLAIN : type;
     }
 
     // We have a problem with .ai files, as Tika detects them as .pdf, but if we can use the filename

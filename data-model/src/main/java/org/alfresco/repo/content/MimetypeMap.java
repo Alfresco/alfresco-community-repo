@@ -33,6 +33,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Properties;
 import java.util.Set;
@@ -568,7 +569,7 @@ public class MimetypeMap implements MimetypeService
     private static Map<MediaType, MediaType> parseDetectionMappings(String detectionMappings)
     {
         Properties pairs = StringUtils.splitArrayElementsIntoProperties(
-                StringUtils.tokenizeToStringArray(detectionMappings, ","), "=");
+                StringUtils.tokenizeToStringArray(detectionMappings.toLowerCase(Locale.ROOT), ","), "=");
         if (pairs == null)
         {
             return Map.of();

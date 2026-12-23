@@ -350,6 +350,14 @@ public class MimetypeMapTest extends TestCase
         ((MimetypeMap) mimetypeService).setDetectionMappings("application/json=text/csv,application/json=text/xml,application/json=text/plain");
 
         assertEquals(MimetypeMap.MIMETYPE_TEXT_PLAIN, guess(null, JSON));
+
+        ((MimetypeMap) mimetypeService).setDetectionMappings("APPLICATION/JSON=text/csv,application/json=text/plain");
+
+        assertEquals(MimetypeMap.MIMETYPE_TEXT_PLAIN, guess(null, JSON));
+
+        ((MimetypeMap) mimetypeService).setDetectionMappings("application/json=text/csv,APPLICATION/JSON=text/plain");
+
+        assertEquals(MimetypeMap.MIMETYPE_TEXT_PLAIN, guess(null, JSON));
     }
 
     @Test

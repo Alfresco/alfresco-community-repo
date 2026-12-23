@@ -25,7 +25,7 @@
  */
 package org.alfresco.repo.search.impl.elasticsearch.contentmodelsync;
 
-import static org.alfresco.elasticsearch.shared.ElasticsearchConstants.TAG_ANALYSED;
+import static org.alfresco.elasticsearch.shared.ElasticsearchConstants.FINGERPRINT_VERSION;
 
 import java.io.IOException;
 import jakarta.json.Json;
@@ -54,6 +54,7 @@ public class ElasticsearchIndexService
 {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(ElasticsearchIndexService.class);
+    private static final String MOST_RECENTLY_ADDED_BASIC_FIELD = FINGERPRINT_VERSION;
 
     private final OpenSearchClient client;
     private final ElasticsearchHttpClientFactory elasticsearchHttpClientFactory;
@@ -135,7 +136,7 @@ public class ElasticsearchIndexService
         String index = elasticsearchHttpClientFactory.getIndexName();
         try
         {
-            GetFieldMappingRequest request = new GetFieldMappingRequest.Builder().fields(TAG_ANALYSED).index(index).build();
+            GetFieldMappingRequest request = new GetFieldMappingRequest.Builder().fields(MOST_RECENTLY_ADDED_BASIC_FIELD).index(index).build();
             GetFieldMappingResponse fieldMappingResponse = client.indices()
                     .getFieldMapping(request);
 

@@ -795,3 +795,35 @@ jobs:
         run: |
           mvn verify -Pags,start-api-explorer -DskipTests &
           ${{ env.TAS_SCRIPTS }}/wait-for-alfresco-start.sh "http://localhost:8085/api-explorer"
+
+  ci_status:
+    name: "CI Status"
+    # Final aggregate gate: succeeds only if every other job succeeded.
+    runs-on: ubuntu-latest
+    if: always()
+    needs:
+      - commit_parser
+      - pre_commit
+      - prepare
+      - test_run_check
+      - pmd_scan
+      - all_unit_tests_suite
+      - remote_api_app_context_test_suites
+      - repository_db_tests
+      - repository_messaging_tests
+      - repository_app_context_test_suites
+      - tas_tests
+      - share_services_test_suite
+      - ags_postgresql_tests
+      - ags_mysql_tests
+      - ags_community_rest_api_tests
+      - ags_start_api_explorer
+    steps:
+      - name: "Fail if any dependency job did not succeed"
+        if: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
+        run: |
+          echo "One or more CI jobs failed or were cancelled:"
+          echo '${{ toJSON(needs) }}'
+          exit 1
+      - name: "All CI jobs passed"
+        run: echo "All CI jobs succeeded (or were skipped)."

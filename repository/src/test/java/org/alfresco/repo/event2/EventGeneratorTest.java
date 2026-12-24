@@ -127,7 +127,7 @@ public abstract class EventGeneratorTest extends AbstractContextAwareRepoEvent
 
         Awaitility.await().atMost(6, TimeUnit.SECONDS).until(() -> receivedEvents.size() == 1);
 
-        assertEquals(1, EVENT_CONTAINER.getEvents().size());
+        assertEquals(1, getRepoEventsContainer().getEvents().size());
         assertEquals(1, receivedEvents.size());
         RepoEvent<?> sent = getRepoEvent(1);
         RepoEvent<?> received = receivedEvents.get(0);

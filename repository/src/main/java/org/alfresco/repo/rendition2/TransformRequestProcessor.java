@@ -2,7 +2,7 @@
  * #%L
  * Alfresco Repository
  * %%
- * Copyright (C) 2005 - 2020 Alfresco Software Limited
+ * Copyright (C) 2005 - 2026 Alfresco Software Limited
  * %%
  * This file is part of the Alfresco software.
  * If the software was purchased under a paid Alfresco license, the terms of
@@ -25,16 +25,13 @@
  */
 package org.alfresco.repo.rendition2;
 
-import java.io.IOException;
 import java.util.Map;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import org.apache.camel.Exchange;
-import org.apache.camel.Processor;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
-import org.alfresco.error.AlfrescoRuntimeException;
+import org.alfresco.messaging.JmsDestinations;
 import org.alfresco.repo.security.authentication.AuthenticationUtil;
 import org.alfresco.service.cmr.repository.NodeRef;
 import org.alfresco.service.transaction.TransactionService;
@@ -45,9 +42,9 @@ import org.alfresco.util.ParameterCheck;
  *
  * @author aepure
  */
-public class TransformRequestProcessor implements Processor
+public class TransformRequestProcessor
 {
-    private static Log logger = LogFactory.getLog(RenditionEventProcessor.class);
+    private static final Log LOG = LogFactory.getLog(TransformRequestProcessor.class);
 
     private RenditionService2Impl renditionService2;
     private ObjectMapper messagingObjectMapper;
@@ -68,40 +65,31 @@ public class TransformRequestProcessor implements Processor
         this.transactionService = transactionService;
     }
 
-    @Override
-    public void process(Exchange exchange) throws Exception
+    /**
+     * Processes the body of a received message. Failures are logged, not thrown, so the message is not redelivered.
+     */
+    public void process(String body)
     {
-        String body = (String) exchange.getMessage().getBody();
-
-        if (logger.isDebugEnabled())
+        if (LOG.isDebugEnabled())
         {
-            logger.info("Processing message [thread=" + Thread.currentThread().getId() + ", body=" + body + "]");
+            LOG.debug("Processing message [thread=" + Thread.currentThread().getId() + ", body=" + body + "]");
         }
         if (body == null || body.isEmpty())
         {
-            if (logger.isDebugEnabled())
+            if (LOG.isDebugEnabled())
             {
-                logger.debug("Exchange message is null or empty");
+                LOG.debug("Message body is null or empty");
             }
             return;
         }
         try
         {
-            TransformRequest event;
-            try
-            {
-                event = messagingObjectMapper.readValue(body, TransformRequest.class);
-            }
-            catch (IOException e)
-            {
-                logger.error("Failed to unmarshal event [" + body + "]", e);
-                throw new AlfrescoRuntimeException("Failed to unmarshal event, skipping processing of this event.");
-            }
-            processEvent(event);
+            var transformRequest = messagingObjectMapper.readValue(body, TransformRequest.class);
+            processEvent(transformRequest);
         }
         catch (Exception e)
         {
-            logger.error("Failed to process transform request event: " + body, e);
+            LOG.error("Failed to process transform request event: " + body, e);
         }
     }
 
@@ -122,7 +110,7 @@ public class TransformRequestProcessor implements Processor
         String targetMediaType = event.getTargetMediaType();
         Map<String, String> transformOptions = event.getTransformOptions();
         String clientData = event.getClientData();
-        String replyQueue = processReplyQueue(event.getReplyQueue());
+        String replyQueue = JmsDestinations.resolveReplyQueue(event.getReplyQueue()).getPhysicalName();
         String requestId = event.getRequestId();
 
         TransformDefinition transformDefinition = new TransformDefinition(transformName, targetMediaType, transformOptions,
@@ -136,12 +124,5 @@ public class TransformRequestProcessor implements Processor
 
                     return null;
                 }), AuthenticationUtil.getSystemUserName());
-    }
-
-    String processReplyQueue(String replyQueue)
-    {
-        // Strip "jms:" or "queue://" prefix from the reply queue if provided, it is the responsibility of the
-        // TransformReply Provider to specify the proper protocol of the replyQueue.
-        return replyQueue.startsWith("jms:") ? replyQueue.substring("jms:".length()) : replyQueue.startsWith("queue://") ? replyQueue.substring("queue://".length()) : replyQueue;
     }
 }

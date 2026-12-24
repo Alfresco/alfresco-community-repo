@@ -2,7 +2,7 @@
  * #%L
  * Alfresco Repository
  * %%
- * Copyright (C) 2005 - 2018 Alfresco Software Limited
+ * Copyright (C) 2005 - 2026 Alfresco Software Limited
  * %%
  * This file is part of the Alfresco software.
  * If the software was purchased under a paid Alfresco license, the terms of
@@ -25,15 +25,10 @@
  */
 package org.alfresco.repo.rendition2;
 
-import java.io.IOException;
-
 import com.fasterxml.jackson.databind.ObjectMapper;
-import org.apache.camel.Exchange;
-import org.apache.camel.Processor;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
-import org.alfresco.error.AlfrescoRuntimeException;
 import org.alfresco.repo.rawevents.types.OnContentUpdatePolicyEvent;
 import org.alfresco.repo.security.authentication.AuthenticationUtil;
 import org.alfresco.service.cmr.repository.NodeRef;
@@ -45,7 +40,7 @@ import org.alfresco.util.ParameterCheck;
  * 
  * @author Cristian Turlica
  */
-public class RenditionEventProcessor implements Processor
+public class RenditionEventProcessor
 {
     private static Log logger = LogFactory.getLog(RenditionEventProcessor.class);
 
@@ -68,21 +63,21 @@ public class RenditionEventProcessor implements Processor
         this.transactionService = transactionService;
     }
 
-    @Override
-    public void process(Exchange exchange) throws Exception
+    /**
+     * Processes the body of a received message. Failures are logged, not thrown, so the message is not redelivered.
+     */
+    public void process(String body)
     {
-        String body = (String) exchange.getMessage().getBody();
-
         if (logger.isDebugEnabled())
         {
-            logger.info("Processing message [thread=" + Thread.currentThread().getId() + ", body=" + body + "]");
+            logger.debug("Processing message [thread=" + Thread.currentThread().getId() + ", body=" + body + "]");
         }
 
         if (body == null || body.isEmpty())
         {
             if (logger.isDebugEnabled())
             {
-                logger.debug("Exchange message is null or empty");
+                logger.debug("Message body is null or empty");
             }
 
             return;
@@ -90,18 +85,8 @@ public class RenditionEventProcessor implements Processor
 
         try
         {
-            OnContentUpdatePolicyEvent event;
-            try
-            {
-                event = messagingObjectMapper.readValue(body, OnContentUpdatePolicyEvent.class);
-            }
-            catch (IOException e)
-            {
-                logger.error("Failed to unmarshal event [" + body + "]", e);
-                throw new AlfrescoRuntimeException("Failed to unmarshal event, skipping processing of this event.\"");
-            }
-
-            processEvent(event);
+            var onContentUpdatePolicyEvent = messagingObjectMapper.readValue(body, OnContentUpdatePolicyEvent.class);
+            processEvent(onContentUpdatePolicyEvent);
         }
         catch (Exception e)
         {

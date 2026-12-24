@@ -2,7 +2,7 @@
  * #%L
  * Alfresco Repository
  * %%
- * Copyright (C) 2005 - 2023 Alfresco Software Limited
+ * Copyright (C) 2026 Alfresco Software Limited
  * %%
  * This file is part of the Alfresco software.
  * If the software was purchased under a paid Alfresco license, the terms of
@@ -25,18 +25,38 @@
  */
 package org.alfresco.messaging;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
-public class LoggingDeadLetterQueue
+import java.util.HashMap;
+import java.util.Map;
+
+import org.apache.activemq.command.ActiveMQQueue;
+import org.junit.Test;
+
+public class EventMessageTest
 {
-    private static final Logger LOG = LoggerFactory.getLogger(LoggingDeadLetterQueue.class);
+    private static final ActiveMQQueue QUEUE = new ActiveMQQueue("queue");
 
-    public void onReceive(Object message)
+    @Test
+    public void headersAreCopied()
     {
-        if (message != null)
-        {
-            LOG.debug("Received:\n\n{}}\n\n", message);
-        }
+        Map<String, Object> headers = new HashMap<>();
+        headers.put("custom", 7);
+        EventMessage message = new EventMessage(QUEUE, "event", headers);
+
+        headers.put("custom", 8);
+
+        assertEquals(Map.of("custom", 7), message.headers());
+    }
+
+    @Test
+    public void describesTheHeadersByNameOnly()
+    {
+        String text = new EventMessage(QUEUE, "event", Map.of("custom", "header-value")).toString();
+
+        assertTrue(text, text.contains("custom"));
+        assertFalse(text, text.contains("header-value"));
     }
 }

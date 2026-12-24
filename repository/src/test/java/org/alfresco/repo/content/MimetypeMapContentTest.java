@@ -2,7 +2,7 @@
  * #%L
  * Alfresco Repository
  * %%
- * Copyright (C) 2005 - 2021 Alfresco Software Limited
+ * Copyright (C) 2005 - 2026 Alfresco Software Limited
  * %%
  * This file is part of the Alfresco software. 
  * If the software was purchased under a paid Alfresco license, the terms of 
@@ -25,13 +25,17 @@
  */
 package org.alfresco.repo.content;
 
+import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.net.URL;
+import java.nio.charset.StandardCharsets;
 
 import junit.framework.TestCase;
 import org.apache.poi.util.IOUtils;
+import org.junit.Before;
+import org.junit.Test;
 import org.junit.experimental.categories.Category;
 import org.springframework.context.ApplicationContext;
 
@@ -55,6 +59,7 @@ public class MimetypeMapContentTest extends TestCase
     private MimetypeService mimetypeService;
 
     @Override
+    @Before
     public void setUp() throws Exception
     {
         mimetypeService = (MimetypeService) ctx.getBean("mimetypeService");
@@ -102,14 +107,33 @@ public class MimetypeMapContentTest extends TestCase
                 "application/dita+xml", // Full version: application/dita+xml;format=concept
                 mimetypeService.guessMimetype("concept.dita", openQuickTestFile("quickConcept.dita")));
 
-        // Commented out when the test class was reintroduced after many years of not being run. Failed as the type was
-        // identified as a zip. Reintroduced to check guessMimetype works without pdfbox libraries.
-        //
-        // // Alfresco Specific ones, that Tika doesn't know about
-        // assertEquals(
-        // "application/acp",
-        // mimetypeService.guessMimetype("something.acp", openQuickTestFile("quick.acp"))
-        // );
+        // Alfresco specific ones, that Tika doesn't know about (defined in custom-mimetypes.xml)
+        assertEquals(
+                "application/acp",
+                mimetypeService.guessMimetype("something.acp", openQuickTestFile("quick.acp")));
+
+        // Office and OpenDocument files without a file name, so the type comes only from the content.
+        // Fails if a Tika module needed for detection is removed from data-model/pom.xml.
+        assertEquals("application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                mimetypeService.guessMimetype(null, openQuickTestFile("quick.docx")));
+        assertEquals("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                mimetypeService.guessMimetype(null, openQuickTestFile("quick.xlsx")));
+        assertEquals("application/vnd.openxmlformats-officedocument.presentationml.presentation",
+                mimetypeService.guessMimetype(null, openQuickTestFile("quick.pptx")));
+        assertEquals("application/msword",
+                mimetypeService.guessMimetype(null, openQuickTestFile("quick.doc")));
+        assertEquals("application/vnd.ms-excel",
+                mimetypeService.guessMimetype(null, openQuickTestFile("quick.xls")));
+        assertEquals("application/vnd.ms-powerpoint",
+                mimetypeService.guessMimetype(null, openQuickTestFile("quick.ppt")));
+        assertEquals("application/vnd.ms-outlook",
+                mimetypeService.guessMimetype(null, openQuickTestFile("quick.msg")));
+        assertEquals("application/vnd.oasis.opendocument.text",
+                mimetypeService.guessMimetype(null, openQuickTestFile("quick.odt")));
+        assertEquals("application/vnd.oasis.opendocument.spreadsheet",
+                mimetypeService.guessMimetype(null, openQuickTestFile("quick.ods")));
+        assertEquals("application/vnd.oasis.opendocument.presentation",
+                mimetypeService.guessMimetype(null, openQuickTestFile("quick.odp")));
 
         // Where the file is corrupted
         File tmp = File.createTempFile("alfresco", ".tmp");
@@ -143,6 +167,28 @@ public class MimetypeMapContentTest extends TestCase
         assertEquals(
                 "message/rfc822",
                 mimetypeService.guessMimetype("something.eml", openQuickTestFile("quickLotus.eml")));
+    }
+
+    @Test
+    public void testDetectionMappingsFromRepositoryProperties() throws Exception
+    {
+        byte[] json = "{\"name\":\"test\",\"enabled\":true}".getBytes(StandardCharsets.UTF_8);
+        byte[] jsonLines = "{\"a\":1}\n{\"a\":2}\n".getBytes(StandardCharsets.UTF_8);
+
+        String mimetype = mimetypeService.guessMimetype("sample.json", new ByteArrayInputStream(json));
+        assertEquals(MimetypeMap.MIMETYPE_JSON, mimetype);
+
+        mimetype = mimetypeService.guessMimetype("sample.txt", new ByteArrayInputStream(json));
+        assertEquals(MimetypeMap.MIMETYPE_TEXT_PLAIN, mimetype);
+
+        mimetype = mimetypeService.guessMimetype(null, new ByteArrayInputStream(json));
+        assertEquals(MimetypeMap.MIMETYPE_TEXT_PLAIN, mimetype);
+
+        mimetype = mimetypeService.guessMimetype("sample.jsonl", new ByteArrayInputStream(jsonLines));
+        assertEquals(MimetypeMap.MIMETYPE_TEXT_PLAIN, mimetype);
+
+        mimetype = mimetypeService.guessMimetype(null, new ByteArrayInputStream(jsonLines));
+        assertEquals(MimetypeMap.MIMETYPE_TEXT_PLAIN, mimetype);
     }
 
     private ContentReader openQuickTestFile(String filename)

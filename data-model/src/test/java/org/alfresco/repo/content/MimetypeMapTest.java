@@ -2,7 +2,7 @@
  * #%L
  * Alfresco Data model classes
  * %%
- * Copyright (C) 2005 - 2016 Alfresco Software Limited
+ * Copyright (C) 2005 - 2026 Alfresco Software Limited
  * %%
  * This file is part of the Alfresco software. 
  * If the software was purchased under a paid Alfresco license, the terms of 
@@ -40,6 +40,9 @@ import java.util.Locale;
 import java.util.Map;
 
 import junit.framework.TestCase;
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
 import org.springframework.context.ApplicationContext;
 import org.springframework.extensions.config.ConfigDeployment;
 import org.springframework.extensions.config.ConfigService;
@@ -51,6 +54,7 @@ import org.alfresco.service.cmr.repository.ContentIOException;
 import org.alfresco.service.cmr.repository.ContentReader;
 import org.alfresco.service.cmr.repository.ContentStreamListener;
 import org.alfresco.service.cmr.repository.ContentWriter;
+import org.alfresco.service.cmr.repository.FileContentReader;
 import org.alfresco.service.cmr.repository.MimetypeService;
 import org.alfresco.util.DataModelTestApplicationContextHelper;
 
@@ -64,10 +68,14 @@ public class MimetypeMapTest extends TestCase
 {
     private static ApplicationContext ctx = DataModelTestApplicationContextHelper.getApplicationContext();
 
+    private static final String JSON = "{\"name\":\"test\",\"enabled\":true}";
+    private static final String JSON_LINES = "{\"a\":1}\n{\"a\":2}\n";
+
     private MimetypeService mimetypeService;
     private ConfigService configService;
 
     @Override
+    @Before
     public void setUp() throws Exception
     {
         mimetypeService = (MimetypeService) ctx.getBean("mimetypeService");
@@ -75,10 +83,12 @@ public class MimetypeMapTest extends TestCase
     }
 
     @Override
+    @After
     protected void tearDown() throws Exception
     {
         ((MimetypeMap) mimetypeService).setConfigService(configService);
         ((MimetypeMap) mimetypeService).setMimetypeJsonConfigDir(null);
+        ((MimetypeMap) mimetypeService).setDetectionMappings("");
         ((MimetypeMap) mimetypeService).init();
     }
 
@@ -240,6 +250,159 @@ public class MimetypeMapTest extends TestCase
         reader = new DummyContentReader(MimetypeMap.MIMETYPE_APPLICATION_PS, "%!PS");
         assertEquals(MimetypeMap.MIMETYPE_APPLICATION_EPS, mimetypeService.guessMimetype("file.eps", reader.getContentInputStream()));
         assertEquals(MimetypeMap.MIMETYPE_APPLICATION_PS, mimetypeService.guessMimetype("file.ps", reader.getContentInputStream()));
+    }
+
+    @Test
+    public void testDefaultDetectionMappings() throws Exception
+    {
+        ((MimetypeMap) mimetypeService).setDetectionMappings("application/json=text/plain,application/x-ndjson=text/plain,application/x-ipynb+json=text/plain,application/vnd.geogebra.pinboard=text/plain,application/x-fec=text/plain");
+
+        assertEquals(MimetypeMap.MIMETYPE_JSON, guess("file.json", JSON));
+        assertEquals(MimetypeMap.MIMETYPE_TEXT_PLAIN, guess("file.txt", JSON));
+        assertEquals(MimetypeMap.MIMETYPE_TEXT_PLAIN, guess(null, JSON));
+        assertEquals(MimetypeMap.MIMETYPE_TEXT_PLAIN, guess("file.yaml", JSON));
+        assertEquals(MimetypeMap.MIMETYPE_TEXT_PLAIN, guess("file.txt", JSON_LINES));
+        assertEquals(MimetypeMap.MIMETYPE_TEXT_PLAIN, guess("file.jsonl", JSON_LINES));
+        assertEquals(MimetypeMap.MIMETYPE_TEXT_PLAIN, guess("file.ndjson", JSON_LINES));
+        assertEquals(MimetypeMap.MIMETYPE_TEXT_PLAIN, guess("file.ipynb", JSON));
+        assertEquals(MimetypeMap.MIMETYPE_TEXT_PLAIN, guess("file.ggp", JSON));
+        assertEquals(MimetypeMap.MIMETYPE_TEXT_PLAIN, guess("file.fec", "JournalCode|JournalLib|EcritureNum\n"));
+    }
+
+    @Test
+    public void testEmptyDetectionMappingsKeepDetectedTypes() throws Exception
+    {
+        ((MimetypeMap) mimetypeService).setDetectionMappings("application/json=text/plain,application/x-ndjson=text/plain");
+        ((MimetypeMap) mimetypeService).setDetectionMappings("");
+
+        assertEquals(MimetypeMap.MIMETYPE_JSON, guess("file.json", JSON));
+        assertEquals(MimetypeMap.MIMETYPE_JSON, guess("file.txt", JSON));
+        assertEquals(MimetypeMap.MIMETYPE_JSON, guess(null, JSON));
+        assertEquals("application/x-ndjson", guess("file.jsonl", JSON_LINES));
+
+        ((MimetypeMap) mimetypeService).setDetectionMappings("application/json=text/plain");
+        ((MimetypeMap) mimetypeService).setDetectionMappings(" ");
+
+        assertEquals(MimetypeMap.MIMETYPE_JSON, guess("file.txt", JSON));
+    }
+
+    @Test
+    public void testDetectionMappingsWithOnlyCommasKeepDetectedTypes() throws Exception
+    {
+        ((MimetypeMap) mimetypeService).setDetectionMappings("application/json=text/plain");
+        ((MimetypeMap) mimetypeService).setDetectionMappings(",");
+
+        assertEquals(MimetypeMap.MIMETYPE_JSON, guess("file.txt", JSON));
+    }
+
+    @Test
+    public void testDetectionMappingsAreCaseInsensitive() throws Exception
+    {
+        ((MimetypeMap) mimetypeService).setDetectionMappings("APPLICATION/JSON=TEXT/PLAIN");
+
+        assertEquals(MimetypeMap.MIMETYPE_TEXT_PLAIN, guess("file.txt", JSON));
+        assertEquals(MimetypeMap.MIMETYPE_TEXT_PLAIN, guess(null, JSON));
+    }
+
+    @Test
+    public void testDetectionMappingsMatchDetectedTypesWithParameters() throws Exception
+    {
+        // Tika detects this as application/dita+xml; format=concept
+        String dita = "<?xml version=\"1.0\"?><concept id=\"c1\"><title>Test</title></concept>";
+        assertEquals("application/dita+xml", guess(null, dita));
+
+        ((MimetypeMap) mimetypeService).setDetectionMappings("application/dita+xml=text/plain");
+
+        assertEquals(MimetypeMap.MIMETYPE_TEXT_PLAIN, guess(null, dita));
+    }
+
+    @Test
+    public void testDetectionMappingTargetParametersAreIgnored() throws Exception
+    {
+        ((MimetypeMap) mimetypeService).setDetectionMappings("application/json=text/plain; charset=UTF-8");
+
+        assertEquals(MimetypeMap.MIMETYPE_JSON, guess("file.json", JSON));
+        assertEquals(MimetypeMap.MIMETYPE_TEXT_PLAIN, guess("file.txt", JSON));
+        assertEquals(MimetypeMap.MIMETYPE_TEXT_PLAIN, guess(null, JSON));
+    }
+
+    @Test
+    public void testDetectionMappingToOtherType() throws Exception
+    {
+        ((MimetypeMap) mimetypeService).setDetectionMappings("application/x-ndjson=application/json");
+
+        assertEquals(MimetypeMap.MIMETYPE_JSON, guess("file.jsonl", JSON_LINES));
+        assertEquals(MimetypeMap.MIMETYPE_JSON, guess("file.txt", JSON));
+    }
+
+    @Test
+    public void testInvalidDetectionMappingsAreSkipped() throws Exception
+    {
+        ((MimetypeMap) mimetypeService).setDetectionMappings(" application/json , =text/plain, application/x-ndjson=text/plain=x, x, application/json=text/plain ");
+
+        assertEquals(MimetypeMap.MIMETYPE_TEXT_PLAIN, guess("file.txt", JSON));
+        assertEquals("application/x-ndjson", guess("file.jsonl", JSON_LINES));
+    }
+
+    @Test
+    public void testDuplicateDetectionMappingsUseTheLastOne() throws Exception
+    {
+        ((MimetypeMap) mimetypeService).setDetectionMappings("application/json=text/csv,application/json=text/xml,application/json=text/plain");
+
+        assertEquals(MimetypeMap.MIMETYPE_TEXT_PLAIN, guess(null, JSON));
+
+        ((MimetypeMap) mimetypeService).setDetectionMappings("APPLICATION/JSON=text/csv,application/json=text/plain");
+
+        assertEquals(MimetypeMap.MIMETYPE_TEXT_PLAIN, guess(null, JSON));
+
+        ((MimetypeMap) mimetypeService).setDetectionMappings("application/json=text/csv,APPLICATION/JSON=text/plain");
+
+        assertEquals(MimetypeMap.MIMETYPE_TEXT_PLAIN, guess(null, JSON));
+    }
+
+    @Test
+    public void testGetMimetypeIfNotMatchesForJson() throws Exception
+    {
+        ((MimetypeMap) mimetypeService).setDetectionMappings("application/json=text/plain");
+
+        assertNull(mimetypeService.getMimetypeIfNotMatches(new DummyContentReader(MimetypeMap.MIMETYPE_JSON, JSON)));
+        assertNull(mimetypeService.getMimetypeIfNotMatches(new DummyContentReader(MimetypeMap.MIMETYPE_TEXT_PLAIN, JSON)));
+
+        ((MimetypeMap) mimetypeService).setDetectionMappings("");
+
+        assertNull(mimetypeService.getMimetypeIfNotMatches(new DummyContentReader(MimetypeMap.MIMETYPE_JSON, JSON)));
+        assertNull(mimetypeService.getMimetypeIfNotMatches(new DummyContentReader(MimetypeMap.MIMETYPE_TEXT_PLAIN, JSON)));
+    }
+
+    private String guess(String filename, String content)
+    {
+        return mimetypeService.guessMimetype(filename, new DummyContentReader(MimetypeMap.MIMETYPE_TEXT_PLAIN, content).getContentInputStream());
+    }
+
+    @Test
+    public void testGetMimetypeIfNotMatchesWithMissingBackingFile() throws Exception
+    {
+        File missingFile = File.createTempFile("MimetypeMapTest", ".txt");
+        assertTrue(missingFile.delete());
+
+        assertNull(mimetypeService.getMimetypeIfNotMatches(new MissingFileContentReader(missingFile)));
+    }
+
+    private static class MissingFileContentReader extends DummyContentReader implements FileContentReader
+    {
+        private final File file;
+
+        MissingFileContentReader(File file)
+        {
+            super(MimetypeMap.MIMETYPE_TEXT_PLAIN);
+            this.file = file;
+        }
+
+        @Override
+        public File getFile()
+        {
+            return file;
+        }
     }
 
     public void testDuplicates() throws Exception

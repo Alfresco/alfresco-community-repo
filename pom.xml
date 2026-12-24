@@ -102,9 +102,9 @@
         <dependency.opencensus.version>0.31.1</dependency.opencensus.version>
         <dependency.slf4j.version>2.0.20</dependency.slf4j.version>
         <dependency.log4j.version>2.26.1</dependency.log4j.version>
-        <dependency.tika.version>3.2.3</dependency.tika.version>
+        <dependency.tika.version>4.3.0</dependency.tika.version>
         <dependency.truezip.version>7.7.10</dependency.truezip.version>
-        <dependency.poi.version>5.5.1</dependency.poi.version>
+        <dependency.poi.version>6.0.0</dependency.poi.version>
         <dependency.jboss.logging.version>3.5.0.Final</dependency.jboss.logging.version>
         <dependency.camel.version>4.22.2</dependency.camel.version> <!-- when bumping this version, please keep track/sync with included netty.io dependencies -->
         <dependency.netty.version>4.2.21.Final</dependency.netty.version>

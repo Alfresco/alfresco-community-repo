@@ -37,7 +37,8 @@ import org.junit.runners.Suite.SuiteClasses;
         PeerAssociationRepoEventIT.class,
         DirectEventGeneratorTest.class,
         EnqueuingEventGeneratorTest.class,
-        EventGeneratorDisabledTest.class
+        EventGeneratorDisabledTest.class,
+        LegacyFilterRepoEventIT.class
 })
 public class RepoEvent2ITSuite
 {}

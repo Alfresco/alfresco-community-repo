@@ -89,7 +89,9 @@ public abstract class AbstractContextAwareRepoEvent extends BaseSpringTest
 
     private static final String BROKER_URL = "tcp://localhost:61616";
     private static final String TOPIC_NAME = "alfresco.repo.event2";
-    private static final String CAMEL_ROUTE = "jms:topic:" + TOPIC_NAME;
+    /** Receive only the events ACS 26.x would have sent, like a 27.x consumer that ignores legacy-filtered events. */
+    protected static final String LEGACY_FILTERED_EVENTS_EXCLUDED = "alfresco_legacyFilterMatch IS NULL OR alfresco_legacyFilterMatch = FALSE";
+    private static final String CAMEL_ROUTE = "jms:topic:" + TOPIC_NAME + "?selector=RAW(" + LEGACY_FILTERED_EVENTS_EXCLUDED + ")";
     private static final CamelContext CAMEL_CONTEXT = new DefaultCamelContext();
 
     protected final Locale defaultLocale = new Locale(MLText.getDefaultLocale().getLanguage());

@@ -75,7 +75,7 @@ public abstract class EventGeneratorTest extends AbstractContextAwareRepoEvent
 
         Session session = connection.createSession(false, Session.AUTO_ACKNOWLEDGE);
         Destination destination = session.createTopic(EVENT2_TOPIC_NAME);
-        MessageConsumer consumer = session.createConsumer(destination);
+        MessageConsumer consumer = session.createConsumer(destination, LEGACY_FILTERED_EVENTS_EXCLUDED);
 
         receivedEvents = Collections.synchronizedList(new LinkedList<>());
         consumer.setMessageListener(new MessageListener() {

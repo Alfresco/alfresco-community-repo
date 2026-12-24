@@ -50,10 +50,7 @@ import org.alfresco.repo.event.v1.model.DataAttributes;
 import org.alfresco.repo.event.v1.model.EventType;
 import org.alfresco.repo.event.v1.model.RepoEvent;
 import org.alfresco.repo.event.v1.model.Resource;
-import org.alfresco.repo.event2.filter.ChildAssociationTypeFilter;
 import org.alfresco.repo.event2.filter.EventFilterRegistry;
-import org.alfresco.repo.event2.filter.EventUserFilter;
-import org.alfresco.repo.event2.filter.NodeTypeFilter;
 import org.alfresco.repo.node.NodeServicePolicies.BeforeDeleteAssociationPolicy;
 import org.alfresco.repo.node.NodeServicePolicies.BeforeDeleteChildAssociationPolicy;
 import org.alfresco.repo.node.NodeServicePolicies.BeforeDeleteNodePolicy;
@@ -110,9 +107,8 @@ public class EventGenerator extends AbstractLifecycleBean implements Initializin
     protected NodeResourceHelper nodeResourceHelper;
     protected NodeDAO nodeDAO;
     private EventSender eventSender;
-    private NodeTypeFilter nodeTypeFilter;
-    private ChildAssociationTypeFilter childAssociationTypeFilter;
-    private EventUserFilter userFilter;
+    private LegacyFilterMatcher legacyFilterMatcher;
+    private volatile boolean filteringEnabled = false;
     protected final EventTransactionListener transactionListener = new EventTransactionListener();
     protected boolean enabled;
     private Set<Behaviour> behaviours;
@@ -147,9 +143,10 @@ public class EventGenerator extends AbstractLifecycleBean implements Initializin
         PropertyCheck.mandatory(this, "nodeDAO", nodeDAO);
         PropertyCheck.mandatory(this, "eventSender", eventSender);
 
-        this.nodeTypeFilter = eventFilterRegistry.getNodeTypeFilter();
-        this.childAssociationTypeFilter = eventFilterRegistry.getChildAssociationTypeFilter();
-        this.userFilter = eventFilterRegistry.getEventUserFilter();
+        this.legacyFilterMatcher = new LegacyFilterMatcher(
+                eventFilterRegistry.getNodeTypeFilter(),
+                eventFilterRegistry.getChildAssociationTypeFilter(),
+                eventFilterRegistry.getEventUserFilter());
     }
 
     protected void bindBehaviours()
@@ -244,6 +241,26 @@ public class EventGenerator extends AbstractLifecycleBean implements Initializin
     public void setEventFilterRegistry(EventFilterRegistry eventFilterRegistry)
     {
         this.eventFilterRegistry = eventFilterRegistry;
+    }
+
+    /**
+     * Whether events matching the {@code repo.event2.filter.nodeTypes}, {@code childAssocTypes} or {@code users} settings are dropped (ACS 26.x behaviour). When {@code false}, they are sent with {@link Event2MessageHeaders#LEGACY_FILTER_MATCH} {@code true}.
+     *
+     * @deprecated transition aid for 27.x only; removed in 28.1.
+     */
+    @Deprecated
+    public void setFilteringEnabled(boolean filteringEnabled)
+    {
+        this.filteringEnabled = filteringEnabled;
+    }
+
+    /**
+     * @deprecated transition aid for 27.x only; removed in 28.1.
+     */
+    @Deprecated
+    public boolean isFilteringEnabled()
+    {
+        return filteringEnabled;
     }
 
     public void setTransactionService(TransactionService transactionService)
@@ -491,14 +508,20 @@ public class EventGenerator extends AbstractLifecycleBean implements Initializin
         return eventConsolidator;
     }
 
-    private boolean isFiltered(QName nodeType, String user)
+    /**
+     * Checks whether the event matches the {@code repo.event2.filter.nodeTypes}, {@code childAssocTypes} or {@code users} settings, i.e. whether ACS 26.x would have dropped it. Peer association events were never filtered.
+     */
+    private boolean isLegacyFilterMatch(EventConsolidator<?, ?> eventConsolidator, String user)
     {
-        return (nodeTypeFilter.isExcluded(nodeType) || (userFilter.isExcluded(user)));
-    }
-
-    private boolean isFilteredChildAssociation(QName childAssocType, String user)
-    {
-        return (childAssociationTypeFilter.isExcluded(childAssocType) || (userFilter.isExcluded(user)));
+        if (eventConsolidator instanceof NodeEventConsolidator)
+        {
+            return legacyFilterMatcher.matchesNode(eventConsolidator.getEntityType(), user);
+        }
+        else if (eventConsolidator instanceof ChildAssociationEventConsolidator)
+        {
+            return legacyFilterMatcher.matchesChildAssociation(eventConsolidator.getEntityType(), user);
+        }
+        return false;
     }
 
     protected EventInfo getEventInfo(String user)
@@ -663,19 +686,19 @@ public class EventGenerator extends AbstractLifecycleBean implements Initializin
             final EventInfo eventInfo = getEventInfo(AuthenticationUtil.getFullyAuthenticatedUser());
             if (isSendingEventBeforeCommitRequired())
             {
-                eventSender.accept(() -> createEvent(entityReference, eventConsolidator, eventInfo, entityToEventEligibilityVerifier));
+                eventSender.acceptMessage(() -> createEvent(entityReference, eventConsolidator, eventInfo, entityToEventEligibilityVerifier));
             }
             else
             {
                 transactionService.getRetryingTransactionHelper().doInTransaction((RetryingTransactionCallback<Void>) () -> {
-                    eventSender.accept(() -> createEvent(entityReference, eventConsolidator, eventInfo, entityToEventEligibilityVerifier));
+                    eventSender.acceptMessage(() -> createEvent(entityReference, eventConsolidator, eventInfo, entityToEventEligibilityVerifier));
                     return null;
                 }, true, true);
             }
         }
 
         /**
-         * Creates events from various kinds of entities.
+         * Creates events from various kinds of entities, together with their JMS headers ({@link Event2MessageHeaders}).
          *
          * @param entityReference
          *            - reference to an entity (e.g. node, child association, peer association)
@@ -690,7 +713,7 @@ public class EventGenerator extends AbstractLifecycleBean implements Initializin
          * @param <CON>
          *            - event consolidator type - extension of {@link EventConsolidator}
          */
-        private <REF extends EntityRef, CON extends EventConsolidator<REF, ? extends Resource>> Optional<RepoEvent<?>> createEvent(
+        private <REF extends EntityRef, CON extends EventConsolidator<REF, ? extends Resource>> Optional<Event2Message> createEvent(
                 final REF entityReference, final CON eventConsolidator, final EventInfo eventInfo,
                 final TriPredicate<REF, CON, EventInfo> entityToEventEligibilityVerifier)
         {
@@ -711,27 +734,37 @@ public class EventGenerator extends AbstractLifecycleBean implements Initializin
             {
                 return Optional.empty();
             }
+            // check if the event matches the legacy filter settings
+            final String user = eventInfo.getPrincipal();
+            final boolean legacyFilterMatch = isLegacyFilterMatch(eventConsolidator, user);
+            if (legacyFilterMatch && filteringEnabled)
+            {
+                if (LOGGER.isTraceEnabled())
+                {
+                    final QName entityType = eventConsolidator.getEntityType();
+                    LOGGER.trace("EventFilter - Excluding entity: '" + entityReference + "' of type: '"
+                            + ((entityType == null) ? "Unknown' " : entityType.toPrefixString())
+                            + "' created by: " + user);
+                }
+                return Optional.empty();
+            }
 
             logEvent(event, eventConsolidator.getEventTypes());
-            return Optional.of(event);
+
+            final Event2MessageHeaders headers = Event2MessageHeaders.forEvent(event)
+                    .user(user)
+                    .legacyFilterMatch(legacyFilterMatch);
+            if (eventConsolidator instanceof NodeEventConsolidator nodeConsolidator)
+            {
+                headers.nodeTypeHierarchy(nodeResourceHelper.getTypeHierarchy(nodeConsolidator.getEntityType()))
+                        .aspects(nodeConsolidator.getAllAspectNames());
+            }
+            return Optional.of(new Event2Message(event, headers.build()));
         }
 
         private TriPredicate<NodeRef, NodeEventConsolidator, EventInfo> nodeToEventEligibilityVerifier()
         {
             return (nodeReference, eventConsolidator, eventInfo) -> {
-                final String user = eventInfo.getPrincipal();
-                final QName nodeType = eventConsolidator.getEntityType();
-                if (isFiltered(nodeType, user))
-                {
-                    if (LOGGER.isTraceEnabled())
-                    {
-                        LOGGER.trace("EventFilter - Excluding node: '" + nodeReference + "' of type: '"
-                                + ((nodeType == null) ? "Unknown' " : nodeType.toPrefixString())
-                                + "' created by: " + user);
-                    }
-                    return false;
-                }
-
                 if (eventConsolidator.isEventTypeEqualTo(EventType.NODE_UPDATED) && eventConsolidator.isResourceBeforeAllFieldsNull())
                 {
                     if (LOGGER.isTraceEnabled())
@@ -747,22 +780,12 @@ public class EventGenerator extends AbstractLifecycleBean implements Initializin
         private TriPredicate<ChildAssociationRef, ChildAssociationEventConsolidator, EventInfo> childAssociationToEventEligibilityVerifier()
         {
             return (childAssociationReference, eventConsolidator, eventInfo) -> {
-                final String user = eventInfo.getPrincipal();
-                final QName childAssocType = eventConsolidator.getEntityType();
-                if (isFilteredChildAssociation(childAssocType, user))
+                if (childAssociationReference.isPrimary())
                 {
                     if (LOGGER.isTraceEnabled())
                     {
-                        LOGGER.trace("EventFilter - Excluding child association: '" + childAssociationReference + "' of type: '"
-                                + ((childAssocType == null) ? "Unknown' " : childAssocType.toPrefixString())
-                                + "' created by: " + user);
-                    }
-                    return false;
-                }
-                else if (childAssociationReference.isPrimary())
-                {
-                    if (LOGGER.isTraceEnabled())
-                    {
+                        final String user = eventInfo.getPrincipal();
+                        final QName childAssocType = eventConsolidator.getEntityType();
                         LOGGER.trace("EventFilter - Excluding primary child association: '" + childAssociationReference + "' of type: '"
                                 + ((childAssocType == null) ? "Unknown' " : childAssocType.toPrefixString())
                                 + "' created by: " + user);

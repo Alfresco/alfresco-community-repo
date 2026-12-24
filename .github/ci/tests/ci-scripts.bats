@@ -52,7 +52,7 @@ make_repo() {
 
     [ "$status" -eq 0 ]
     [ "$(get_output java-version)" = "21" ]
-    [ "$(query db-tests 'length')" = "6" ]
+    [ "$(query db-tests 'length')" = "7" ]
     [ "$(get_output activemq-profiles)" = '["activemq6","activemq5"]' ]
     [ "$(query tas-tests 'length')" = "16" ]
     [ "$(query tas-tests 'any(.[]; ."test-name" == "REST API TAS tests part4")')" = "true" ]
@@ -88,7 +88,7 @@ make_repo() {
 
     [ "$status" -eq 0 ]
     [ "$(query tas-tests 'length')" = "1" ]
-    [ "$(query db-tests 'length')" = "6" ]
+    [ "$(query db-tests 'length')" = "7" ]
 }
 
 @test "a PR without [db] in its title drops the pr-gated DB tests" {
@@ -98,7 +98,7 @@ make_repo() {
     run bash "$RESOLVE"
 
     [ "$status" -eq 0 ]
-    [ "$(query db-tests '[.[].name] | join(",")')" = "MariaDB 12.3,MySQL 8,PostgreSQL 17.9" ]
+    [ "$(query db-tests '[.[].name] | join(",")')" = "MariaDB 12.3,MySQL 8.4,MySQL 9.7,PostgreSQL 17.9" ]
 }
 
 @test "a PR with [DB] in its title keeps every DB test (case-insensitive)" {
@@ -108,7 +108,7 @@ make_repo() {
     run bash "$RESOLVE"
 
     [ "$status" -eq 0 ]
-    [ "$(query db-tests 'length')" = "6" ]
+    [ "$(query db-tests 'length')" = "7" ]
 }
 
 @test "[] means none, and JSON is accepted as well as YAML" {
@@ -186,7 +186,7 @@ make_repo() {
 
     [ "$status" -eq 0 ]
     [ "$(query tas-tests 'length')" = "16" ]
-    [ "$(query db-tests 'length')" = "6" ]
+    [ "$(query db-tests 'length')" = "7" ]
 }
 
 @test "a PR into master runs its own CI too (both refs are the PR merge ref)" {
@@ -218,7 +218,7 @@ make_repo() {
     as_release
     export INPUT_JAVA_VERSION="21"
     # The caller passes everything except tas-tests, as if tas-tests had been added on master after the cut
-    export INPUT_DB_TESTS='- { name: MySQL 8, profile: mysql, version: "8" }'
+    export INPUT_DB_TESTS='- { name: MySQL 8.4, profile: mysql, version: "8.4" }'
     export INPUT_ACTIVEMQ_PROFILES="[activemq6]"
     export INPUT_APP_CONTEXT_TESTS="- { testSuite: AppContext01TestSuite, compose-profile: with-transform-core-aio }"
     export INPUT_AGS_REST_API_SUITES="[testng.xml]"
@@ -227,7 +227,7 @@ make_repo() {
 
     [ "$status" -eq 0 ]
     [ "$(get_output tas-tests)" = "[]" ]
-    [ "$(query db-tests '[.[].name] | join(",")')" = "MySQL 8" ]
+    [ "$(query db-tests '[.[].name] | join(",")')" = "MySQL 8.4" ]
 }
 
 @test "release branch: a caller without java-version fails instead of taking master's Java" {

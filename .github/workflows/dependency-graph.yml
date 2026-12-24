@@ -25,10 +25,10 @@ jobs:
       id-token: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: Alfresco/alfresco-build-tools/.github/actions/cloudsmith-auth@44e7455032c2f1c0cc471bb0f132b3fdd074bbbd # v19.23.0
+      - uses: Alfresco/alfresco-build-tools/.github/actions/cloudsmith-auth@bc83ce4d3adcca77baf64c2974584bc1209b7104 # v19.27.1
         with:
           oidc-namespace: ${{ vars.CLOUDSMITH_NAMESPACE }}
-      - uses: Alfresco/alfresco-build-tools/.github/actions/maven-dependency-scan@44e7455032c2f1c0cc471bb0f132b3fdd074bbbd # v19.23.0
+      - uses: Alfresco/alfresco-build-tools/.github/actions/maven-dependency-scan@bc83ce4d3adcca77baf64c2974584bc1209b7104 # v19.27.1
         with:
           java-version: '21'
           maven-version: '3.9.9'

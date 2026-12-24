@@ -1,0 +1,24 @@
+name: Changelog fragment check
+
+on:
+  pull_request:
+    branches: [ "master", "release/**" ]
+    # Rerun when the no-changelog label is added or removed.
+    types: [ opened, synchronize, reopened, edited, ready_for_review ]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  changelog_check:
+    name: "Validate changelog fragments"
+    runs-on: ubuntu-slim
+    if: github.event.pull_request.user.login != 'dependabot[bot]'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: "Check changelog fragments"
+        uses: Alfresco/alfresco-build-tools/.github/actions/check-changelog-fragments@7d839b9f0014fee28117769d15be7d7201263371 # v19.28.0

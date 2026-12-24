@@ -207,6 +207,29 @@ jobs:
           ) ||
           contains(needs.commit_parser.outputs.title, '[run tests]')
 
+  # Exercises the changelog-check action on the pull request itself. The directory has no fragments, so both
+  # outcomes are fixed regardless of what the pull request changes.
+  changelog_check_test:
+    name: "Test changelog-check"
+    runs-on: ubuntu-slim
+    needs: [commit_parser]
+    if: github.event_name == 'pull_request'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: "Passes when no fragment is required"
+        uses: Alfresco/alfresco-build-tools/.github/actions/check-changelog-fragments@feature/ACS-13253_add_changelog_check
+        with:
+          directory: changelog-check-test
+
+      - name: "Fails when a fragment is required but missing"
+        id: missing-fragment
+        continue-on-error: true
+        uses: Alfresco/alfresco-build-tools/.github/actions/check-changelog-fragments@feature/ACS-13253_add_changelog_check
+        with:
+          directory: changelog-check-test
+
+
   pmd_scan:
     name: "PMD Scan"
     runs-on: ubuntu-latest

@@ -27,6 +27,8 @@ package org.alfresco.repo.search.impl.elasticsearch.query.fingerprint;
 
 import org.apache.lucene.search.Query;
 
+import org.alfresco.repo.search.impl.elasticsearch.query.UnsupportedSearchFeatureException;
+
 /**
  * Community {@link FingerprintQueryFactory}: {@code FINGERPRINT} queries need Search Enterprise.
  */
@@ -35,7 +37,6 @@ public class UnsupportedFingerprintQueryFactory implements FingerprintQueryFacto
     @Override
     public Query create(FingerprintClause clause)
     {
-        // TODO throw new UnsupportedSearchFeatureException("FINGERPRINT queries are not supported.")
-        throw new UnsupportedOperationException("Not implemented yet");
+        throw new UnsupportedSearchFeatureException("FINGERPRINT queries are not supported.");
     }
 }

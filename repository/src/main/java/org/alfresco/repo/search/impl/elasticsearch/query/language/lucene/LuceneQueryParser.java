@@ -132,6 +132,7 @@ import org.alfresco.repo.search.impl.QueryParserUtils;
 import org.alfresco.repo.search.impl.elasticsearch.contentmodelsync.config.ElasticsearchExactTermSearchConfig;
 import org.alfresco.repo.search.impl.elasticsearch.model.FieldName;
 import org.alfresco.repo.search.impl.elasticsearch.query.AlfrescoDefaultTextFields;
+import org.alfresco.repo.search.impl.elasticsearch.query.fingerprint.FingerprintClause;
 import org.alfresco.repo.search.impl.elasticsearch.query.fingerprint.FingerprintQueryFactory;
 import org.alfresco.repo.search.impl.elasticsearch.query.language.FieldQueryTransformer;
 import org.alfresco.repo.search.impl.elasticsearch.util.ThrowingFunction;
@@ -312,6 +313,8 @@ public class LuceneQueryParser extends QueryParser
             return siteQuery(queryText);
         case FIELD_ISUNSET:
             return isUnsetQuery(queryText);
+        case FIELD_FINGERPRINT:
+            return fingerprintQuery(queryText);
         case FIELD_PATHWITHREPEATS:
         case FIELD_PNAME:
         case FIELD_NPATH:
@@ -337,8 +340,6 @@ public class LuceneQueryParser extends QueryParser
         case FIELD_ISROOT:
         case FIELD_ISCONTAINER:
         case FIELD_TENANT:
-            // TODO move FIELD_FINGERPRINT to its own case: return fingerprintQuery(queryText);
-        case FIELD_FINGERPRINT:
             return unsupportedField(fieldName);
         default:
             return getPropertyQuery(fieldName, escape(queryText, true), quoted, exactTermSearch, untokenisedSearch)
@@ -1209,13 +1210,9 @@ public class LuceneQueryParser extends QueryParser
         return null;
     }
 
-    /**
-     * {@code FINGERPRINT:<node id>[_<overlap>]} matches documents with the same or similar content as the referenced node. The edition decides how they are matched.
-     */
     private Query fingerprintQuery(String queryText)
     {
-        // TODO return fingerprintQueryFactory.create(FingerprintClause.parse(queryText));
-        throw new UnsupportedOperationException("Not implemented yet");
+        return fingerprintQueryFactory.create(FingerprintClause.parse(queryText));
     }
 
     private Query unsupportedField(String name)

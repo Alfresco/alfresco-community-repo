@@ -264,7 +264,7 @@ make_repo() {
     [ "$status" -eq 0 ]
     [ "$(yq '.jobs.ci.uses' .github/workflows/ci.yml)" = "Alfresco/alfresco-community-repo/.github/workflows/ci.yml@master" ]
     [ "$(yq '.jobs.ci.with | keys | join(",")' .github/workflows/ci.yml)" = "$(IFS=,; echo "${SETTINGS[*]}")" ]
-    [ "$(yq '.on.workflow_call.secrets | keys | length' .github/workflows/ci.yml)" = "10" ]
+    [ "$(yq '.on.workflow_call.secrets | keys | length' .github/workflows/ci.yml)" = "8" ]
     [ "$(yq '.jobs.ci.permissions."id-token"' .github/workflows/ci.yml)" = "write" ]
 }
 

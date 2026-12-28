@@ -28,6 +28,7 @@ package org.alfresco.repo.security.authentication.identityservice;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
@@ -99,6 +100,7 @@ public class IdentityServiceJITProvisioningHandlerUnitTest
     private UserInfoAttrMapping expectedMapping;
 
     private static final String JWT_TOKEN = "myToken";
+    private static final String LOCK_TOKEN = "lockToken";
     private static final String USERNAME = "johny123";
     private static final String FIRST_NAME = "John";
     private static final String LAST_NAME = "Doe";
@@ -117,7 +119,8 @@ public class IdentityServiceJITProvisioningHandlerUnitTest
         when(transactionService.isReadOnly()).thenReturn(false);
         when(transactionService.getRetryingTransactionHelper()).thenReturn(retryingTransactionHelper);
         when(retryingTransactionHelper.doInTransaction(any(), eq(true))).thenAnswer(invocation -> ((RetryingTransactionCallback<?>) invocation.getArgument(0)).execute());
-        when(retryingTransactionHelper.doInTransaction(any(), eq(false))).thenAnswer(invocation -> ((RetryingTransactionCallback<?>) invocation.getArgument(0)).execute());
+        when(retryingTransactionHelper.doInTransaction(any(), eq(false), eq(true))).thenAnswer(invocation -> ((RetryingTransactionCallback<?>) invocation.getArgument(0)).execute());
+        when(jobLockService.getLock(any(), anyLong(), anyLong(), anyInt())).thenReturn(LOCK_TOKEN);
         when(identityServiceFacade.decodeToken(JWT_TOKEN)).thenReturn(decodedAccessToken);
         when(personService.createMissingPeople()).thenReturn(true);
         when(identityServiceFacade.getClientRegistration()).thenReturn(clientRegistration);
@@ -144,7 +147,7 @@ public class IdentityServiceJITProvisioningHandlerUnitTest
         assertEquals(USERNAME, result.get().username());
         assertFalse(result.get().allFieldsNotEmpty());
         verify(identityServiceFacade, never()).getUserInfo(JWT_TOKEN, expectedMapping);
-        verify(jobLockService, never()).getTransactionalLock(any(), anyLong(), anyLong(), anyInt());
+        verify(jobLockService, never()).getLock(any(), anyLong(), anyLong(), anyInt());
     }
 
     @Test
@@ -183,7 +186,7 @@ public class IdentityServiceJITProvisioningHandlerUnitTest
         assertEquals(LAST_NAME, result.get().lastName());
         assertEquals(EMAIL, result.get().email());
         assertTrue(result.get().allFieldsNotEmpty());
-        verify(jobLockService).getTransactionalLock(any(), anyLong(), anyLong(), anyInt());
+        verify(jobLockService).getLock(any(), anyLong(), anyLong(), anyInt());
         verify(personService).createPerson(any());
         verify(identityServiceFacade, never()).getUserInfo(JWT_TOKEN, expectedMapping);
     }
@@ -202,9 +205,28 @@ public class IdentityServiceJITProvisioningHandlerUnitTest
         assertEquals(USERNAME, result.get().username());
         InOrder callOrder = inOrder(personService, jobLockService);
         callOrder.verify(personService).personExists(USERNAME);
-        callOrder.verify(jobLockService).getTransactionalLock(any(), anyLong(), anyLong(), anyInt());
+        ArgumentCaptor<QName> lockQName = ArgumentCaptor.forClass(QName.class);
+        callOrder.verify(jobLockService).getLock(lockQName.capture(), anyLong(), anyLong(), anyInt());
         callOrder.verify(personService).personExists(USERNAME);
+        callOrder.verify(jobLockService).releaseLock(LOCK_TOKEN, lockQName.getValue());
         verify(personService, never()).createPerson(any());
+    }
+
+    @Test
+    public void shouldReleaseProvisioningLockIfTransactionFails()
+    {
+        when(decodedAccessToken.getClaim(USERNAME_CLAIM)).thenReturn(USERNAME);
+        IllegalStateException failure = new IllegalStateException("Provisioning transaction failed");
+        when(retryingTransactionHelper.doInTransaction(any(), eq(false), eq(true))).thenThrow(failure);
+
+        assertEquals(failure, assertThrows(IllegalStateException.class,
+                () -> jitProvisioningHandler.extractUserInfoAndCreateUserIfNeeded(JWT_TOKEN)));
+
+        ArgumentCaptor<QName> lockQName = ArgumentCaptor.forClass(QName.class);
+        InOrder callOrder = inOrder(jobLockService, retryingTransactionHelper);
+        callOrder.verify(jobLockService).getLock(lockQName.capture(), anyLong(), anyLong(), anyInt());
+        callOrder.verify(retryingTransactionHelper).doInTransaction(any(), eq(false), eq(true));
+        callOrder.verify(jobLockService).releaseLock(LOCK_TOKEN, lockQName.getValue());
     }
 
     @Test
@@ -222,7 +244,7 @@ public class IdentityServiceJITProvisioningHandlerUnitTest
         jitProvisioningHandler.extractUserInfoAndCreateUserIfNeeded(JWT_TOKEN);
 
         ArgumentCaptor<QName> lockQNameCaptor = ArgumentCaptor.forClass(QName.class);
-        verify(jobLockService, times(3)).getTransactionalLock(lockQNameCaptor.capture(), anyLong(), anyLong(), anyInt());
+        verify(jobLockService, times(3)).getLock(lockQNameCaptor.capture(), anyLong(), anyLong(), anyInt());
         List<QName> lockQNames = lockQNameCaptor.getAllValues();
         assertEquals(DigestUtils.sha256Hex(mixedCaseUsername.toLowerCase(Locale.ROOT)), lockQNames.get(0).getLocalName());
         assertEquals(lockQNames.get(0), lockQNames.get(1));
@@ -242,6 +264,11 @@ public class IdentityServiceJITProvisioningHandlerUnitTest
         when(personService.personExists(USERNAME)).thenReturn(false);
         when(decodedAccessToken.getClaim(PersonClaims.PREFERRED_USERNAME_CLAIM_NAME)).thenReturn(USERNAME);
         when(identityServiceFacade.getUserInfo(JWT_TOKEN, expectedMapping)).thenReturn(Optional.of(decodedTokenUser));
+        when(retryingTransactionHelper.doInTransaction(any(), eq(false), eq(true))).thenAnswer(invocation -> {
+            Object result = ((RetryingTransactionCallback<?>) invocation.getArgument(0)).execute();
+            verify(jobLockService, never()).releaseLock(eq(LOCK_TOKEN), any());
+            return result;
+        });
 
         Optional<OIDCUserInfo> result = jitProvisioningHandler.extractUserInfoAndCreateUserIfNeeded(
                 JWT_TOKEN);
@@ -252,10 +279,13 @@ public class IdentityServiceJITProvisioningHandlerUnitTest
         assertEquals(LAST_NAME, result.get().lastName());
         assertEquals(EMAIL, result.get().email());
         assertTrue(result.get().allFieldsNotEmpty());
-        InOrder callOrder = inOrder(retryingTransactionHelper, identityServiceFacade);
+        ArgumentCaptor<QName> lockQName = ArgumentCaptor.forClass(QName.class);
+        InOrder callOrder = inOrder(retryingTransactionHelper, identityServiceFacade, jobLockService);
         callOrder.verify(retryingTransactionHelper).doInTransaction(any(), eq(true));
         callOrder.verify(identityServiceFacade).getUserInfo(JWT_TOKEN, expectedMapping);
-        callOrder.verify(retryingTransactionHelper).doInTransaction(any(), eq(false));
+        callOrder.verify(jobLockService).getLock(lockQName.capture(), anyLong(), anyLong(), anyInt());
+        callOrder.verify(retryingTransactionHelper).doInTransaction(any(), eq(false), eq(true));
+        callOrder.verify(jobLockService).releaseLock(LOCK_TOKEN, lockQName.getValue());
         verify(personService).createPerson(any());
         verify(identityServiceFacade).getUserInfo(JWT_TOKEN, expectedMapping);
     }

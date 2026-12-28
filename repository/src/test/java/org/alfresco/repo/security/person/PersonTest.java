@@ -1218,11 +1218,27 @@ public class PersonTest extends TestCase
                             policyBehaviourFilter.enableBehaviour(ContentModel.TYPE_PERSON);
                         }
 
-                        // With the default settings, the last created node should be the one that wins
-                        assertEquals(duplicates[duplicates.length - 1], personService.getPerson(duplicateUserName));
+                        if (split)
+                        {
+                            permissionService.setPermission(rootNodeRef, duplicateUserName, PermissionService.CONSUMER, true);
+                        }
                         return duplicates;
                     }
                 }, false, true);
+
+        RunAsWork<Void> lookUpDuplicate = () -> transactionService.getRetryingTransactionHelper().doInTransaction(() -> {
+            // With the default settings, the last created node should be the one that wins.
+            assertEquals(duplicates[duplicates.length - 1], personService.getPerson(duplicateUserName));
+            return null;
+        }, true, true);
+        if (split)
+        {
+            AuthenticationUtil.runAs(lookUpDuplicate, duplicateUserName);
+        }
+        else
+        {
+            lookUpDuplicate.doWork();
+        }
 
         // Check the duplicates were processed appropriately in the previous transaction
         transactionService.getRetryingTransactionHelper().doInTransaction(new RetryingTransactionCallback<Void>() {
@@ -1234,12 +1250,20 @@ public class PersonTest extends TestCase
                     {
                         String newUserName = (String) nodeService
                                 .getProperty(duplicates[i], ContentModel.PROP_USERNAME);
-                        assertNotSame(duplicateUserName, newUserName);
+                        assertTrue(newUserName.startsWith(duplicateUserName));
+                        assertEquals(duplicateUserName.length() + 36, newUserName.length());
                     }
                     else
                     {
                         assertFalse(nodeService.exists(duplicates[i]));
                     }
+                }
+
+                if (split)
+                {
+                    assertTrue(permissionService.getAllSetPermissions(rootNodeRef).stream()
+                            .anyMatch(permission -> duplicateUserName.equals(permission.getAuthority())
+                                    && PermissionService.CONSUMER.equals(permission.getPermission())));
                 }
 
                 // Get rid of the non-split person

@@ -25,6 +25,7 @@
  */
 package org.alfresco.repo.security.authentication.identityservice;
 
+import static org.mockito.AdditionalAnswers.delegatesTo;
 import static org.mockito.Mockito.*;
 
 import java.lang.reflect.Field;
@@ -55,6 +56,7 @@ import org.alfresco.service.cmr.repository.NodeRef;
 import org.alfresco.service.cmr.repository.NodeService;
 import org.alfresco.service.cmr.security.AuthorityService;
 import org.alfresco.service.cmr.security.PersonService;
+import org.alfresco.service.namespace.QName;
 import org.alfresco.service.transaction.TransactionService;
 import org.alfresco.util.BaseSpringTest;
 
@@ -136,11 +138,8 @@ public class IdentityServiceJITProvisioningHandlerTest extends BaseSpringTest
     {
         assertFalse(personService.personExists(IDS_USERNAME));
 
-        IdentityServiceFacade.AccessTokenAuthorization accessTokenAuthorization = identityServiceFacade.authorize(
-                IdentityServiceFacade.AuthorizationGrant.password(IDS_USERNAME, userPassword));
-        String accessToken = accessTokenAuthorization.getAccessToken().getTokenValue();
-
-        String principalAttribute = isAuth0Enabled ? PersonClaims.NICKNAME_CLAIM_NAME : PersonClaims.PREFERRED_USERNAME_CLAIM_NAME;
+        String accessToken = "test-access-token";
+        String principalAttribute = PersonClaims.PREFERRED_USERNAME_CLAIM_NAME;
         IdentityServiceFacade.DecodedAccessToken decodedAccessToken = mock(IdentityServiceFacade.DecodedAccessToken.class);
         when(decodedAccessToken.getClaim(principalAttribute)).thenReturn(IDS_USERNAME);
         when(decodedAccessToken.getClaim(PersonClaims.GIVEN_NAME_CLAIM_NAME)).thenReturn("John");
@@ -151,8 +150,24 @@ public class IdentityServiceJITProvisioningHandlerTest extends BaseSpringTest
         IdentityServiceFacade idsServiceFacadeMock = mock(IdentityServiceFacade.class);
         when(idsServiceFacadeMock.decodeToken(accessToken)).thenReturn(decodedAccessToken);
         when(idsServiceFacadeMock.getClientRegistration()).thenReturn(clientRegistration);
+
+        JobLockService jobLockService = applicationContext.getBean("JobLockService", JobLockService.class);
+        JobLockService observedLockService = mock(JobLockService.class, delegatesTo(jobLockService));
+        doAnswer(invocation -> {
+            try
+            {
+                boolean personCommitted = transactionService.getRetryingTransactionHelper()
+                        .doInTransaction(() -> personService.personExists(IDS_USERNAME), true, true);
+                assertTrue("The provisioned person must be visible before the lock is released", personCommitted);
+            }
+            finally
+            {
+                jobLockService.releaseLock(invocation.getArgument(0), invocation.getArgument(1));
+            }
+            return null;
+        }).when(observedLockService).releaseLock(anyString(), any(QName.class));
         jitProvisioningHandler = new IdentityServiceJITProvisioningHandler(idsServiceFacadeMock, personService, transactionService, identityServiceConfig,
-                applicationContext.getBean("JobLockService", JobLockService.class));
+                observedLockService);
 
         CountDownLatch ready = new CountDownLatch(CONCURRENT_REQUEST_COUNT);
         CountDownLatch start = new CountDownLatch(1);
@@ -183,14 +198,16 @@ public class IdentityServiceJITProvisioningHandlerTest extends BaseSpringTest
             executor.shutdownNow();
         }
 
+        verify(observedLockService, atLeastOnce()).releaseLock(anyString(), any(QName.class));
         AuthenticationUtil.runAsSystem(() -> transactionService.getRetryingTransactionHelper().doInTransaction(() -> {
+            long matchingPeople = nodeService.getChildAssocs(personService.getPeopleContainer()).stream()
+                    .map(childAssociation -> (String) nodeService.getProperty(childAssociation.getChildRef(), ContentModel.PROP_USERNAME))
+                    .filter(username -> username != null && username.startsWith(IDS_USERNAME))
+                    .count();
+            assertEquals(1L, matchingPeople);
             NodeRef person = personService.getPerson(IDS_USERNAME);
             assertEquals(IDS_USERNAME, nodeService.getProperty(person, ContentModel.PROP_USERNAME));
             assertTrue(authorityService.authorityExists(IDS_USERNAME));
-            long matchingPeople = nodeService.getChildAssocs(personService.getPeopleContainer()).stream()
-                    .filter(childAssociation -> IDS_USERNAME.equals(nodeService.getProperty(childAssociation.getChildRef(), ContentModel.PROP_USERNAME)))
-                    .count();
-            assertEquals(1L, matchingPeople);
             return null;
         }, true));
     }

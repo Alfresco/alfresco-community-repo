@@ -154,6 +154,7 @@ public class IdentityServiceJITProvisioningHandlerTest extends BaseSpringTest
         JobLockService jobLockService = applicationContext.getBean("JobLockService", JobLockService.class);
         JobLockService observedLockService = mock(JobLockService.class, delegatesTo(jobLockService));
         doAnswer(invocation -> {
+            boolean released;
             try
             {
                 boolean personCommitted = transactionService.getRetryingTransactionHelper()
@@ -162,10 +163,10 @@ public class IdentityServiceJITProvisioningHandlerTest extends BaseSpringTest
             }
             finally
             {
-                jobLockService.releaseLock(invocation.getArgument(0), invocation.getArgument(1));
+                released = jobLockService.releaseLockVerify(invocation.getArgument(0), invocation.getArgument(1));
             }
-            return null;
-        }).when(observedLockService).releaseLock(anyString(), any(QName.class));
+            return released;
+        }).when(observedLockService).releaseLockVerify(anyString(), any(QName.class));
         jitProvisioningHandler = new IdentityServiceJITProvisioningHandler(idsServiceFacadeMock, personService, transactionService, identityServiceConfig,
                 observedLockService);
 
@@ -198,7 +199,7 @@ public class IdentityServiceJITProvisioningHandlerTest extends BaseSpringTest
             executor.shutdownNow();
         }
 
-        verify(observedLockService, atLeastOnce()).releaseLock(anyString(), any(QName.class));
+        verify(observedLockService, atLeastOnce()).releaseLockVerify(anyString(), any(QName.class));
         AuthenticationUtil.runAsSystem(() -> transactionService.getRetryingTransactionHelper().doInTransaction(() -> {
             long matchingPeople = nodeService.getChildAssocs(personService.getPeopleContainer()).stream()
                     .map(childAssociation -> (String) nodeService.getProperty(childAssociation.getChildRef(), ContentModel.PROP_USERNAME))

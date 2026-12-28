@@ -132,8 +132,27 @@ public class IdentityServiceJITProvisioningHandler
         }
 
         OIDCUserInfo completeUserInfo = completeUserInfo(bearerToken, userInfo);
-        return transactionService.getRetryingTransactionHelper()
-                .doInTransaction(() -> createUserIfNeeded(completeUserInfo), false);
+        String username = completeUserInfo.username();
+        String lockKey = DigestUtils.sha256Hex(username.toLowerCase(Locale.ROOT));
+        QName lockQName = QName.createQName(LOCK_NAMESPACE, lockKey);
+
+        // The transactional job lock releases in beforeCommit, before other requests can see the person.
+        String lockToken = jobLockService.getLock(lockQName, LOCK_TTL, LOCK_RETRY_WAIT, LOCK_RETRY_COUNT);
+        try
+        {
+            transactionService.getRetryingTransactionHelper().doInTransaction(() -> {
+                if (!personService.personExists(username))
+                {
+                    createPerson(completeUserInfo);
+                }
+                return null;
+            }, false, true);
+        }
+        finally
+        {
+            jobLockService.releaseLock(lockToken, lockQName);
+        }
+        return completeUserInfo;
     }
 
     private boolean userNeedsCreating(OIDCUserInfo userInfo)
@@ -151,21 +170,6 @@ public class IdentityServiceJITProvisioningHandler
         return extractUserInfoResponseFromEndpoint(bearerToken, userInfoAttrMapping)
                 .map(tokenUserToOIDCUserMapper::toOIDCUser)
                 .orElse(userInfo);
-    }
-
-    private OIDCUserInfo createUserIfNeeded(OIDCUserInfo userInfo)
-    {
-        String username = userInfo.username();
-        String lockKey = DigestUtils.sha256Hex(username.toLowerCase(Locale.ROOT));
-        QName lockQName = QName.createQName(LOCK_NAMESPACE, lockKey);
-        jobLockService.getTransactionalLock(lockQName, LOCK_TTL, LOCK_RETRY_WAIT, LOCK_RETRY_COUNT);
-        if (personService.personExists(username))
-        {
-            return userInfo;
-        }
-
-        createPerson(userInfo);
-        return userInfo;
     }
 
     private Optional<DecodedTokenUser> extractUserInfoResponseFromAccessToken(String bearerToken)

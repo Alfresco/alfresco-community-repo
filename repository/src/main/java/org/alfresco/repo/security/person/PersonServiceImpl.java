@@ -727,6 +727,7 @@ public class PersonServiceImpl extends TransactionListenerAdapter implements Per
                 continue;
             }
 
+            aclDao.mergeAuthorityPermissions(userName, retainedUserName);
             String newUserName = userName + GUID.generate();
             AlfrescoTransactionSupport.bindResource(KEY_SPLIT_PERSON, nodeRef);
             try
@@ -2017,7 +2018,7 @@ public class PersonServiceImpl extends TransactionListenerAdapter implements Per
             // Only allow UID update if we are in the special split processing txn or we are just changing case
             if (AlfrescoTransactionSupport.getResource(KEY_ALLOW_UID_UPDATE) != null || uidBefore.equalsIgnoreCase(uidAfter))
             {
-                // The retained person still uses the original authority and its permissions.
+                // The split leaves permissions with the retained person.
                 if (!nodeRef.equals(AlfrescoTransactionSupport.getResource(KEY_SPLIT_PERSON)))
                 {
                     aclDao.renameAuthority(uidBefore, uidAfter);

@@ -62,6 +62,7 @@ import org.springframework.transaction.support.TransactionSynchronizationUtils;
 import org.alfresco.repo.lock.JobLockService;
 import org.alfresco.repo.lock.JobLockService.JobLockRefreshCallback;
 import org.alfresco.repo.lock.LockAcquisitionException;
+import org.alfresco.repo.security.authentication.AuthenticationUtil;
 import org.alfresco.repo.security.authentication.identityservice.user.DecodedTokenUser;
 import org.alfresco.repo.security.authentication.identityservice.user.OIDCUserInfo;
 import org.alfresco.repo.security.authentication.identityservice.user.UserInfoAttrMapping;
@@ -213,6 +214,35 @@ public class IdentityServiceJITProvisioningHandlerUnitTest
         verify(jobLockService).getLock(any(), anyLong(), anyLong(), anyInt());
         verify(personService).createPerson(any());
         verify(identityServiceFacade, never()).getUserInfo(JWT_TOKEN, expectedMapping);
+    }
+
+    @Test
+    public void shouldNotCreateUserWhenCallerIsReadOnlyButSystemIsWritable()
+    {
+        String tokenUsername = USERNAME.toUpperCase(Locale.ROOT);
+        when(transactionService.isReadOnly()).thenAnswer(invocation -> !AuthenticationUtil.isRunAsUserTheSystemUser());
+        when(decodedAccessToken.getClaim(USERNAME_CLAIM)).thenReturn(tokenUsername);
+        when(personService.getUserIdentifier(tokenUsername)).thenReturn(USERNAME);
+
+        AuthenticationUtil.pushAuthentication();
+        try
+        {
+            AuthenticationUtil.clearCurrentSecurityContext();
+            Optional<OIDCUserInfo> result = jitProvisioningHandler.extractUserInfoAndCreateUserIfNeeded(JWT_TOKEN);
+
+            assertTrue(result.isPresent());
+            assertEquals(USERNAME, result.get().username());
+            verify(personService).getUserIdentifier(tokenUsername);
+            verify(retryingTransactionHelper).doInTransaction(any(), eq(true), eq(true));
+            verify(retryingTransactionHelper, never()).doInTransaction(any(), eq(false), eq(true));
+            verify(personService, never()).createPerson(any());
+            verify(jobLockService, never()).getLock(any(), anyLong(), anyLong(), anyInt());
+            verify(identityServiceFacade, never()).getUserInfo(JWT_TOKEN, expectedMapping);
+        }
+        finally
+        {
+            AuthenticationUtil.popAuthentication();
+        }
     }
 
     @Test

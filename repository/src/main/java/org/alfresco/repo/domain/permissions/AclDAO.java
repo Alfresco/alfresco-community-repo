@@ -161,6 +161,11 @@ public interface AclDAO
 
     public void renameAuthority(String before, String after);
 
+    /**
+     * Moves an authority's ACL entries to the retained authority, preserving access status and inheritance position.
+     */
+    void mergeAuthorityPermissions(String from, String to);
+
     public void deleteAclForNode(long aclId);
 
     /**

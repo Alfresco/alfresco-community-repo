@@ -28,11 +28,14 @@ package org.alfresco.repo.domain.permissions;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeSet;
+import java.util.stream.Collectors;
 
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
@@ -1873,6 +1876,60 @@ public class AclDAOImpl implements AclDAO
     {
         aclCrudDAO.renameAuthority(before, after);
         aclCache.clear();
+    }
+
+    @Override
+    public void mergeAuthorityPermissions(String from, String to)
+    {
+        if (from.equals(to))
+        {
+            return;
+        }
+        Authority source = aclCrudDAO.getAuthority(from);
+        if (source == null)
+        {
+            return;
+        }
+
+        Map<Long, Ace> sourceEntries = new HashMap<>();
+        for (Ace entry : aclCrudDAO.getAcesByAuthority(source.getId()))
+        {
+            sourceEntries.put(entry.getId(), entry);
+        }
+        // Filter by ACE ID because the database may compare authority names case-insensitively.
+        Set<Long> affectedAcls = aclCrudDAO.getAclMembersByAuthority(from).stream()
+                .filter(member -> sourceEntries.containsKey(member.getAceId()))
+                .map(AclMember::getAclId)
+                .collect(Collectors.toCollection(TreeSet::new));
+        if (affectedAcls.isEmpty())
+        {
+            return;
+        }
+
+        Authority target = aclCrudDAO.getOrCreateAuthority(to);
+        Map<Long, Long> replacementIds = new HashMap<>();
+        for (Long aclId : affectedAcls)
+        {
+            AclUpdateEntity acl = aclCrudDAO.getAclForUpdate(aclId);
+            if (acl == null)
+            {
+                continue;
+            }
+            for (AclMemberEntity member : aclCrudDAO.getAclMembersByAclForUpdate(aclId))
+            {
+                Ace entry = sourceEntries.get(member.getAceId());
+                if (entry != null)
+                {
+                    member.setAceId(replacementIds.computeIfAbsent(entry.getId(), id -> aclCrudDAO.getOrCreateAce(
+                            aclCrudDAO.getPermission(entry.getPermissionId()), target, entry.getAceType(),
+                            entry.isAllowed() ? AccessStatus.ALLOWED : AccessStatus.DENIED).getId()));
+                    // The DAO replaces any existing membership with the same ACE and position.
+                    aclCrudDAO.updateAclMember(member);
+                }
+            }
+            acl.setAclChangeSetId(getCurrentChangeSetId());
+            aclCrudDAO.updateAcl(acl);
+        }
     }
 
     /**

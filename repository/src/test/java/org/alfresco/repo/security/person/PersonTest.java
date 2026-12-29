@@ -61,6 +61,8 @@ import org.alfresco.service.cmr.repository.NodeRef;
 import org.alfresco.service.cmr.repository.NodeService;
 import org.alfresco.service.cmr.repository.StoreRef;
 import org.alfresco.service.cmr.repository.datatype.DefaultTypeConverter;
+import org.alfresco.service.cmr.security.AccessPermission;
+import org.alfresco.service.cmr.security.AccessStatus;
 import org.alfresco.service.cmr.security.AuthorityService;
 import org.alfresco.service.cmr.security.NoSuchPersonException;
 import org.alfresco.service.cmr.security.PermissionService;
@@ -1170,6 +1172,67 @@ public class PersonTest extends TestCase
     public void testDeleteDuplicates() throws Exception
     {
         testProcessDuplicates(false);
+    }
+
+    public void testSplitCaseInsensitiveDuplicatesPreservesPermissions() throws Exception
+    {
+        ((PersonServiceImpl) personService).setDuplicateMode("SPLIT");
+        userNameMatcher.setUserNamesAreCaseSensitive(false);
+        String suffix = GUID.generate();
+        String splitUserName = "Split-" + suffix;
+        String retainedUserName = "split-" + suffix;
+
+        Map<QName, Serializable> properties = createDefaultProperties(splitUserName, "First", "Last", "test@example.com", "", null);
+        NodeRef splitPerson = personService.createPerson(properties);
+        ChildAssociationRef parent = nodeService.getPrimaryParent(splitPerson);
+        properties.put(ContentModel.PROP_USERNAME, retainedUserName);
+        NodeRef retainedPerson;
+        policyBehaviourFilter.disableBehaviour(ContentModel.TYPE_PERSON);
+        try
+        {
+            retainedPerson = nodeService.createNode(parent.getParentRef(), parent.getTypeQName(), parent.getQName(),
+                    ContentModel.TYPE_PERSON, properties).getChildRef();
+        }
+        finally
+        {
+            policyBehaviourFilter.enableBehaviour(ContentModel.TYPE_PERSON);
+        }
+
+        permissionService.setPermission(rootNodeRef, splitUserName, PermissionService.CONSUMER, true);
+        permissionService.setPermission(rootNodeRef, splitUserName, PermissionService.WRITE, false);
+        permissionService.setPermission(rootNodeRef, retainedUserName, PermissionService.WRITE, true);
+        permissionService.setPermission(rootNodeRef, splitUserName, PermissionService.READ_PROPERTIES, true);
+        permissionService.setPermission(rootNodeRef, retainedUserName, PermissionService.READ_PROPERTIES, true);
+        testTX.commit();
+
+        RetryingTransactionHelper txnHelper = transactionService.getRetryingTransactionHelper();
+        try
+        {
+            AuthenticationUtil.runAs(() -> txnHelper.doInTransaction(() -> {
+                assertEquals(retainedPerson, personService.getPerson(retainedUserName));
+                return null;
+            }, true, true), retainedUserName);
+
+            txnHelper.doInTransaction(() -> {
+                Set<AccessPermission> permissions = permissionService.getAllSetPermissions(rootNodeRef);
+                assertFalse(permissions.stream().anyMatch(permission -> permission.getAuthority().startsWith(splitUserName)));
+                assertTrue(permissions.stream().anyMatch(permission -> retainedUserName.equals(permission.getAuthority())
+                        && PermissionService.CONSUMER.equals(permission.getPermission()) && permission.getAccessStatus() == AccessStatus.ALLOWED));
+                AuthenticationUtil.runAs(() -> {
+                    assertEquals(AccessStatus.DENIED, permissionService.hasPermission(rootNodeRef, PermissionService.WRITE));
+                    return null;
+                }, retainedUserName);
+                return null;
+            }, true, true);
+        }
+        finally
+        {
+            txnHelper.doInTransaction(() -> {
+                personService.deletePerson(splitPerson);
+                personService.deletePerson(retainedPerson);
+                return null;
+            }, false, true);
+        }
     }
 
     private void testProcessDuplicates(final boolean split) throws Exception

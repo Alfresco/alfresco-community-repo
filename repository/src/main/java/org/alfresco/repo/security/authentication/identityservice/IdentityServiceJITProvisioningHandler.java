@@ -86,6 +86,8 @@ public class IdentityServiceJITProvisioningHandler
 
     /**
      * Extracts {@link OIDCUserInfo} from the given bearer token and creates a new user if it does not exist in the repository. Call to the UserInfo endpoint is made only if the token does not contain a username claim or if user needs to be created and some of the {@link OIDCUserInfo} fields are empty.
+     * <p>
+     * Provisioning is skipped when the repository is read-only for the caller, even though normalization runs as SYSTEM.
      */
     public Optional<OIDCUserInfo> extractUserInfoAndCreateUserIfNeeded(String bearerToken)
     {
@@ -99,7 +101,10 @@ public class IdentityServiceJITProvisioningHandler
                 .flatMap(token -> extractUserInfoResponseFromAccessToken(token).filter(decodedTokenUser -> StringUtils.isNotEmpty(decodedTokenUser.username()))
                         .or(() -> extractUserInfoResponseFromEndpoint(token, userInfoAttrMapping)));
 
-        return decodedUser.map(user -> AuthenticationUtil.runAsSystem(() -> createUserIfNeeded(bearerToken, user)));
+        return decodedUser.map(user -> {
+            boolean readOnly = transactionService.isReadOnly();
+            return AuthenticationUtil.runAsSystem(() -> createUserIfNeeded(bearerToken, user, readOnly));
+        });
     }
 
     private synchronized void initMappers(IdentityServiceConfig identityServiceConfig)
@@ -117,13 +122,13 @@ public class IdentityServiceJITProvisioningHandler
     private record ProvisioningCandidate(OIDCUserInfo userInfo, boolean needsCreating)
     {}
 
-    private OIDCUserInfo createUserIfNeeded(String bearerToken, DecodedTokenUser decodedUser)
+    private OIDCUserInfo createUserIfNeeded(String bearerToken, DecodedTokenUser decodedUser, boolean readOnly)
     {
         // Authentication runs again in the request transaction after JIT commits. Avoid caching a
         // missing person in that transaction during normalization or the initial existence check.
         ProvisioningCandidate candidate = transactionService.getRetryingTransactionHelper().doInTransaction(() -> {
             OIDCUserInfo userInfo = tokenUserToOIDCUserMapper.toOIDCUser(decodedUser);
-            return new ProvisioningCandidate(userInfo, !transactionService.isReadOnly() && userNeedsCreating(userInfo));
+            return new ProvisioningCandidate(userInfo, !readOnly && userNeedsCreating(userInfo));
         }, true, true);
         if (!candidate.needsCreating())
         {

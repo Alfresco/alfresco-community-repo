@@ -126,6 +126,7 @@ public class PersonServiceImpl extends TransactionListenerAdapter implements Per
     public static final String PEOPLE_FOLDER_SHORT_QNAME = "sys:people";
 
     private static final String KEY_POST_TXN_DUPLICATES = "PersonServiceImpl.KEY_POST_TXN_DUPLICATES";
+    private static final String KEY_SPLIT_PERSON = "PersonServiceImpl.KEY_SPLIT_PERSON";
     public static final String KEY_ALLOW_UID_UPDATE = "PersonServiceImpl.KEY_ALLOW_UID_UPDATE";
     private static final String KEY_USERS_CREATED = "PersonServiceImpl.KEY_USERS_CREATED";
     private static final char[] ILLEGAL_CHARACTERS = {'/', '\\', '\r', '\n', '\"'};
@@ -619,10 +620,16 @@ public class PersonServiceImpl extends TransactionListenerAdapter implements Per
         if (processDuplicates)
         {
             NodeRef best = findBest(refs);
-            HashSet<NodeRef> toHandle = new HashSet<NodeRef>();
-            toHandle.addAll(refs);
-            toHandle.remove(best);
-            addDuplicateNodeRefsToHandle(toHandle);
+            AlfrescoTransactionSupport.bindListener(this);
+            Map<NodeRef, DuplicatePerson> duplicates = getPostTxnDuplicates();
+            DuplicatePerson duplicate = new DuplicatePerson(searchUserName, best);
+            for (NodeRef ref : refs)
+            {
+                if (!ref.equals(best))
+                {
+                    duplicates.put(ref, duplicate);
+                }
+            }
             return best;
         }
         else
@@ -638,31 +645,19 @@ public class PersonServiceImpl extends TransactionListenerAdapter implements Per
         }
     }
 
-    /**
-     * Get the txn-bound usernames that need cleaning up
-     */
-    private Set<NodeRef> getPostTxnDuplicates()
+    private record DuplicatePerson(String username, NodeRef retainedPerson)
+    {}
+
+    private Map<NodeRef, DuplicatePerson> getPostTxnDuplicates()
     {
         @SuppressWarnings("unchecked")
-        Set<NodeRef> postTxnDuplicates = (Set<NodeRef>) AlfrescoTransactionSupport.getResource(KEY_POST_TXN_DUPLICATES);
+        Map<NodeRef, DuplicatePerson> postTxnDuplicates = (Map<NodeRef, DuplicatePerson>) AlfrescoTransactionSupport.getResource(KEY_POST_TXN_DUPLICATES);
         if (postTxnDuplicates == null)
         {
-            postTxnDuplicates = new HashSet<NodeRef>();
+            postTxnDuplicates = new HashMap<>();
             AlfrescoTransactionSupport.bindResource(KEY_POST_TXN_DUPLICATES, postTxnDuplicates);
         }
         return postTxnDuplicates;
-    }
-
-    /**
-     * Flag a username for cleanup after the transaction.
-     */
-    private void addDuplicateNodeRefsToHandle(Set<NodeRef> refs)
-    {
-        // Firstly, bind this service to the transaction
-        AlfrescoTransactionSupport.bindListener(this);
-        // Now get the post txn duplicate list
-        Set<NodeRef> postTxnDuplicates = getPostTxnDuplicates();
-        postTxnDuplicates.addAll(refs);
     }
 
     /**
@@ -671,43 +666,35 @@ public class PersonServiceImpl extends TransactionListenerAdapter implements Per
     @Override
     public void afterCommit()
     {
-        // Get the duplicates in a form that can be read by the transaction work anonymous instance
-        final Set<NodeRef> postTxnDuplicates = getPostTxnDuplicates();
-        if (postTxnDuplicates.size() == 0)
+        Map<NodeRef, DuplicatePerson> postTxnDuplicates = getPostTxnDuplicates();
+        if (postTxnDuplicates.isEmpty())
         {
-            // Nothing to do
             return;
         }
 
-        RetryingTransactionCallback<Object> processDuplicateWork = new RetryingTransactionCallback<Object>() {
-            public Object execute() throws Throwable
-            {
-                if (duplicateMode.equalsIgnoreCase(SPLIT))
-                {
-                    logger.info("Splitting " + postTxnDuplicates.size() + " duplicate person objects.");
-                    // Allow UIDs to be updated in this transaction
-                    AlfrescoTransactionSupport.bindResource(KEY_ALLOW_UID_UPDATE, Boolean.TRUE);
-                    split(postTxnDuplicates);
-                    logger.info("Split " + postTxnDuplicates.size() + " duplicate person objects.");
-                }
-                else if (duplicateMode.equalsIgnoreCase(DELETE))
-                {
-                    delete(postTxnDuplicates);
-                    logger.info("Deleted duplicate person objects");
-                }
-                else
-                {
-                    if (logger.isDebugEnabled())
-                    {
-                        logger.debug("Duplicate person objects exist");
-                    }
-                }
-
-                // Done
+        RetryingTransactionHelper txnHelper = transactionService.getRetryingTransactionHelper();
+        if (duplicateMode.equalsIgnoreCase(SPLIT))
+        {
+            AuthenticationUtil.runAsSystem(() -> txnHelper.doInTransaction(() -> {
+                logger.info("Splitting " + postTxnDuplicates.size() + " duplicate person objects.");
+                AlfrescoTransactionSupport.bindResource(KEY_ALLOW_UID_UPDATE, Boolean.TRUE);
+                int splitCount = split(postTxnDuplicates);
+                logger.info("Split " + splitCount + " duplicate person objects.");
                 return null;
-            }
-        };
-        transactionService.getRetryingTransactionHelper().doInTransaction(processDuplicateWork, false, true);
+            }, false, true));
+        }
+        else if (duplicateMode.equalsIgnoreCase(DELETE))
+        {
+            txnHelper.doInTransaction(() -> {
+                delete(postTxnDuplicates.keySet());
+                logger.info("Deleted duplicate person objects");
+                return null;
+            }, false, true);
+        }
+        else if (logger.isDebugEnabled())
+        {
+            logger.debug("Duplicate person objects exist");
+        }
     }
 
     private void delete(Set<NodeRef> toDelete)
@@ -718,15 +705,41 @@ public class PersonServiceImpl extends TransactionListenerAdapter implements Per
         }
     }
 
-    private void split(Set<NodeRef> toSplit)
+    private int split(Map<NodeRef, DuplicatePerson> toSplit)
     {
-        for (NodeRef nodeRef : toSplit)
+        int splitCount = 0;
+        for (Map.Entry<NodeRef, DuplicatePerson> entry : toSplit.entrySet())
         {
-            String userName = (String) nodeService.getProperty(nodeRef, ContentModel.PROP_USERNAME);
+            NodeRef nodeRef = entry.getKey();
+            DuplicatePerson duplicate = entry.getValue();
+            String userName = getStoredUserName(nodeRef);
+            String retainedUserName = getStoredUserName(duplicate.retainedPerson());
+            if (userName == null || retainedUserName == null
+                    || !userNameMatcher.matches(duplicate.username(), userName)
+                    || !userNameMatcher.matches(duplicate.username(), retainedUserName))
+            {
+                continue;
+            }
+
             String newUserName = userName + GUID.generate();
-            nodeService.setProperty(nodeRef, ContentModel.PROP_USERNAME, userName + GUID.generate());
+            AlfrescoTransactionSupport.bindResource(KEY_SPLIT_PERSON, nodeRef);
+            try
+            {
+                nodeService.setProperty(nodeRef, ContentModel.PROP_USERNAME, newUserName);
+            }
+            finally
+            {
+                AlfrescoTransactionSupport.unbindResource(KEY_SPLIT_PERSON);
+            }
+            splitCount++;
             logger.info("   New person object: " + newUserName);
         }
+        return splitCount;
+    }
+
+    private String getStoredUserName(NodeRef nodeRef)
+    {
+        return nodeService.exists(nodeRef) ? (String) nodeService.getProperty(nodeRef, ContentModel.PROP_USERNAME) : null;
     }
 
     private NodeRef findBest(List<NodeRef> refs)
@@ -1996,9 +2009,9 @@ public class PersonServiceImpl extends TransactionListenerAdapter implements Per
             // Only allow UID update if we are in the special split processing txn or we are just changing case
             if (AlfrescoTransactionSupport.getResource(KEY_ALLOW_UID_UPDATE) != null || uidBefore.equalsIgnoreCase(uidAfter))
             {
-                if (uidBefore != null)
+                // The retained person still uses the original authority and its permissions.
+                if (!nodeRef.equals(AlfrescoTransactionSupport.getResource(KEY_SPLIT_PERSON)))
                 {
-                    // Fix any ACLs
                     aclDao.renameAuthority(uidBefore, uidAfter);
                 }
 

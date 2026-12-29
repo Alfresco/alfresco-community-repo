@@ -66,6 +66,8 @@ on:
         required: false
       QUAY_USERNAME:
         required: false
+      SONAR_TOKEN:
+        required: false
   workflow_dispatch:
 
 # Cancel superseded runs for pull requests and feature/fix branch pushes. Master/release runs (including those via
@@ -277,16 +279,16 @@ jobs:
         run: bash ./scripts/ci/init.sh
       - name: "Run tests"
         run: |
-          mvn -B test -pl ${{ matrix.testModule }} -am ${{ matrix.testAttributes }} -Dsurefire.failIfNoSpecifiedTests=false ${{ github.event_name == 'pull_request' && '-Pcoverage' || '' }} "${args[@]}"
+          mvn -B test -pl ${{ matrix.testModule }} -am ${{ matrix.testAttributes }} -Dsurefire.failIfNoSpecifiedTests=false ${{ (github.event_name == 'pull_request' || github.ref_name == 'master') && '-Pcoverage' || '' }} "${args[@]}"
       - name: "Stage JaCoCo reports for SonarQube Cloud"
-        if: ${{ always() && github.event_name == 'pull_request' }}
+        if: ${{ always() && (github.event_name == 'pull_request' || github.ref_name == 'master') }}
         run: |
           find . -path ./sonar-coverage -prune -o -path '*/target/site/jacoco/jacoco.xml' -print | while read -r report; do
             mkdir -p "sonar-coverage/$(dirname "${report#./}")"
             cp "$report" "sonar-coverage/${report#./}"
           done
       - name: "Upload JaCoCo reports"
-        if: ${{ always() && github.event_name == 'pull_request' }}
+        if: ${{ always() && (github.event_name == 'pull_request' || github.ref_name == 'master') }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sonar-coverage-${{ strategy.job-index }}
@@ -303,13 +305,19 @@ jobs:
       - commit_parser
       - all_unit_tests_suite
     # Not in ci_status on purpose: findings are reported by the SonarQube Cloud check, not by failing CI.
+    # PRs get PR analysis; master (run via master_release.yml) refreshes the main-branch baseline.
     # Fork and Dependabot PRs get no SONAR_TOKEN.
     if: >
       always() &&
-      github.event_name == 'pull_request' &&
-      github.event.pull_request.head.repo.full_name == github.repository &&
-      github.actor != 'dependabot[bot]' &&
-      (needs.all_unit_tests_suite.result == 'success' || needs.all_unit_tests_suite.result == 'failure')
+      (needs.all_unit_tests_suite.result == 'success' || needs.all_unit_tests_suite.result == 'failure') &&
+      (
+        (github.event_name == 'pull_request' &&
+          github.event.pull_request.head.repo.full_name == github.repository &&
+          github.actor != 'dependabot[bot]') ||
+        github.ref_name == 'master'
+      )
+    # On master this workflow gates push_to_maven in master_release.yml; a Sonar outage must not block a release.
+    continue-on-error: true
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

@@ -70,7 +70,7 @@ import org.alfresco.service.namespace.NamespacePrefixResolver;
 /**
  * Query Parser Adaptor for Elasticsearch QueryBuilder object is updated by this class in order to include the search conditions expressed in the SearchParameters object.
  */
-@SuppressWarnings("PMD.FieldNamingConventions")
+@SuppressWarnings({"PMD.CouplingBetweenObjects", "PMD.FieldNamingConventions"})
 public class AFTSQueryParserAdaptor implements QueryParserAdaptor<org.opensearch.client.opensearch._types.query_dsl.Query, Sort, ParseException>
 {
     public static final String RANGE_MIN = "MIN";

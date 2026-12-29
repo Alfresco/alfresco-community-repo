@@ -32,6 +32,7 @@ import org.alfresco.repo.search.impl.elasticsearch.query.UnsupportedSearchFeatur
 /**
  * Builds the query for a {@code FINGERPRINT} clause.
  */
+@SuppressWarnings("PMD.ImplicitFunctionalInterface")
 public interface FingerprintQueryFactory
 {
     /**

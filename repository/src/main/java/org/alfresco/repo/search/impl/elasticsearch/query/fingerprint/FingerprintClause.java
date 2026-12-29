@@ -76,6 +76,7 @@ public record FingerprintClause(String nodeIdentifier, OptionalInt overlap, Opti
         return !value.isBlank() && (!value.contains(StoreRef.URI_FILLER) || NodeRef.isNodeRef(value));
     }
 
+    @SuppressWarnings("PMD.UseVarargs")
     private static boolean areAllPercentages(String[] parts)
     {
         return Arrays.stream(parts, OVERLAP_PART, parts.length).allMatch(FingerprintClause::isPercentage);

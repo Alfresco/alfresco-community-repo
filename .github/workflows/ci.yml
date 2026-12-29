@@ -66,8 +66,6 @@ on:
         required: false
       QUAY_USERNAME:
         required: false
-      SONAR_TOKEN:
-        required: false
   workflow_dispatch:
 
 # Cancel superseded runs for pull requests and feature/fix branch pushes. Master/release runs (including those via
@@ -306,7 +304,7 @@ jobs:
       - all_unit_tests_suite
     # Not in ci_status on purpose: findings are reported by the SonarQube Cloud check, not by failing CI.
     # PRs get PR analysis; master (run via master_release.yml) refreshes the main-branch baseline.
-    # Fork and Dependabot PRs get no SONAR_TOKEN.
+    # Fork PRs get no id-token permission, so they cannot authenticate; Dependabot PRs are skipped too.
     if: >
       always() &&
       (needs.all_unit_tests_suite.result == 'success' || needs.all_unit_tests_suite.result == 'failure') &&
@@ -350,6 +348,14 @@ jobs:
           pattern: sonar-coverage-*
           merge-multiple: true
           path: .
+      # Secretless analysis: exchanges the job's GitHub OIDC token for a short-lived, project-scoped Sonar token.
+      # Requires "Enable secretless analysis for GitHub Actions" in the SonarQube Cloud organization settings.
+      # Kept right before the scan: the token expires after 30 minutes unless the project raises it.
+      - name: "SonarQube Cloud OIDC authentication"
+        id: sonar-auth
+        uses: SonarSource/sonarqube-auth-action@b372e2c2930aadfcc4f4399446da1e12772709ad # v1.2.0
+        with:
+          export-env: 'false'
       - name: "SonarQube Cloud scan"
         uses: Alfresco/alfresco-build-tools/.github/actions/sonar-scanner@44e7455032c2f1c0cc471bb0f132b3fdd074bbbd # v19.23.0
         env:
@@ -357,7 +363,7 @@ jobs:
           MAVEN_ARGS: "-B -Pags"
           SONAR_SCANNER_JAVA_OPTS: "-Xmx4g"
         with:
-          sonar-token: ${{ secrets.SONAR_TOKEN }}
+          sonar-token: ${{ steps.sonar-auth.outputs.sonar-token }}
           project-key: Alfresco_alfresco-community-repo
           # Relative paths resolve per module, so each module loads its own report.
           aggregate-report-path: target/site/jacoco/jacoco.xml

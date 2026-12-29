@@ -26,12 +26,18 @@
 
 package org.alfresco.util.log4j;
 
+import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
+
+import org.apache.logging.log4j.Level;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.apache.logging.log4j.core.LogEvent;
 import org.apache.logging.log4j.core.LoggerContext;
 import org.apache.logging.log4j.core.appender.AbstractAppender;
 import org.apache.logging.log4j.core.config.Configuration;
 import org.apache.logging.log4j.core.config.LoggerConfig;
+import org.apache.logging.log4j.core.config.Property;
 
 /**
  * A utility class to work with log4j2 Appenders in test mode.
@@ -48,6 +54,35 @@ public class Log4jAppenderUtil
         LoggerConfig loggerConfig = config.getLoggerConfig(logger.getName());
         loggerConfig.addAppender(appender, null, null);
         ctx.updateLoggers();
+    }
+
+    /**
+     * The messages that the logger of a class logs at a level while an action runs. The level must be enabled for that logger in the test configuration.
+     */
+    public static List<String> messagesLoggedWhile(Class<?> loggerClass, Level level, Runnable action)
+    {
+        List<String> messages = new CopyOnWriteArrayList<>();
+        AbstractAppender appender = new AbstractAppender("MessagesLoggedBy" + loggerClass.getSimpleName(), null, null, true, Property.EMPTY_ARRAY) {
+            @Override
+            public void append(LogEvent event)
+            {
+                if (event.getLevel() == level && loggerClass.getName().equals(event.getLoggerName()))
+                {
+                    messages.add(event.getMessage().getFormattedMessage());
+                }
+            }
+        };
+        Logger logger = LogManager.getLogger(loggerClass);
+        addAbstractAppenderToLogger(appender, logger);
+        try
+        {
+            action.run();
+        }
+        finally
+        {
+            removeAbstractAppenderFromLogger(appender, logger);
+        }
+        return messages;
     }
 
     public static void removeAbstractAppenderFromLogger(AbstractAppender appender, Logger logger)

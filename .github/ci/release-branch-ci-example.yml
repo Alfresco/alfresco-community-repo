@@ -21,10 +21,6 @@ on:
       - fix/**
   workflow_call:
     secrets:
-      AGS_AWS_ACCESS_KEY_ID:
-        required: false
-      AGS_AWS_SECRET_ACCESS_KEY:
-        required: false
       AUTH0_OIDC_ADMIN_CLIENT_ID:
         required: false
       AUTH0_OIDC_ADMIN_PASSWORD:

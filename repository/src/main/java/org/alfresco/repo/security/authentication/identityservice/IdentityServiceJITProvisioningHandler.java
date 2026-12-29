@@ -94,24 +94,12 @@ public class IdentityServiceJITProvisioningHandler
             initMappers(identityServiceConfig);
         }
 
-        Optional<OIDCUserInfo> oidcUserInfo = Optional.ofNullable(bearerToken)
+        Optional<DecodedTokenUser> decodedUser = Optional.ofNullable(bearerToken)
                 .filter(Predicate.not(String::isEmpty))
                 .flatMap(token -> extractUserInfoResponseFromAccessToken(token).filter(decodedTokenUser -> StringUtils.isNotEmpty(decodedTokenUser.username()))
-                        .or(() -> extractUserInfoResponseFromEndpoint(token, userInfoAttrMapping)))
-                .map(tokenUserToOIDCUserMapper::toOIDCUser);
+                        .or(() -> extractUserInfoResponseFromEndpoint(token, userInfoAttrMapping)));
 
-        if (transactionService.isReadOnly() || oidcUserInfo.isEmpty())
-        {
-            return oidcUserInfo;
-        }
-        return AuthenticationUtil.runAs(new AuthenticationUtil.RunAsWork<>() {
-            @Override
-            public Optional<OIDCUserInfo> doWork() throws Exception
-            {
-                return oidcUserInfo.map(oidcUser -> createUserIfNeeded(bearerToken, oidcUser));
-            }
-
-        }, AuthenticationUtil.getSystemUserName());
+        return decodedUser.map(user -> AuthenticationUtil.runAsSystem(() -> createUserIfNeeded(bearerToken, user)));
     }
 
     private synchronized void initMappers(IdentityServiceConfig identityServiceConfig)
@@ -126,16 +114,23 @@ public class IdentityServiceJITProvisioningHandler
         this.userInfoAttrMapping = mapping;
     }
 
-    private OIDCUserInfo createUserIfNeeded(String bearerToken, OIDCUserInfo userInfo)
+    private record ProvisioningCandidate(OIDCUserInfo userInfo, boolean needsCreating)
+    {}
+
+    private OIDCUserInfo createUserIfNeeded(String bearerToken, DecodedTokenUser decodedUser)
     {
-        boolean userNeedsCreating = transactionService.getRetryingTransactionHelper()
-                .doInTransaction(() -> userNeedsCreating(userInfo), true);
-        if (!userNeedsCreating)
+        // Authentication runs again in the request transaction after JIT commits. Avoid caching a
+        // missing person in that transaction during normalization or the initial existence check.
+        ProvisioningCandidate candidate = transactionService.getRetryingTransactionHelper().doInTransaction(() -> {
+            OIDCUserInfo userInfo = tokenUserToOIDCUserMapper.toOIDCUser(decodedUser);
+            return new ProvisioningCandidate(userInfo, !transactionService.isReadOnly() && userNeedsCreating(userInfo));
+        }, true, true);
+        if (!candidate.needsCreating())
         {
-            return userInfo;
+            return candidate.userInfo();
         }
 
-        OIDCUserInfo completeUserInfo = completeUserInfo(bearerToken, userInfo);
+        OIDCUserInfo completeUserInfo = completeUserInfo(bearerToken, candidate.userInfo());
         String username = completeUserInfo.username();
         String lockKey = DigestUtils.sha256Hex(username.toLowerCase(Locale.ROOT));
         QName lockQName = QName.createQName(LOCK_NAMESPACE, lockKey);
@@ -219,7 +214,8 @@ public class IdentityServiceJITProvisioningHandler
             return userInfo;
         }
         return extractUserInfoResponseFromEndpoint(bearerToken, userInfoAttrMapping)
-                .map(tokenUserToOIDCUserMapper::toOIDCUser)
+                .map(decodedUser -> transactionService.getRetryingTransactionHelper()
+                        .doInTransaction(() -> tokenUserToOIDCUserMapper.toOIDCUser(decodedUser), true, true))
                 .orElse(userInfo);
     }
 

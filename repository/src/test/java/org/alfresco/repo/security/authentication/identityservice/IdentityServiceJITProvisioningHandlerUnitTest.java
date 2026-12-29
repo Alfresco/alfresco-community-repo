@@ -124,7 +124,7 @@ public class IdentityServiceJITProvisioningHandlerUnitTest
 
         when(transactionService.isReadOnly()).thenReturn(false);
         when(transactionService.getRetryingTransactionHelper()).thenReturn(retryingTransactionHelper);
-        when(retryingTransactionHelper.doInTransaction(any(), eq(true))).thenAnswer(invocation -> ((RetryingTransactionCallback<?>) invocation.getArgument(0)).execute());
+        when(retryingTransactionHelper.doInTransaction(any(), eq(true), eq(true))).thenAnswer(invocation -> ((RetryingTransactionCallback<?>) invocation.getArgument(0)).execute());
         when(retryingTransactionHelper.doInTransaction(any(), eq(false), eq(true))).thenAnswer(invocation -> executeWriteTransaction(invocation.getArgument(0)));
         when(jobLockService.getLock(any(), anyLong(), anyLong(), anyInt())).thenReturn(LOCK_TOKEN);
         when(identityServiceFacade.decodeToken(JWT_TOKEN)).thenReturn(decodedAccessToken);
@@ -335,8 +335,9 @@ public class IdentityServiceJITProvisioningHandlerUnitTest
         ArgumentCaptor<Long> ttl = ArgumentCaptor.forClass(Long.class);
         ArgumentCaptor<JobLockRefreshCallback> callback = ArgumentCaptor.forClass(JobLockRefreshCallback.class);
         InOrder callOrder = inOrder(retryingTransactionHelper, identityServiceFacade, jobLockService, personService);
-        callOrder.verify(retryingTransactionHelper).doInTransaction(any(), eq(true));
+        callOrder.verify(retryingTransactionHelper).doInTransaction(any(), eq(true), eq(true));
         callOrder.verify(identityServiceFacade).getUserInfo(JWT_TOKEN, expectedMapping);
+        callOrder.verify(retryingTransactionHelper).doInTransaction(any(), eq(true), eq(true));
         callOrder.verify(jobLockService).getLock(lockQName.capture(), ttl.capture(), anyLong(), anyInt());
         callOrder.verify(jobLockService).refreshLock(eq(LOCK_TOKEN), eq(lockQName.getValue()), eq(ttl.getValue()), callback.capture());
         callOrder.verify(retryingTransactionHelper).doInTransaction(any(), eq(false), eq(true));

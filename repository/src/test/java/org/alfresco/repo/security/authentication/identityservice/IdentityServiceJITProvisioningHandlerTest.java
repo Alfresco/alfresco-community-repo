@@ -181,7 +181,12 @@ public class IdentityServiceJITProvisioningHandlerTest extends BaseSpringTest
                 results.add(executor.submit(() -> {
                     ready.countDown();
                     start.await();
-                    return jitProvisioningHandler.extractUserInfoAndCreateUserIfNeeded(accessToken);
+                    return transactionService.getRetryingTransactionHelper().doInTransaction(() -> {
+                        Optional<OIDCUserInfo> userInfo = jitProvisioningHandler.extractUserInfoAndCreateUserIfNeeded(accessToken);
+                        assertTrue("Authentication must see the committed person in the request transaction",
+                                AuthenticationUtil.runAsSystem(() -> personService.personExists(IDS_USERNAME)));
+                        return userInfo;
+                    });
                 }));
             }
 

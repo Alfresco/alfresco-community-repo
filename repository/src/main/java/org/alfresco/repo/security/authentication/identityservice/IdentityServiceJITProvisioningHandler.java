@@ -38,15 +38,19 @@ import org.apache.commons.lang3.StringUtils;
 
 import org.alfresco.model.ContentModel;
 import org.alfresco.repo.lock.JobLockService;
+import org.alfresco.repo.lock.JobLockService.JobLockRefreshCallback;
+import org.alfresco.repo.lock.LockAcquisitionException;
 import org.alfresco.repo.security.authentication.AuthenticationUtil;
 import org.alfresco.repo.security.authentication.identityservice.user.AccessTokenToDecodedTokenUserMapper;
 import org.alfresco.repo.security.authentication.identityservice.user.DecodedTokenUser;
 import org.alfresco.repo.security.authentication.identityservice.user.OIDCUserInfo;
 import org.alfresco.repo.security.authentication.identityservice.user.TokenUserToOIDCUserMapper;
 import org.alfresco.repo.security.authentication.identityservice.user.UserInfoAttrMapping;
+import org.alfresco.repo.transaction.AlfrescoTransactionSupport;
 import org.alfresco.service.cmr.security.PersonService;
 import org.alfresco.service.namespace.QName;
 import org.alfresco.service.transaction.TransactionService;
+import org.alfresco.util.transaction.TransactionListenerAdapter;
 
 /**
  * This class handles Just in Time user provisioning. It extracts {@link OIDCUserInfo} from the given bearer token and creates a new user if it does not exist in the repository.
@@ -82,6 +86,8 @@ public class IdentityServiceJITProvisioningHandler
 
     /**
      * Extracts {@link OIDCUserInfo} from the given bearer token and creates a new user if it does not exist in the repository. Call to the UserInfo endpoint is made only if the token does not contain a username claim or if user needs to be created and some of the {@link OIDCUserInfo} fields are empty.
+     * <p>
+     * Provisioning is skipped when the repository is read-only for the caller, even though normalization runs as SYSTEM.
      */
     public Optional<OIDCUserInfo> extractUserInfoAndCreateUserIfNeeded(String bearerToken)
     {
@@ -90,24 +96,15 @@ public class IdentityServiceJITProvisioningHandler
             initMappers(identityServiceConfig);
         }
 
-        Optional<OIDCUserInfo> oidcUserInfo = Optional.ofNullable(bearerToken)
+        Optional<DecodedTokenUser> decodedUser = Optional.ofNullable(bearerToken)
                 .filter(Predicate.not(String::isEmpty))
                 .flatMap(token -> extractUserInfoResponseFromAccessToken(token).filter(decodedTokenUser -> StringUtils.isNotEmpty(decodedTokenUser.username()))
-                        .or(() -> extractUserInfoResponseFromEndpoint(token, userInfoAttrMapping)))
-                .map(tokenUserToOIDCUserMapper::toOIDCUser);
+                        .or(() -> extractUserInfoResponseFromEndpoint(token, userInfoAttrMapping)));
 
-        if (transactionService.isReadOnly() || oidcUserInfo.isEmpty())
-        {
-            return oidcUserInfo;
-        }
-        return AuthenticationUtil.runAs(new AuthenticationUtil.RunAsWork<>() {
-            @Override
-            public Optional<OIDCUserInfo> doWork() throws Exception
-            {
-                return oidcUserInfo.map(oidcUser -> createUserIfNeeded(bearerToken, oidcUser));
-            }
-
-        }, AuthenticationUtil.getSystemUserName());
+        return decodedUser.map(user -> {
+            boolean readOnly = transactionService.isReadOnly();
+            return AuthenticationUtil.runAsSystem(() -> createUserIfNeeded(bearerToken, user, readOnly));
+        });
     }
 
     private synchronized void initMappers(IdentityServiceConfig identityServiceConfig)
@@ -122,18 +119,91 @@ public class IdentityServiceJITProvisioningHandler
         this.userInfoAttrMapping = mapping;
     }
 
-    private OIDCUserInfo createUserIfNeeded(String bearerToken, OIDCUserInfo userInfo)
+    private record ProvisioningCandidate(OIDCUserInfo userInfo, boolean needsCreating)
+    {}
+
+    private OIDCUserInfo createUserIfNeeded(String bearerToken, DecodedTokenUser decodedUser, boolean readOnly)
     {
-        boolean userNeedsCreating = transactionService.getRetryingTransactionHelper()
-                .doInTransaction(() -> userNeedsCreating(userInfo), true);
-        if (!userNeedsCreating)
+        // Authentication runs again in the request transaction after JIT commits. Avoid caching a
+        // missing person in that transaction during normalization or the initial existence check.
+        ProvisioningCandidate candidate = transactionService.getRetryingTransactionHelper().doInTransaction(() -> {
+            OIDCUserInfo userInfo = tokenUserToOIDCUserMapper.toOIDCUser(decodedUser);
+            return new ProvisioningCandidate(userInfo, !readOnly && userNeedsCreating(userInfo));
+        }, true, true);
+        if (!candidate.needsCreating())
         {
-            return userInfo;
+            return candidate.userInfo();
         }
 
-        OIDCUserInfo completeUserInfo = completeUserInfo(bearerToken, userInfo);
-        return transactionService.getRetryingTransactionHelper()
-                .doInTransaction(() -> createUserIfNeeded(completeUserInfo), false);
+        OIDCUserInfo completeUserInfo = completeUserInfo(bearerToken, candidate.userInfo());
+        String username = completeUserInfo.username();
+        String lockKey = DigestUtils.sha256Hex(username.toLowerCase(Locale.ROOT));
+        QName lockQName = QName.createQName(LOCK_NAMESPACE, lockKey);
+
+        // The transactional job lock releases in beforeCommit, before other requests can see the person.
+        try (ProvisioningLock lock = new ProvisioningLock(lockQName))
+        {
+            jobLockService.refreshLock(lock.token, lockQName, LOCK_TTL, lock);
+            transactionService.getRetryingTransactionHelper().doInTransaction(() -> {
+                if (!personService.personExists(username))
+                {
+                    lock.checkActive();
+                    createPerson(completeUserInfo);
+                    AlfrescoTransactionSupport.bindListener(lock);
+                }
+                return null;
+            }, false, true);
+        }
+        return completeUserInfo;
+    }
+
+    private final class ProvisioningLock extends TransactionListenerAdapter implements JobLockRefreshCallback, AutoCloseable
+    {
+        private final QName name;
+        private final String token;
+        private volatile boolean active = true;
+
+        private ProvisioningLock(QName name)
+        {
+            this.name = name;
+            this.token = jobLockService.getLock(name, LOCK_TTL, LOCK_RETRY_WAIT, LOCK_RETRY_COUNT);
+        }
+
+        @Override
+        public boolean isActive()
+        {
+            return active;
+        }
+
+        @Override
+        public void lockReleased()
+        {
+            active = false;
+        }
+
+        private void checkActive()
+        {
+            if (!active)
+            {
+                throw new LockAcquisitionException(name, token);
+            }
+        }
+
+        @Override
+        public void beforeCommit(boolean readOnly)
+        {
+            // Verify ownership in the database even if the scheduled refresh was delayed.
+            checkActive();
+            jobLockService.refreshLock(token, name, LOCK_TTL);
+        }
+
+        @Override
+        public void close()
+        {
+            active = false;
+            // The refresh task may already have released this token.
+            jobLockService.releaseLockVerify(token, name);
+        }
     }
 
     private boolean userNeedsCreating(OIDCUserInfo userInfo)
@@ -149,23 +219,9 @@ public class IdentityServiceJITProvisioningHandler
             return userInfo;
         }
         return extractUserInfoResponseFromEndpoint(bearerToken, userInfoAttrMapping)
-                .map(tokenUserToOIDCUserMapper::toOIDCUser)
+                .map(decodedUser -> transactionService.getRetryingTransactionHelper()
+                        .doInTransaction(() -> tokenUserToOIDCUserMapper.toOIDCUser(decodedUser), true, true))
                 .orElse(userInfo);
-    }
-
-    private OIDCUserInfo createUserIfNeeded(OIDCUserInfo userInfo)
-    {
-        String username = userInfo.username();
-        String lockKey = DigestUtils.sha256Hex(username.toLowerCase(Locale.ROOT));
-        QName lockQName = QName.createQName(LOCK_NAMESPACE, lockKey);
-        jobLockService.getTransactionalLock(lockQName, LOCK_TTL, LOCK_RETRY_WAIT, LOCK_RETRY_COUNT);
-        if (personService.personExists(username))
-        {
-            return userInfo;
-        }
-
-        createPerson(userInfo);
-        return userInfo;
     }
 
     private Optional<DecodedTokenUser> extractUserInfoResponseFromAccessToken(String bearerToken)

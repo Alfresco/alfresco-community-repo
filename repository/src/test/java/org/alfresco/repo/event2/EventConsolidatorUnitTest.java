@@ -43,6 +43,7 @@ import org.junit.Test;
 
 import org.alfresco.model.ContentModel;
 import org.alfresco.repo.event.v1.model.EventType;
+import org.alfresco.repo.event.v1.model.NodeResource;
 import org.alfresco.service.cmr.repository.ChildAssociationRef;
 import org.alfresco.service.cmr.repository.NodeRef;
 
@@ -55,6 +56,22 @@ public class EventConsolidatorUnitTest
     public void setUp() throws Exception
     {
         eventConsolidator = new NodeEventConsolidator(nodeResourceHelper);
+    }
+
+    @Test
+    public void shouldRefreshAllAspectNamesOnlyWhenTheLatestNodeInfoIsRead()
+    {
+        final NodeRef nodeRef = new NodeRef("workspace://SpacesStore/node");
+        given(nodeResourceHelper.createNodeResourceBuilder(nodeRef)).willReturn(NodeResource.builder());
+        given(nodeResourceHelper.getAllAspectNames(nodeRef)).willReturn(Set.of("cm:auditable"), Set.of("cm:auditable", "cm:titled"));
+
+        eventConsolidator.onAddAspect(nodeRef, ContentModel.ASPECT_TITLED);
+        eventConsolidator.createBuilderIfAbsent(nodeRef);
+        assertEquals(Set.of("cm:auditable"), eventConsolidator.getAllAspectNames());
+
+        // as done when the event is built for a node that still exists
+        eventConsolidator.createBuilderIfAbsent(nodeRef, true);
+        assertEquals(Set.of("cm:auditable", "cm:titled"), eventConsolidator.getAllAspectNames());
     }
 
     @Test

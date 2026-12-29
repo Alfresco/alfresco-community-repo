@@ -31,6 +31,7 @@ import static java.util.function.Predicate.not;
 import java.io.Serializable;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Date;
 import java.util.HashMap;
@@ -58,6 +59,7 @@ import org.alfresco.repo.node.MLPropertyInterceptor;
 import org.alfresco.repo.security.authentication.AuthenticationUtil;
 import org.alfresco.repo.security.permissions.AccessDeniedException;
 import org.alfresco.service.cmr.dictionary.DictionaryService;
+import org.alfresco.service.cmr.dictionary.TypeDefinition;
 import org.alfresco.service.cmr.repository.ChildAssociationRef;
 import org.alfresco.service.cmr.repository.ContentData;
 import org.alfresco.service.cmr.repository.MLText;
@@ -357,6 +359,29 @@ public class NodeResourceHelper implements InitializingBean
         return nodeService.getType(nodeRef);
     }
 
+    /**
+     * Returns the given type followed by all its parent types, e.g. {@code [cm:content, cm:cmobject, sys:base]}.
+     * <p>
+     * The names use the same format as the event's {@code nodeType}. If the type is not known to the dictionary, only the type itself is returned.
+     *
+     * @param type
+     *            the node type
+     * @return the type hierarchy, starting with the type itself; empty if the type is {@code null}
+     */
+    public List<String> getTypeHierarchy(QName type)
+    {
+        final List<String> hierarchy = new ArrayList<>();
+        final Set<QName> visited = new HashSet<>();
+        QName current = type;
+        while (current != null && visited.add(current))
+        {
+            hierarchy.add(getQNamePrefixString(current));
+            final TypeDefinition typeDefinition = dictionaryService.getType(current);
+            current = (typeDefinition == null) ? null : typeDefinition.getParentName();
+        }
+        return hierarchy;
+    }
+
     public Serializable getProperty(NodeRef nodeRef, QName qName)
     {
         return nodeService.getProperty(nodeRef, qName);
@@ -422,6 +447,20 @@ public class NodeResourceHelper implements InitializingBean
     public Set<String> getMappedAspects(NodeRef nodeRef)
     {
         return mapToNodeAspects(nodeService.getAspects(nodeRef));
+    }
+
+    /**
+     * Returns all aspects of the node, including those stripped from the event body by {@code repo.event2.filter.nodeAspects}.
+     *
+     * @param nodeRef
+     *            the node
+     * @return all aspect names in the format prefix:local
+     */
+    public Set<String> getAllAspectNames(NodeRef nodeRef)
+    {
+        return nodeService.getAspects(nodeRef).stream()
+                .map(this::getQNamePrefixString)
+                .collect(Collectors.toSet());
     }
 
     public List<String> getPrimaryHierarchy(NodeRef nodeRef, boolean showLeaf)

@@ -40,7 +40,11 @@ import org.junit.runners.Suite.SuiteClasses;
         PropertyMapperUnitTest.class,
         QNameMatcherUnitTest.class,
         CSVStringToListParserUnitTest.class,
-        TypeDefExpanderUnitTest.class
+        TypeDefExpanderUnitTest.class,
+        Event2MessageHeadersUnitTest.class,
+        Event2MessageProducerUnitTest.class,
+        DirectEventSenderUnitTest.class,
+        LegacyFilterMatcherUnitTest.class
 })
 public class RepoEvent2UnitSuite
 {}

@@ -27,8 +27,8 @@ package org.alfresco.repo.search.impl.elasticsearch.query.fingerprint;
 
 import static jakarta.servlet.http.HttpServletResponse.SC_BAD_REQUEST;
 
-import java.util.Arrays;
 import java.util.OptionalInt;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import org.alfresco.repo.search.QueryParserException;
@@ -41,15 +41,12 @@ import org.alfresco.service.cmr.repository.StoreRef;
 public record FingerprintClause(String nodeIdentifier, OptionalInt overlap, OptionalInt probability)
 {
 
-    private static final String FORMAT = "<node id>[_<overlap>[_<probability>]]";
-    private static final String PART_SEPARATOR = "_";
-    private static final int MAX_PARTS = 3;
-    private static final int OVERLAP_PART = 1;
-    private static final int PROBABILITY_PART = 2;
-    private static final int MIN_PERCENTAGE = 1;
-    private static final int MAX_PERCENTAGE = 100;
-    private static final int FULL_OVERLAP = MAX_PERCENTAGE;
-    private static final Pattern UP_TO_THREE_DIGITS = Pattern.compile("[0-9]{1,3}");
+    private static final String FORMAT = "<node id>[_<overlap>[_<probability>]], with overlap and probability as whole numbers from 1 to 100";
+    private static final int FULL_OVERLAP = 100;
+    private static final String PERCENTAGE = "100|[1-9][0-9]?";
+    /** A store identifier may contain '_', so only the node ID after the last '/' is free of it. */
+    private static final Pattern CLAUSE = Pattern.compile(
+            "(?<node>(?:.*/)?[^/_]*)(?:_(?<overlap>" + PERCENTAGE + ")(?:_(?<probability>" + PERCENTAGE + "))?)?");
 
     /**
      * @throws QueryParserException
@@ -57,12 +54,12 @@ public record FingerprintClause(String nodeIdentifier, OptionalInt overlap, Opti
      */
     public static FingerprintClause parse(String queryText)
     {
-        String[] parts = queryText.split(PART_SEPARATOR, -1);
-        if (parts.length > MAX_PARTS || !isNodeIdentifier(parts[0]) || !areAllPercentages(parts))
+        Matcher clause = CLAUSE.matcher(queryText);
+        if (!clause.matches() || !isNodeIdentifier(clause.group("node")))
         {
             throw invalid(queryText);
         }
-        return new FingerprintClause(parts[0], percentageAt(parts, OVERLAP_PART), percentageAt(parts, PROBABILITY_PART));
+        return new FingerprintClause(clause.group("node"), percentage(clause.group("overlap")), percentage(clause.group("probability")));
     }
 
     /** True for an exact-duplicate match; otherwise a near-duplicate match is requested. */
@@ -76,30 +73,13 @@ public record FingerprintClause(String nodeIdentifier, OptionalInt overlap, Opti
         return !value.isBlank() && (!value.contains(StoreRef.URI_FILLER) || NodeRef.isNodeRef(value));
     }
 
-    @SuppressWarnings("PMD.UseVarargs")
-    private static boolean areAllPercentages(String[] parts)
+    private static OptionalInt percentage(String value)
     {
-        return Arrays.stream(parts, OVERLAP_PART, parts.length).allMatch(FingerprintClause::isPercentage);
-    }
-
-    private static boolean isPercentage(String value)
-    {
-        if (!UP_TO_THREE_DIGITS.matcher(value).matches())
-        {
-            return false;
-        }
-        int percentage = Integer.parseInt(value);
-        return percentage >= MIN_PERCENTAGE && percentage <= MAX_PERCENTAGE;
-    }
-
-    private static OptionalInt percentageAt(String[] parts, int index)
-    {
-        return index < parts.length ? OptionalInt.of(Integer.parseInt(parts[index])) : OptionalInt.empty();
+        return value == null ? OptionalInt.empty() : OptionalInt.of(Integer.parseInt(value));
     }
 
     private static QueryParserException invalid(String queryText)
     {
-        return new QueryParserException("Invalid FINGERPRINT query \"" + queryText + "\": expected " + FORMAT
-                + ", with overlap and probability as whole numbers from " + MIN_PERCENTAGE + " to " + MAX_PERCENTAGE + ".", SC_BAD_REQUEST);
+        return new QueryParserException("Invalid FINGERPRINT query \"" + queryText + "\": expected " + FORMAT + ".", SC_BAD_REQUEST);
     }
 }

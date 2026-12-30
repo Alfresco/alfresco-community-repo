@@ -80,6 +80,15 @@ public class FingerprintClauseTest
     }
 
     @Test
+    public void shouldParseNodeReferenceInStoreWithUnderscore()
+    {
+        String nodeRef = "workspace://Test_1234/" + NODE_ID;
+
+        assertThat(FingerprintClause.parse(nodeRef)).isEqualTo(new FingerprintClause(nodeRef, OptionalInt.empty(), OptionalInt.empty()));
+        assertThat(FingerprintClause.parse(nodeRef + "_60_80")).isEqualTo(new FingerprintClause(nodeRef, OptionalInt.of(60), OptionalInt.of(80)));
+    }
+
+    @Test
     public void shouldAcceptBoundaryPercentages()
     {
         assertThat(FingerprintClause.parse(NODE_ID + "_1_100")).isEqualTo(new FingerprintClause(NODE_ID, OptionalInt.of(1), OptionalInt.of(100)));
@@ -102,11 +111,14 @@ public class FingerprintClauseTest
                 NODE_ID + "_+60",
                 NODE_ID + "_0.6",
                 NODE_ID + "_60.5",
+                NODE_ID + "_060",
+                NODE_ID + "_60_080",
                 NODE_ID + "_abc",
                 NODE_ID + "_60_0",
                 NODE_ID + "_60_101",
                 NODE_ID + "_60_abc",
                 "workspace://SpacesStore/",
+                "workspace://SpacesStore/_60",
                 "not-a-store://" + NODE_ID);
 
         SoftAssertions softly = new SoftAssertions();

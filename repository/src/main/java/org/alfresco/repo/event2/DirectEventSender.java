@@ -76,6 +76,6 @@ public class DirectEventSender implements EventSender
      */
     protected void send(Event2Message message)
     {
-        event2MessageProducer.send(message);
+        event2MessageProducer.send(message.getEvent(), message.getHeaders());
     }
 }

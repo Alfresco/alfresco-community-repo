@@ -56,34 +56,10 @@ public class Event2MessageProducer
 
     public void send(Object event)
     {
-        sendWithHeaders(event, Map.of());
+        send(event, Map.of());
     }
 
-    /**
-     * Sends an event with its JMS headers ({@link Event2MessageHeaders}).
-     *
-     * @param message
-     *            the event and the headers worked out when it was created
-     */
-    public void send(Event2Message message)
-    {
-        sendWithHeaders(message.getEvent(), message.getHeaders());
-    }
-
-    /**
-     * Sends an event that is already JSON, e.g. read back from the Enterprise outbox, with its JMS headers.
-     *
-     * @param eventJson
-     *            the event as JSON, sent unchanged
-     * @param headers
-     *            the headers worked out when the event was created; may be {@code null}
-     */
-    public void sendJson(String eventJson, Map<String, Object> headers)
-    {
-        sendWithHeaders(eventJson, headers);
-    }
-
-    private void sendWithHeaders(Object event, Map<String, Object> headers)
+    public void send(Object event, Map<String, Object> headers)
     {
         EventMessage eventMessage = messageFactory.create(destination, event, headers);
         if (LOGGER.isDebugEnabled())

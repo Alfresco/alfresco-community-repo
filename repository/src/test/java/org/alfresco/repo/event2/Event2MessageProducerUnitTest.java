@@ -76,7 +76,7 @@ public class Event2MessageProducerUnitTest
     @Test
     public void shouldSendEventWithItsHeaders()
     {
-        event2MessageProducer.send(new Event2Message(EVENT, HEADERS));
+        event2MessageProducer.send(EVENT, HEADERS);
 
         assertEquals(withMessageFormat(HEADERS), sentMessage(EVENT_JSON).headers());
     }
@@ -84,16 +84,16 @@ public class Event2MessageProducerUnitTest
     @Test
     public void shouldSendJsonUnchangedWithItsHeaders() throws Exception
     {
-        event2MessageProducer.sendJson(EVENT_JSON, HEADERS);
+        event2MessageProducer.send(EVENT_JSON, HEADERS);
 
         assertEquals(withMessageFormat(HEADERS), sentMessage(EVENT_JSON).headers());
         verify(objectMapper, never()).writeValueAsString(any());
     }
 
     @Test
-    public void shouldSendJsonWithoutHeaders()
+    public void shouldSendJsonWithNullHeaders()
     {
-        event2MessageProducer.sendJson(EVENT_JSON, null);
+        event2MessageProducer.send(EVENT_JSON, null);
 
         assertEquals(withMessageFormat(Map.of()), sentMessage(EVENT_JSON).headers());
     }

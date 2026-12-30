@@ -97,11 +97,11 @@ public class EnqueuingEventSenderUnitTest
             @Override
             public Void answer(InvocationOnMock invocation) throws Throwable
             {
-                RepoEvent<?> event = invocation.getArgument(0, Event2Message.class).getEvent();
+                RepoEvent<?> event = invocation.getArgument(0, RepoEvent.class);
                 recordedEvents.add(event);
                 return null;
             }
-        }).when(bus).send(any(Event2Message.class));
+        }).when(bus).send(any(RepoEvent.class), any());
     }
 
     @Test
@@ -129,9 +129,12 @@ public class EnqueuingEventSenderUnitTest
 
         sleep(450l);
 
-        final ArgumentCaptor<Event2Message> sent = ArgumentCaptor.forClass(Event2Message.class);
-        verify(bus, times(2)).send(sent.capture());
-        assertEquals(List.of(messageA, messageB), sent.getAllValues());
+        final ArgumentCaptor<Object> sentEvents = ArgumentCaptor.forClass(Object.class);
+        @SuppressWarnings("unchecked")
+        final ArgumentCaptor<Map<String, Object>> sentHeaders = ArgumentCaptor.forClass(Map.class);
+        verify(bus, times(2)).send(sentEvents.capture(), sentHeaders.capture());
+        assertEquals(List.of(messageA.getEvent(), messageB.getEvent()), sentEvents.getAllValues());
+        assertEquals(List.of(messageA.getHeaders(), messageB.getHeaders()), sentHeaders.getAllValues());
     }
 
     @Test
@@ -199,7 +202,7 @@ public class EnqueuingEventSenderUnitTest
     {
         Callable<Optional<RepoEvent<?>>> makerB = messageWithDelay("B", 55l);
         RepoEvent<?> messageB = makerB.call().get();
-        doThrow(new RuntimeException("Boom! (not to worry, this is a test)")).when(bus).send(argThat((Event2Message message) -> message.getEvent() == messageB));
+        doThrow(new RuntimeException("Boom! (not to worry, this is a test)")).when(bus).send(argThat((Object event) -> event == messageB), any());
         eventSender.accept(messageWithDelay("A", 300l));
         eventSender.accept(makerB);
         eventSender.accept(messageWithDelay("C", 0l));
@@ -234,7 +237,7 @@ public class EnqueuingEventSenderUnitTest
     {
         Callable<Optional<RepoEvent<?>>> makerB = messageWithDelay("B", 55l);
         RepoEvent<?> messageB = makerB.call().get();
-        doThrow(new OutOfMemoryError("Boom! (not to worry, this is a test)")).when(bus).send(argThat((Event2Message message) -> message.getEvent() == messageB));
+        doThrow(new OutOfMemoryError("Boom! (not to worry, this is a test)")).when(bus).send(argThat((Object event) -> event == messageB), any());
         eventSender.accept(messageWithDelay("A", 300l));
         eventSender.accept(makerB);
         eventSender.accept(messageWithDelay("C", 0l));

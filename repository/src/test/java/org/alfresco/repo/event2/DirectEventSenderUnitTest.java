@@ -58,6 +58,6 @@ public class DirectEventSenderUnitTest
 
         eventSender.acceptMessage(() -> Optional.of(message));
 
-        verify(event2MessageProducer).send(message);
+        verify(event2MessageProducer).send(message.getEvent(), message.getHeaders());
     }
 }

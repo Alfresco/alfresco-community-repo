@@ -46,10 +46,6 @@ on:
         type: string
         default: ""
     secrets:
-      AGS_AWS_ACCESS_KEY_ID:
-        required: false
-      AGS_AWS_SECRET_ACCESS_KEY:
-        required: false
       AUTH0_OIDC_ADMIN_CLIENT_ID:
         required: false
       AUTH0_OIDC_ADMIN_PASSWORD:
@@ -440,7 +436,7 @@ jobs:
       - name: "Run ActiveMQ"
         run: docker compose -f ./scripts/ci/docker-compose/docker-compose.yaml --profile ${{ matrix.activemq }} up -d
       - name: "Run tests"
-        run: mvn -B test -pl repository -am -Dtest=CamelRoutesTest,CamelComponentsTest -Dsurefire.failIfNoSpecifiedTests=false -Dmessaging.broker.username=admin -Dmessaging.broker.password=admin # pragma: allowlist secret
+        run: mvn -B test -pl repository -am -Dtest=SentMessagesTest,ReceivedMessagesTest,MessagingFaultsTest,MessagingEndpointOptionsTest -Dsurefire.failIfNoSpecifiedTests=false -Dmessaging.broker.username=admin -Dmessaging.broker.password=admin # pragma: allowlist secret
       - name: "Clean Maven cache"
         run: bash ./scripts/ci/cleanup_cache.sh
 
@@ -743,20 +739,6 @@ jobs:
       - name: "Test"
         timeout-minutes: ${{ fromJSON(env.GITHUB_ACTIONS_DEPLOY_TIMEOUT) }}
         run: mvn -B test -pl :alfresco-governance-services-automation-community-rest-api -Dskip.automationtests=false -DsuiteXmlFile=${{ matrix.suite-file }} -Pags -Pall-tas-tests
-      - name: "Configure AWS credentials"
-        if: ${{ always() }}
-        uses: aws-actions/configure-aws-credentials@45666896f5d8e0f10ae255413f3a4cdd03bdc8f5 # v6.3.1
-        with:
-          aws-access-key-id: ${{ secrets.AGS_AWS_ACCESS_KEY_ID }}
-          aws-secret-access-key: ${{ secrets.AGS_AWS_SECRET_ACCESS_KEY }}
-          aws-region: us-east-1
-      - name: "Upload artifacts to Amazon S3 bucket"
-        if: ${{ always() }}
-        run: |
-          bash amps/ags/ci/scripts/getLogs.sh
-          aws s3 cp --acl private alfresco.log s3://ags-travis-artifacts/community/${{ github.run_number }}/AGS-Community-Rest-API-Tests/${{ matrix.name }}/alfresco.log
-          aws s3 cp --acl private solr.log s3://ags-travis-artifacts/community/${{ github.run_number }}/AGS-Community-Rest-API-Tests/${{ matrix.name }}/solr.log
-          aws s3 cp --acl private ./amps/ags/rm-automation/rm-automation-community-rest-api/target/reports/rm-automation-community-rest-api.log s3://ags-travis-artifacts/community/${{ github.run_number }}/AGS-Community-Rest-API-Tests/${{ matrix.name }}/rm-automation-community-rest-api.log
       - name: "Clean Maven cache"
         run: bash ./scripts/ci/cleanup_cache.sh
 

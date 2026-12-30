@@ -202,9 +202,9 @@ public class LegacyFilterRepoEventIT extends AbstractContextAwareRepoEvent
     {
         // events are sent in order: once the later marker event is received with the selector, the filtered event would have been received too
         final NodeRef marker = createNode(ContentModel.TYPE_CONTENT);
-        await().atMost(10, SECONDS).until(() -> EVENT_CONTAINER.getEvents().stream().anyMatch(isNode(marker)));
+        await().atMost(10, SECONDS).until(() -> getRepoEventsContainer().getEvents().stream().anyMatch(isNode(marker)));
 
-        assertTrue(EVENT_CONTAINER.getEvents().stream().noneMatch(filteredEvent));
+        assertTrue(getRepoEventsContainer().getEvents().stream().noneMatch(filteredEvent));
     }
 
     private ReceivedMessage awaitMessage(EventType eventType, Predicate<RepoEvent<?>> isExpectedEvent)

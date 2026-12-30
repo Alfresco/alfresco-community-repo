@@ -2,7 +2,7 @@
  * #%L
  * Alfresco Repository
  * %%
- * Copyright (C) 2005 - 2018 Alfresco Software Limited
+ * Copyright (C) 2026 Alfresco Software Limited
  * %%
  * This file is part of the Alfresco software.
  * If the software was purchased under a paid Alfresco license, the terms of
@@ -23,22 +23,37 @@
  * along with Alfresco. If not, see <http://www.gnu.org/licenses/>.
  * #L%
  */
-package org.alfresco.messaging.camel;
+package org.alfresco.messaging;
+
+import org.springframework.jms.core.JmsOperations;
+
+import org.alfresco.error.AlfrescoRuntimeException;
 
 /**
- * Consumer which just saves the last message received
+ * Sends {@link EventMessage}s to the broker, one attempt per message.
  */
-public class MockConsumer
+public class EventMessageSender
 {
-    private Object lastMessage;
+    private final JmsOperations jmsOperations;
 
-    public Object getLastMessage()
+    public EventMessageSender(JmsOperations jmsOperations)
     {
-        return lastMessage;
+        this.jmsOperations = jmsOperations;
     }
 
-    public void onReceive(Object body)
+    /**
+     * @throws AlfrescoRuntimeException
+     *             if the message was not sent; the cause is the failure
+     */
+    public void send(EventMessage message)
     {
-        lastMessage = body;
+        try
+        {
+            jmsOperations.send(message.destination(), session -> EventMessageConverter.toTextMessage(message, session));
+        }
+        catch (RuntimeException e)
+        {
+            throw new AlfrescoRuntimeException("Could not send a message to " + message.destination(), e);
+        }
     }
 }

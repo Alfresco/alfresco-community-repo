@@ -1,0 +1,110 @@
+---
+name: 'Bump Alfresco component versions on {{ requiredEnv "UPDATECLI_TARGET_BRANCH" }}'
+
+{{- $tier := index .matrix (requiredEnv "UPDATECLI_MATRIX_KEY") }}
+{{- $tengineAio := index $tier "tengine-aio" }}
+{{- $trouter := $tier.trouter }}
+# Search Services is not in the ACS 26 tier but release/26.N still carries SOLR6_TAG.
+{{- $search := or $tier.search (index .matrix "25.N").search }}
+
+scms:
+  default:
+    kind: github
+    spec:
+      owner: "Alfresco"
+      repository: "alfresco-community-repo"
+      token: '{{ requiredEnv "GITHUB_TOKEN" }}'
+      username: '{{ requiredEnv "GITHUB_ACTOR" }}'
+      branch: '{{ requiredEnv "UPDATECLI_TARGET_BRANCH" }}'
+      commitusingapi: true
+
+sources:
+  transform-core:
+    name: Alfresco Transform Core version
+    kind: maven
+    spec:
+      repository: 'https://artifacts.hyland.dev/public/alfresco-public/maven'
+      groupid: org.alfresco
+      artifactid: alfresco-transform-model
+      versionfilter:
+        kind: '{{ $tengineAio.versionFilterKind }}'
+        pattern: '{{ $tengineAio.version }}'
+        regex: '{{ $tengineAio.regex }}'
+
+  transform-service:
+    name: Alfresco Transform Service version
+    kind: maven
+    spec:
+      repository: 'https://{{ requiredEnv "CLOUDSMITH_USERNAME" }}:{{ requiredEnv "CLOUDSMITH_API_KEY" }}@artifacts.hyland.dev/basic/alfresco-internal/maven'
+      groupid: org.alfresco
+      artifactid: alfresco-transform-service
+      versionfilter:
+        kind: '{{ $trouter.versionFilterKind }}'
+        pattern: '{{ $trouter.version }}'
+        regex: '{{ $trouter.regex }}'
+
+  search:
+    name: Alfresco Search Services image tag
+    kind: dockerimage
+    spec:
+      image: docker.io/alfresco/alfresco-search-services
+      versionfilter:
+        kind: '{{ $search.versionFilterKind }}'
+        pattern: '{{ $search.version }}'
+        regex: '{{ $search.regex }}'
+
+targets:
+  transform-core-pom:
+    name: "Update dependency.alfresco-transform-core.version in pom.xml"
+    kind: file
+    sourceid: transform-core
+    scmid: default
+    spec:
+      file: pom.xml
+      matchpattern: '(?m)^(\s*<dependency\.alfresco-transform-core\.version>)[^<]*(</dependency\.alfresco-transform-core\.version>)$'
+      replacepattern: '${1}{{ source "transform-core" }}${2}'
+
+  transform-service-pom:
+    name: "Update dependency.alfresco-transform-service.version in pom.xml"
+    kind: file
+    sourceid: transform-service
+    scmid: default
+    spec:
+      file: pom.xml
+      matchpattern: '(?m)^(\s*<dependency\.alfresco-transform-service\.version>)[^<]*(</dependency\.alfresco-transform-service\.version>)$'
+      replacepattern: '${1}{{ source "transform-service" }}${2}'
+
+  solr6-tas:
+    name: "Update SOLR6_TAG in packaging/tests/environment/.env"
+    kind: file
+    sourceid: search
+    scmid: default
+    spec:
+      file: packaging/tests/environment/.env
+      matchpattern: '(?m)^SOLR6_TAG=.*$'
+      replacepattern: 'SOLR6_TAG={{ source "search" }}'
+
+  solr6-rm:
+    name: "Update SOLR6_TAG in amps/ags/rm-community/rm-community-repo/.env"
+    kind: file
+    sourceid: search
+    scmid: default
+    spec:
+      file: amps/ags/rm-community/rm-community-repo/.env
+      matchpattern: '(?m)^SOLR6_TAG=.*$'
+      replacepattern: 'SOLR6_TAG={{ source "search" }}'
+
+actions:
+  default:
+    kind: github/pullrequest
+    scmid: default
+    title: 'Bump Alfresco component versions on {{ requiredEnv "UPDATECLI_TARGET_BRANCH" }}'
+    spec:
+      labels:
+        - dependencies
+      draft: false
+      merge:
+        strategy: auto
+      mergemethod: squash
+      reviewers:
+        - "Alfresco/alfresco-dependency-maintainers"

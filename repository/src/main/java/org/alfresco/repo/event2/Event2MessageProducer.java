@@ -2,7 +2,7 @@
  * #%L
  * Alfresco Repository
  * %%
- * Copyright (C) 2005 - 2020 Alfresco Software Limited
+ * Copyright (C) 2005 - 2026 Alfresco Software Limited
  * %%
  * This file is part of the Alfresco software.
  * If the software was purchased under a paid Alfresco license, the terms of
@@ -25,44 +25,38 @@
  */
 package org.alfresco.repo.event2;
 
-import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
+import jakarta.jms.Destination;
 
-import org.apache.camel.ExchangePattern;
-import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
-import org.springframework.beans.factory.InitializingBean;
 
-import org.alfresco.error.AlfrescoRuntimeException;
-import org.alfresco.repo.rawevents.AbstractEventProducer;
-import org.alfresco.util.PropertyCheck;
+import org.alfresco.messaging.EventMessage;
+import org.alfresco.messaging.EventMessageFactory;
+import org.alfresco.messaging.EventMessageSender;
 
 /**
- * An Apache Camel implementation of a message producer for repo event2.
- *
- * @author Jamal Kaabi-Mofrad
+ * Sends repo event2 events to the configured destination.
  */
-public class Event2MessageProducer extends AbstractEventProducer implements InitializingBean
+public class Event2MessageProducer
 {
     private static final Log LOGGER = LogFactory.getLog(Event2MessageProducer.class);
 
-    @Override
-    public void afterPropertiesSet() throws Exception
-    {
-        PropertyCheck.mandatory(this, "producer", this.producer);
-        PropertyCheck.mandatory(this, "endpoint", this.endpoint);
-        PropertyCheck.mandatory(this, "objectMapper", this.objectMapper);
+    private final EventMessageFactory messageFactory;
+    private final EventMessageSender sender;
+    private final Destination destination;
 
-        if (StringUtils.isEmpty(this.endpoint))
-        {
-            throw new IllegalArgumentException("Property 'endpoint' cannot be an empty string.");
-        }
+    public Event2MessageProducer(EventMessageFactory messageFactory, EventMessageSender sender, Destination destination)
+    {
+        this.messageFactory = Objects.requireNonNull(messageFactory, "messageFactory");
+        this.sender = Objects.requireNonNull(sender, "sender");
+        this.destination = Objects.requireNonNull(destination, "destination");
     }
 
     public void send(Object event)
     {
-        send(this.endpoint, null, event, null);
+        sendWithHeaders(event, Map.of());
     }
 
     /**
@@ -73,7 +67,7 @@ public class Event2MessageProducer extends AbstractEventProducer implements Init
      */
     public void send(Event2Message message)
     {
-        send(this.endpoint, null, message.getEvent(), new HashMap<>(message.getHeaders()));
+        sendWithHeaders(message.getEvent(), message.getHeaders());
     }
 
     /**
@@ -86,33 +80,16 @@ public class Event2MessageProducer extends AbstractEventProducer implements Init
      */
     public void sendJson(String eventJson, Map<String, Object> headers)
     {
-        send(this.endpoint, null, eventJson, headers == null ? null : new HashMap<>(headers));
+        sendWithHeaders(eventJson, headers);
     }
 
-    @Override
-    public void send(String endpointUri, ExchangePattern exchangePattern, Object event, Map<String, Object> headers)
+    private void sendWithHeaders(Object event, Map<String, Object> headers)
     {
-        try
+        EventMessage eventMessage = messageFactory.create(destination, event, headers);
+        if (LOGGER.isDebugEnabled())
         {
-            if (!(event instanceof String))
-            {
-                event = this.objectMapper.writeValueAsString(event);
-            }
-            if (exchangePattern == null)
-            {
-                exchangePattern = ExchangePattern.InOnly;
-            }
-
-            final Map<String, Object> messageHeaders = this.addHeaders(headers);
-            if (LOGGER.isDebugEnabled())
-            {
-                LOGGER.debug("Sending event2 message to " + endpointUri + " with headers " + messageHeaders);
-            }
-            this.producer.sendBodyAndHeaders(endpointUri, exchangePattern, event, messageHeaders);
+            LOGGER.debug("Sending event2 message to " + destination + " with headers " + eventMessage.headers());
         }
-        catch (Exception e)
-        {
-            throw new AlfrescoRuntimeException(ERROR_SENDING, e);
-        }
+        sender.send(eventMessage);
     }
 }

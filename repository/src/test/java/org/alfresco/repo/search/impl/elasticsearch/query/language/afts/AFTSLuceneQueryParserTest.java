@@ -38,6 +38,7 @@ import org.junit.Test;
 
 import org.alfresco.model.ContentModel;
 import org.alfresco.repo.search.impl.elasticsearch.contentmodelsync.config.ElasticsearchExactTermSearchConfig;
+import org.alfresco.repo.search.impl.elasticsearch.query.fingerprint.UnsupportedFingerprintQueryFactory;
 import org.alfresco.repo.search.impl.elasticsearch.query.language.lucene.LuceneQueryParser;
 import org.alfresco.repo.search.impl.elasticsearch.util.MockNamespaceService;
 import org.alfresco.service.cmr.dictionary.DataTypeDefinition;
@@ -74,7 +75,7 @@ public class AFTSLuceneQueryParserTest
             return property;
         });
         parser = new AFTSLuceneQueryParser(resolver, dictionaryService, mock(SiteService.class), new SearchParameters(),
-                mock(ElasticsearchExactTermSearchConfig.class));
+                mock(ElasticsearchExactTermSearchConfig.class), new UnsupportedFingerprintQueryFactory());
     }
 
     private static DataTypeDefinition dataType(QName name)
@@ -125,7 +126,7 @@ public class AFTSLuceneQueryParserTest
     @Test
     public void shouldLeaveLuceneLanguageUnchanged() throws ParseException
     {
-        var luceneParser = new LuceneQueryParser(resolver, dictionaryService, mock(SiteService.class), new SearchParameters());
+        var luceneParser = new LuceneQueryParser(resolver, dictionaryService, mock(SiteService.class), new SearchParameters(), new UnsupportedFingerprintQueryFactory());
 
         assertEquals("cm%3Acreated:2025-Aug", luceneParser.getFieldQuery(CM_CREATED, "2025-Aug", false).toString());
         assertEquals("cm%3Acreated:2025", luceneParser.parse("@cm\\:created:2025").toString());

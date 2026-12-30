@@ -53,6 +53,7 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.stubbing.Answer;
 
 import org.alfresco.elasticsearch.shared.translator.AlfrescoQualifiedNameTranslator;
+import org.alfresco.repo.search.impl.elasticsearch.query.fingerprint.UnsupportedFingerprintQueryFactory;
 import org.alfresco.repo.search.impl.elasticsearch.util.MockNamespaceService;
 import org.alfresco.service.cmr.dictionary.AspectDefinition;
 import org.alfresco.service.cmr.dictionary.ClassDefinition;
@@ -426,7 +427,7 @@ public abstract class BaseQueryTest
     {
         public LuceneQueryParserUnderTest()
         {
-            super(resolver, dictionaryService, siteService1, parameters);
+            super(resolver, dictionaryService, siteService1, parameters, new UnsupportedFingerprintQueryFactory());
         }
     }
 }

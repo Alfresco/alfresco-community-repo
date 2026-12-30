@@ -37,6 +37,7 @@ import org.apache.lucene.queryparser.classic.ParseException;
 import org.apache.lucene.search.Sort;
 
 import org.alfresco.repo.search.impl.elasticsearch.contentmodelsync.config.ElasticsearchExactTermSearchConfig;
+import org.alfresco.repo.search.impl.elasticsearch.query.fingerprint.FingerprintQueryFactory;
 import org.alfresco.repo.search.impl.elasticsearch.query.language.EsTypeResolver;
 import org.alfresco.repo.search.impl.elasticsearch.query.language.LanguageQueryBuilder;
 import org.alfresco.repo.search.impl.parsers.AlfrescoFunctionEvaluationContext;
@@ -65,18 +66,21 @@ public class AFTSQueryBuilder implements LanguageQueryBuilder
     private final ElasticsearchExactTermSearchConfig exactTermSearchConfig;
     private final SiteService siteService;
     private final EsTypeResolver esTypeResolver;
+    private final FingerprintQueryFactory fingerprintQueryFactory;
 
     public AFTSQueryBuilder(NamespacePrefixResolver namespace,
             DictionaryService dictionaryService,
             ElasticsearchExactTermSearchConfig exactTermSearchConfig,
             SiteService siteService,
-            EsTypeResolver esTypeResolver)
+            EsTypeResolver esTypeResolver,
+            FingerprintQueryFactory fingerprintQueryFactory)
     {
         this.namespace = namespace;
         this.dictionaryService = dictionaryService;
         this.exactTermSearchConfig = exactTermSearchConfig;
         this.siteService = siteService;
         this.esTypeResolver = esTypeResolver;
+        this.fingerprintQueryFactory = fingerprintQueryFactory;
     }
 
     /**
@@ -97,7 +101,7 @@ public class AFTSQueryBuilder implements LanguageQueryBuilder
 
         Query alfrescoQuery = constructQuery(searchParameters, functionContext);
         QueryBuilderContext<org.opensearch.client.opensearch._types.query_dsl.Query, Sort, ParseException> elasticContext = new AFTSQueryBuilderContext(searchParameters,
-                namespace, dictionaryService, exactTermSearchConfig, siteService, esTypeResolver);
+                namespace, dictionaryService, exactTermSearchConfig, siteService, esTypeResolver, fingerprintQueryFactory);
 
         // Create the Elasticsearch query alfrescoQuery.
         return createQueryBuilder(functionContext, alfrescoQuery, elasticContext);

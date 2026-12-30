@@ -25,9 +25,12 @@
  */
 package org.alfresco.repo.search.impl.elasticsearch.query;
 
+import static jakarta.servlet.http.HttpServletResponse.SC_BAD_REQUEST;
+
 import static com.ibm.icu.impl.Assert.fail;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertSame;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.eq;
@@ -53,6 +56,7 @@ import org.opensearch.client.opensearch._types.ErrorCause;
 import org.opensearch.client.opensearch._types.OpenSearchException;
 import org.opensearch.client.opensearch._types.query_dsl.Query;
 
+import org.alfresco.repo.search.QueryParserException;
 import org.alfresco.repo.search.impl.elasticsearch.permission.ElasticsearchPermissionQueryFactory;
 import org.alfresco.repo.search.impl.elasticsearch.query.filter.ElasticsearchFilterBuilder;
 import org.alfresco.repo.search.impl.elasticsearch.query.language.LanguageQueryBuilder;
@@ -123,6 +127,22 @@ public class ElasticsearchQueryExecutorTest
         catch (UnsupportedOperationException e)
         {
             assertEquals("not supported", e.getMessage());
+        }
+    }
+
+    @Test
+    public void executeQuery_queryParserException_isRethrown() throws ParseException
+    {
+        QueryParserException invalidQuery = new QueryParserException("invalid query", SC_BAD_REQUEST);
+        given(languageQueryBuilder.getQuery(searchParameters)).willThrow(invalidQuery);
+        try
+        {
+            elasticsearchQueryExecutor.executeQuery(searchParameters);
+            fail("Expected QueryParserException");
+        }
+        catch (RuntimeException e)
+        {
+            assertSame(invalidQuery, e);
         }
     }
 

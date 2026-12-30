@@ -55,6 +55,7 @@ import org.alfresco.repo.search.adaptor.QueryParserExpressionAdaptor;
 import org.alfresco.repo.search.impl.elasticsearch.contentmodelsync.config.ElasticsearchExactTermSearchConfig;
 import org.alfresco.repo.search.impl.elasticsearch.model.FieldName;
 import org.alfresco.repo.search.impl.elasticsearch.query.StoreRefStripper;
+import org.alfresco.repo.search.impl.elasticsearch.query.fingerprint.FingerprintQueryFactory;
 import org.alfresco.repo.search.impl.elasticsearch.query.language.EsTypeResolver;
 import org.alfresco.repo.search.impl.elasticsearch.query.language.FieldQueryTransformer;
 import org.alfresco.repo.search.impl.elasticsearch.query.language.lucene.LuceneQueryParser;
@@ -69,7 +70,7 @@ import org.alfresco.service.namespace.NamespacePrefixResolver;
 /**
  * Query Parser Adaptor for Elasticsearch QueryBuilder object is updated by this class in order to include the search conditions expressed in the SearchParameters object.
  */
-@SuppressWarnings("PMD.FieldNamingConventions")
+@SuppressWarnings({"PMD.CouplingBetweenObjects", "PMD.FieldNamingConventions"})
 public class AFTSQueryParserAdaptor implements QueryParserAdaptor<org.opensearch.client.opensearch._types.query_dsl.Query, Sort, ParseException>
 {
     public static final String RANGE_MIN = "MIN";
@@ -95,13 +96,14 @@ public class AFTSQueryParserAdaptor implements QueryParserAdaptor<org.opensearch
             DictionaryService dictionaryService,
             SiteService siteService,
             ElasticsearchExactTermSearchConfig exactTermSearchConfig,
-            EsTypeResolver esTypeResolver)
+            EsTypeResolver esTypeResolver,
+            FingerprintQueryFactory fingerprintQueryFactory)
     {
         this.searchParameters = searchParameters;
         this.namespaceResolver = namespacePrefixResolver;
         this.dictionaryService = dictionaryService;
         this.esTypeResolver = esTypeResolver;
-        this.lucene = new AFTSLuceneQueryParser(namespacePrefixResolver, dictionaryService, siteService, searchParameters, exactTermSearchConfig);
+        this.lucene = new AFTSLuceneQueryParser(namespacePrefixResolver, dictionaryService, siteService, searchParameters, exactTermSearchConfig, fingerprintQueryFactory);
         this.storeRefStripper = new StoreRefStripper(namespacePrefixResolver, dictionaryService,
                 searchParameters.getNamespace());
     }

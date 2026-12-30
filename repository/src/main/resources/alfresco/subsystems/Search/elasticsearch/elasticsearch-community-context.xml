@@ -269,12 +269,15 @@
         <constructor-arg name="elasticsearchHttpClientFactory" ref="elasticsearchHttpClientFactory" />
     </bean>
 
+    <bean id="fingerprintQueryFactory" class="org.alfresco.repo.search.impl.elasticsearch.query.fingerprint.UnsupportedFingerprintQueryFactory"/>
+
     <bean id="aFTSQueryBuilder" class="org.alfresco.repo.search.impl.elasticsearch.query.language.afts.AFTSQueryBuilder">
         <constructor-arg name="namespace" ref="namespaceDAO"/>
         <constructor-arg name="dictionaryService" ref="DictionaryService"/>
         <constructor-arg name="exactTermSearchConfig" ref="search.elasticsearchExactTermSearchConfig"/>
         <constructor-arg name="siteService" ref="siteService" />
         <constructor-arg name="esTypeResolver" ref="esTypeResolver" />
+        <constructor-arg name="fingerprintQueryFactory" ref="fingerprintQueryFactory" />
     </bean>
 
     <bean name="userVisibleSitesCache" factory-bean="cacheFactory" factory-method="createCache">
@@ -326,6 +329,7 @@
         <constructor-arg name="namespaceResolver" ref="namespaceDAO"/>
         <constructor-arg name="dictionaryService" ref="DictionaryService"/>
         <constructor-arg name="siteService" ref="siteService" />
+        <constructor-arg name="fingerprintQueryFactory" ref="fingerprintQueryFactory" />
     </bean>
 
     <bean id="cmisQueryParserFactory" class="org.alfresco.repo.search.impl.elasticsearch.query.language.cmis.CMISQueryParserFactory" />

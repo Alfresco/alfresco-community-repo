@@ -48,7 +48,6 @@ import static org.alfresco.repo.search.adaptor.QueryConstants.FIELD_DENIED;
 import static org.alfresco.repo.search.adaptor.QueryConstants.FIELD_DENYSET;
 import static org.alfresco.repo.search.adaptor.QueryConstants.FIELD_EXACTASPECT;
 import static org.alfresco.repo.search.adaptor.QueryConstants.FIELD_EXISTS;
-import static org.alfresco.repo.search.adaptor.QueryConstants.FIELD_FINGERPRINT;
 import static org.alfresco.repo.search.adaptor.QueryConstants.FIELD_FTSSTATUS;
 import static org.alfresco.repo.search.adaptor.QueryConstants.FIELD_ID;
 import static org.alfresco.repo.search.adaptor.QueryConstants.FIELD_INACLTXID;
@@ -799,8 +798,7 @@ public class TermOrPhraseQueryTest extends BaseQueryTest
                 FIELD_READERSET,
                 FIELD_AUTHORITYSET,
                 FIELD_DENYSET,
-                FIELD_FTSSTATUS,
-                FIELD_FINGERPRINT);
+                FIELD_FTSSTATUS);
     }
 
     @Override

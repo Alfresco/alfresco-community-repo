@@ -32,6 +32,7 @@ import java.util.Optional;
 import org.apache.lucene.search.Query;
 
 import org.alfresco.repo.search.impl.elasticsearch.contentmodelsync.config.ElasticsearchExactTermSearchConfig;
+import org.alfresco.repo.search.impl.elasticsearch.query.fingerprint.FingerprintQueryFactory;
 import org.alfresco.repo.search.impl.elasticsearch.query.language.lucene.LuceneQueryParser;
 import org.alfresco.service.cmr.dictionary.DataTypeDefinition;
 import org.alfresco.service.cmr.dictionary.DictionaryService;
@@ -48,9 +49,9 @@ class AFTSLuceneQueryParser extends LuceneQueryParser
     private final SearchParameters searchParameters;
 
     AFTSLuceneQueryParser(NamespacePrefixResolver namespaceResolver, DictionaryService dictionaryService, SiteService siteService,
-            SearchParameters searchParameters, ElasticsearchExactTermSearchConfig exactTermSearchConfig)
+            SearchParameters searchParameters, ElasticsearchExactTermSearchConfig exactTermSearchConfig, FingerprintQueryFactory fingerprintQueryFactory)
     {
-        super(namespaceResolver, dictionaryService, siteService, searchParameters, exactTermSearchConfig);
+        super(namespaceResolver, dictionaryService, siteService, searchParameters, exactTermSearchConfig, fingerprintQueryFactory);
         this.namespaceResolver = namespaceResolver;
         this.dictionaryService = dictionaryService;
         this.searchParameters = searchParameters;

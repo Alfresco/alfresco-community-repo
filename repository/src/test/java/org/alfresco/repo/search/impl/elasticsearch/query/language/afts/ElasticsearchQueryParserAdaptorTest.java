@@ -64,6 +64,7 @@ import org.alfresco.model.ContentModel;
 import org.alfresco.repo.search.adaptor.AnalysisMode;
 import org.alfresco.repo.search.adaptor.LuceneFunction;
 import org.alfresco.repo.search.impl.elasticsearch.contentmodelsync.config.ElasticsearchExactTermSearchConfig;
+import org.alfresco.repo.search.impl.elasticsearch.query.fingerprint.UnsupportedFingerprintQueryFactory;
 import org.alfresco.repo.search.impl.elasticsearch.query.language.EsTypeResolver;
 import org.alfresco.repo.search.impl.elasticsearch.query.language.cmis.AFTSForCMISQueryParserAdaptor;
 import org.alfresco.repo.search.impl.elasticsearch.query.language.lucene.QueryConverter;
@@ -112,7 +113,7 @@ public class ElasticsearchQueryParserAdaptorTest
 
         SearchParameters searchParameter = new SearchParameters();
         aftsQueryParserAdaptor = new AFTSQueryParserAdaptor(searchParameter, resolver, dictionaryService, siteService, exactTermSearchConfig,
-                esTypeResolver);
+                esTypeResolver, new UnsupportedFingerprintQueryFactory());
         cmisQueryParserAdaptor = new AFTSForCMISQueryParserAdaptor(searchParameter, resolver, dictionaryService, siteService, exactTermSearchConfig,
                 esTypeResolver);
     }

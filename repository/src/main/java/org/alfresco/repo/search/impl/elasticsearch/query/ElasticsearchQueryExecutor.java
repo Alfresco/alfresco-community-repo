@@ -33,6 +33,7 @@ import org.opensearch.client.opensearch._types.query_dsl.Query;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import org.alfresco.repo.search.QueryParserException;
 import org.alfresco.repo.search.impl.elasticsearch.permission.ElasticsearchPermissionQueryFactory;
 import org.alfresco.repo.search.impl.elasticsearch.query.filter.ElasticsearchFilterBuilder;
 import org.alfresco.repo.search.impl.elasticsearch.query.language.LanguageQueryBuilder;
@@ -92,8 +93,9 @@ public class ElasticsearchQueryExecutor extends AbstractLuceneQueryLanguage
 
             return strategySelector.executeSearch(searchParameters, queryWithPermissions);
         }
-        catch (UnsupportedOperationException exception)
+        catch (UnsupportedOperationException | QueryParserException exception)
         {
+            // Unwrapped: the REST API picks the HTTP status from their own type and status code.
             throw exception;
         }
         catch (OpenSearchException exception)

@@ -30,8 +30,8 @@ import java.nio.charset.UnsupportedCharsetException;
 
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
-import org.apache.tika.parser.txt.CharsetDetector;
-import org.apache.tika.parser.txt.CharsetMatch;
+import org.apache.tika.detect.icu4j.CharsetDetector;
+import org.apache.tika.detect.icu4j.CharsetMatch;
 
 /**
  * Uses Apache Tika as a fallback encoding detector

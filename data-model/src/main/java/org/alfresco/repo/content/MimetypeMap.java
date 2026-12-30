@@ -2,7 +2,7 @@
  * #%L
  * Alfresco Data model classes
  * %%
- * Copyright (C) 2005 - 2021 Alfresco Software Limited
+ * Copyright (C) 2005 - 2026 Alfresco Software Limited
  * %%
  * This file is part of the Alfresco software. 
  * If the software was purchased under a paid Alfresco license, the terms of 
@@ -25,7 +25,6 @@
  */
 package org.alfresco.repo.content;
 
-import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
@@ -34,7 +33,9 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Properties;
 import java.util.Set;
 import java.util.SortedSet;
 import java.util.TreeMap;
@@ -43,19 +44,22 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
-import org.apache.tika.config.TikaConfig;
 import org.apache.tika.detect.DefaultDetector;
 import org.apache.tika.detect.Detector;
 import org.apache.tika.io.TikaInputStream;
 import org.apache.tika.metadata.Metadata;
 import org.apache.tika.metadata.TikaCoreProperties;
 import org.apache.tika.mime.MediaType;
+import org.apache.tika.mime.MediaTypeRegistry;
+import org.apache.tika.mime.MimeTypes;
+import org.apache.tika.parser.ParseContext;
 import org.quartz.CronExpression;
 import org.springframework.extensions.config.Config;
 import org.springframework.extensions.config.ConfigElement;
 import org.springframework.extensions.config.ConfigLookupContext;
 import org.springframework.extensions.config.ConfigService;
 import org.springframework.extensions.config.element.GenericConfigElement;
+import org.springframework.util.StringUtils;
 
 import org.alfresco.repo.content.encoding.ContentCharsetFinder;
 import org.alfresco.service.cmr.repository.ContentReader;
@@ -348,11 +352,13 @@ public class MimetypeMap implements MimetypeService
 
     private static final Log logger = LogFactory.getLog(MimetypeMap.class);
 
+    private Map<MediaType, MediaType> detectionMappings = Collections.emptyMap();
+
     private ConfigService configService;
 
     private ContentCharsetFinder contentCharsetFinder;
 
-    private TikaConfig tikaConfig;
+    private MediaTypeRegistry mediaTypeRegistry;
 
     private Detector detector;
 
@@ -525,17 +531,6 @@ public class MimetypeMap implements MimetypeService
         this.contentCharsetFinder = contentCharsetFinder;
     }
 
-    /**
-     * Injects the TikaConfig to use
-     * 
-     * @param tikaConfig
-     *            The Tika Config to use
-     */
-    public void setTikaConfig(TikaConfig tikaConfig)
-    {
-        this.tikaConfig = tikaConfig;
-    }
-
     public void setJsonObjectMapper(ObjectMapper jsonObjectMapper)
     {
         this.jsonObjectMapper = jsonObjectMapper;
@@ -559,6 +554,43 @@ public class MimetypeMap implements MimetypeService
     public void setShutdownIndicator(ShutdownIndicator shutdownIndicator)
     {
         configScheduler.setShutdownIndicator(shutdownIndicator);
+    }
+
+    /**
+     * Maps detected mimetypes to Alfresco mimetypes, as a comma separated list of from=to pairs. An empty or blank value turns it off.
+     */
+    public void setDetectionMappings(String detectionMappings)
+    {
+        this.detectionMappings = StringUtils.hasText(detectionMappings)
+                ? parseDetectionMappings(detectionMappings)
+                : Collections.emptyMap();
+    }
+
+    private static Map<MediaType, MediaType> parseDetectionMappings(String detectionMappings)
+    {
+        Properties pairs = StringUtils.splitArrayElementsIntoProperties(
+                StringUtils.tokenizeToStringArray(detectionMappings.toLowerCase(Locale.ROOT), ","), "=");
+        if (pairs == null)
+        {
+            return Map.of();
+        }
+        Map<MediaType, MediaType> mappings = new HashMap<>();
+        pairs.forEach((from, to) -> addDetectionMapping(mappings, (String) from, (String) to));
+        return Map.copyOf(mappings);
+    }
+
+    private static void addDetectionMapping(Map<MediaType, MediaType> mappings, String from, String to)
+    {
+        MediaType fromType = MediaType.parse(from);
+        MediaType toType = MediaType.parse(to);
+        if (fromType != null && toType != null)
+        {
+            mappings.put(fromType.getBaseType(), toType.getBaseType());
+        }
+        else
+        {
+            logger.warn("Ignoring the invalid mimetype detection mapping: " + from + "=" + to);
+        }
     }
 
     /**
@@ -635,15 +667,11 @@ public class MimetypeMap implements MimetypeService
             };
         }
 
-        // TikaConfig should be given, but work around it if not
-        if (tikaConfig == null)
-        {
-            logger.warn("TikaConfig spring parameter not supplied, using default config");
-            setTikaConfig(TikaConfig.getDefaultConfig());
-        }
         // Create our Tika mimetype detector up-front
         // We can then be sure we only have the one, so it's quick (ALF-10813)
-        detector = new DefaultDetector(tikaConfig.getMimeRepository());
+        MimeTypes mimeTypes = MimeTypes.getDefaultMimeTypes();
+        mediaTypeRegistry = mimeTypes.getMediaTypeRegistry();
+        detector = new DefaultDetector(mimeTypes);
 
         // Work out the mappings - only runs once and straight away if cronExpression is null
         configScheduler.run(true, logger, cronExpression, initialAndOnErrorCronExpression);
@@ -888,9 +916,9 @@ public class MimetypeMap implements MimetypeService
                     {
                         inp = TikaInputStream.get(((FileContentReader) reader).getFile());
                     }
-                    catch (FileNotFoundException e)
+                    catch (IOException e)
                     {
-                        logger.warn("No backing file found for ContentReader " + e);
+                        logger.warn("Unable to open backing file for ContentReader " + e);
                         return null;
                     }
                 }
@@ -941,7 +969,7 @@ public class MimetypeMap implements MimetypeService
             metadata.add(TikaCoreProperties.RESOURCE_NAME_KEY, filename);
         }
 
-        InputStream inp = null;
+        TikaInputStream inp = null;
         if (input != null)
         {
             inp = TikaInputStream.get(input);
@@ -950,8 +978,9 @@ public class MimetypeMap implements MimetypeService
         MediaType type;
         try
         {
-            type = detector.detect(inp, metadata);
+            type = detector.detect(inp, metadata, new ParseContext());
             type = typeBasedOnDetectedTypeAndExtension(type, filename);
+            type = detectionMappings.getOrDefault(type.getBaseType(), type);
             logger.debug(input + " detected by Tika as being " + type.toString());
         }
         catch (Exception e)
@@ -1027,15 +1056,15 @@ public class MimetypeMap implements MimetypeService
 
         // Is it close?
         MediaType claimed = MediaType.parse(reader.getMimetype());
-        if (tikaConfig.getMediaTypeRegistry().isSpecializationOf(claimed, type)
-                || tikaConfig.getMediaTypeRegistry().isSpecializationOf(type, claimed))
+        if (mediaTypeRegistry.isSpecializationOf(claimed, type)
+                || mediaTypeRegistry.isSpecializationOf(type, claimed))
         {
             // Probably close enough
             return null;
         }
 
         // Check through known aliases of the type
-        SortedSet<MediaType> aliases = tikaConfig.getMediaTypeRegistry().getAliases(type);
+        SortedSet<MediaType> aliases = mediaTypeRegistry.getAliases(type);
         for (MediaType alias : aliases)
         {
             String aliasType = alias.toString();
@@ -1133,7 +1162,7 @@ public class MimetypeMap implements MimetypeService
         }
 
         // Check the aliases
-        SortedSet<MediaType> aliases = tikaConfig.getMediaTypeRegistry().getAliases(type);
+        SortedSet<MediaType> aliases = mediaTypeRegistry.getAliases(type);
         for (MediaType alias : aliases)
         {
             String aliasType = alias.toString();

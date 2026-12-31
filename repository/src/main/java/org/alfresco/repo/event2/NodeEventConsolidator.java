@@ -197,6 +197,8 @@ public class NodeEventConsolidator extends EventConsolidator<NodeRef, NodeResour
     {
         eventTypes.add(EventType.NODE_DELETED);
         createBuilderIfAbsent(nodeRef);
+        // the node still exists here; the delete event is built later from these values, so take the latest aspects
+        this.allAspectNames = helper.getAllAspectNames(nodeRef);
     }
 
     @Override

@@ -75,6 +75,22 @@ public class EventConsolidatorUnitTest
     }
 
     @Test
+    public void shouldReadTheLatestAspectNamesBeforeTheNodeIsDeleted()
+    {
+        final NodeRef nodeRef = new NodeRef("workspace://SpacesStore/node");
+        given(nodeResourceHelper.createNodeResourceBuilder(nodeRef)).willReturn(NodeResource.builder());
+        given(nodeResourceHelper.getAllAspectNames(nodeRef)).willReturn(Set.of("cm:auditable"), Set.of("cm:auditable", "cm:titled"));
+
+        eventConsolidator.createBuilderIfAbsent(nodeRef);
+        eventConsolidator.onAddAspect(nodeRef, ContentModel.ASPECT_TITLED);
+        assertEquals(Set.of("cm:auditable"), eventConsolidator.getAllAspectNames());
+
+        // the delete event is not built from the latest node info, so the aspects must be read before the node is deleted
+        eventConsolidator.beforeDeleteNode(nodeRef);
+        assertEquals(Set.of("cm:auditable", "cm:titled"), eventConsolidator.getAllAspectNames());
+    }
+
+    @Test
     public void testGetMappedAspectsBeforeRemovedAndAddedEmpty()
     {
         Set<String> currentAspects = new HashSet<>();

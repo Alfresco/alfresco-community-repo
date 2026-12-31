@@ -40,6 +40,7 @@ public class ReplaceSensitivePropertyWithTextMapper implements PropertyMapper
 {
     private static final Set<QName> DEFAULT_SENSITIVE_PROPERTIES = Set.of(
             ContentModel.PROP_PASSWORD,
+            ContentModel.PROP_PASSWORD_SHA256,
             ContentModel.PROP_SALT,
             ContentModel.PROP_PASSWORD_HASH,
             TransferModel.PROP_PASSWORD);

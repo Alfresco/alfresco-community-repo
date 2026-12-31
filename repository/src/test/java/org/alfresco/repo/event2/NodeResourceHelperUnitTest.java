@@ -37,6 +37,7 @@ import static org.mockito.Mockito.mock;
 
 import static org.alfresco.repo.event2.NodeResourceHelper.getLocalizedPropertiesBefore;
 
+import java.io.Serializable;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -50,6 +51,7 @@ import org.mockito.MockitoAnnotations;
 import org.mockito.junit.MockitoJUnitRunner;
 
 import org.alfresco.model.ContentModel;
+import org.alfresco.repo.event2.mapper.ReplaceSensitivePropertyWithTextMapper;
 import org.alfresco.service.cmr.dictionary.DictionaryService;
 import org.alfresco.service.cmr.repository.ChildAssociationRef;
 import org.alfresco.service.cmr.repository.NodeRef;
@@ -61,7 +63,8 @@ public class NodeResourceHelperUnitTest
 {
     private static final Map<String, List<String>> PREFIXES = Map.of(
             NamespaceService.CONTENT_MODEL_1_0_URI, List.of(NamespaceService.CONTENT_MODEL_PREFIX),
-            NamespaceService.SYSTEM_MODEL_1_0_URI, List.of(NamespaceService.SYSTEM_MODEL_PREFIX));
+            NamespaceService.SYSTEM_MODEL_1_0_URI, List.of(NamespaceService.SYSTEM_MODEL_PREFIX),
+            ContentModel.USER_MODEL_URI, List.of(ContentModel.USER_MODEL_PREFIX));
 
     @Mock
     private NodeService nodeServiceMock;
@@ -200,5 +203,22 @@ public class NodeResourceHelperUnitTest
 
         assertNotNull(secondaryParents);
         assertTrue(secondaryParents.isEmpty());
+    }
+
+    @Test
+    public void shouldMaskPasswordHashesInEventProperties()
+    {
+        // mapToNodeProperties maps both the properties of the event and the changed properties before (resourceBefore)
+        givenPrefixes();
+        nodeResourceHelper.setPropertyMapper(new ReplaceSensitivePropertyWithTextMapper(null, null));
+
+        final Map<String, Serializable> properties = nodeResourceHelper.mapToNodeProperties(Map.of(
+                ContentModel.PROP_PASSWORD_SHA256, "l3g4cy_sh4256_h4sH",
+                ContentModel.PROP_PASSWORD_HASH, "r4nD0M_h4sH",
+                ContentModel.PROP_USER_USERNAME, "jdoe"));
+
+        assertEquals("SENSITIVE_DATA_REMOVED", properties.get("usr:password2"));
+        assertEquals("SENSITIVE_DATA_REMOVED", properties.get("usr:passwordHash"));
+        assertEquals("jdoe", properties.get("usr:username"));
     }
 }

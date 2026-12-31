@@ -41,7 +41,7 @@ import org.alfresco.messaging.EventMessageSender;
  */
 public class Event2MessageProducer
 {
-    private static final Log LOGGER = LogFactory.getLog(Event2MessageProducer.class);
+    private static final Log LOG = LogFactory.getLog(Event2MessageProducer.class);
 
     private final EventMessageFactory messageFactory;
     private final EventMessageSender sender;
@@ -62,9 +62,9 @@ public class Event2MessageProducer
     public void send(Object event, Map<String, Object> headers)
     {
         EventMessage eventMessage = messageFactory.create(destination, event, headers);
-        if (LOGGER.isDebugEnabled())
+        if (LOG.isDebugEnabled())
         {
-            LOGGER.debug("Sending event2 message to " + destination + " with headers " + eventMessage.headers());
+            LOG.debug("Sending event2 message to " + destination + " with headers " + eventMessage.headers());
         }
         sender.send(eventMessage);
     }

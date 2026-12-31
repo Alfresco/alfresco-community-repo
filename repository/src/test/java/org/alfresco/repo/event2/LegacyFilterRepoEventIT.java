@@ -44,6 +44,8 @@ import jakarta.jms.Session;
 import jakarta.jms.TextMessage;
 
 import org.apache.activemq.ActiveMQConnectionFactory;
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
@@ -73,6 +75,7 @@ import org.alfresco.service.namespace.QName;
 @SuppressWarnings("deprecation")
 public class LegacyFilterRepoEventIT extends AbstractContextAwareRepoEvent
 {
+    private static final Log LOG = LogFactory.getLog(LegacyFilterRepoEventIT.class);
     private static final String BROKER_URL = "tcp://localhost:61616";
     private static final String TOPIC_NAME = "alfresco.repo.event2";
 
@@ -248,7 +251,7 @@ public class LegacyFilterRepoEventIT extends AbstractContextAwareRepoEvent
         }
         catch (Exception e)
         {
-            e.printStackTrace();
+            LOG.error("Cannot read the event2 message received by the test listener: " + message, e);
         }
     }
 

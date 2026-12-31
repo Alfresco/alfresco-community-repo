@@ -108,7 +108,7 @@ public class EventGenerator extends AbstractLifecycleBean implements Initializin
     protected NodeDAO nodeDAO;
     private EventSender eventSender;
     private LegacyFilterMatcher legacyFilterMatcher;
-    private volatile boolean filteringEnabled = false;
+    private volatile boolean filteringEnabled;
     protected final EventTransactionListener transactionListener = new EventTransactionListener();
     protected boolean enabled;
     private Set<Behaviour> behaviours;

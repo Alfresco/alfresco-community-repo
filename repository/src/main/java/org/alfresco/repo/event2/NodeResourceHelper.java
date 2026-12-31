@@ -94,7 +94,7 @@ public class NodeResourceHelper implements InitializingBean
 
     private NodeAspectFilter nodeAspectFilter;
     private NodePropertyFilter nodePropertyFilter;
-    private volatile boolean filteringEnabled = false;
+    private volatile boolean filteringEnabled;
 
     @Override
     public void afterPropertiesSet() throws Exception

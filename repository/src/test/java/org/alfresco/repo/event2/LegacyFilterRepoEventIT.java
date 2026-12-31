@@ -43,7 +43,6 @@ import jakarta.jms.MessageConsumer;
 import jakarta.jms.Session;
 import jakarta.jms.TextMessage;
 
-import org.apache.activemq.ActiveMQConnectionFactory;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.junit.After;
@@ -51,6 +50,8 @@ import org.junit.Before;
 import org.junit.Test;
 import org.springframework.beans.factory.annotation.Value;
 
+import org.alfresco.messaging.JmsDestinations;
+import org.alfresco.messaging.JmsTestClient;
 import org.alfresco.model.ContentModel;
 import org.alfresco.model.ForumModel;
 import org.alfresco.model.RenditionModel;
@@ -76,13 +77,9 @@ import org.alfresco.service.namespace.QName;
 public class LegacyFilterRepoEventIT extends AbstractContextAwareRepoEvent
 {
     private static final Log LOG = LogFactory.getLog(LegacyFilterRepoEventIT.class);
-    private static final String BROKER_URL = "tcp://localhost:61616";
-    private static final String TOPIC_NAME = "alfresco.repo.event2";
 
-    @Value("${messaging.broker.username}")
-    private String brokerUsername;
-    @Value("${messaging.broker.password}")
-    private String brokerPassword;
+    @Value("${repo.event2.topic.endpoint}")
+    private String topicEndpoint;
 
     private Connection connection;
     private final List<ReceivedMessage> receivedMessages = new CopyOnWriteArrayList<>();
@@ -90,10 +87,11 @@ public class LegacyFilterRepoEventIT extends AbstractContextAwareRepoEvent
     @Before
     public void startListener() throws JMSException
     {
-        connection = new ActiveMQConnectionFactory(brokerUsername, brokerPassword, BROKER_URL).createConnection(brokerUsername, brokerPassword);
+        // same broker and topic as the repository, so the test follows the messaging and repo.event2.topic.endpoint settings
+        connection = JmsTestClient.repositoryConnectionFactory(applicationContext).createConnection();
         connection.start();
         final Session session = connection.createSession(false, Session.AUTO_ACKNOWLEDGE);
-        final MessageConsumer consumer = session.createConsumer(session.createTopic(TOPIC_NAME)); // no selector: every message
+        final MessageConsumer consumer = session.createConsumer(JmsDestinations.resolve(topicEndpoint)); // no selector: every message
         consumer.setMessageListener(this::receive);
     }
 

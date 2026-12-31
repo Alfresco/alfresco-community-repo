@@ -80,6 +80,8 @@ public abstract class AbstractContextAwareRepoEvent extends BaseSpringTest
     protected static final boolean DEBUG = false;
 
     protected static final String TEST_NAMESPACE = "http://www.alfresco.org/test/ContextAwareRepoEvent";
+    /** Receive only the events ACS 26.x would have sent, like a 27.x consumer that ignores legacy-filtered events. */
+    protected static final String LEGACY_FILTERED_EVENTS_EXCLUDED = "alfresco_legacyFilterMatch IS NULL OR alfresco_legacyFilterMatch = FALSE";
 
     protected final Locale defaultLocale = new Locale(MLText.getDefaultLocale().getLanguage());
     protected final Locale germanLocale = new Locale(Locale.GERMAN.getLanguage(), "XX");
@@ -111,15 +113,24 @@ public abstract class AbstractContextAwareRepoEvent extends BaseSpringTest
     @Qualifier("eventGeneratorV2") protected EventGenerator eventGenerator;
 
     @Autowired
+    @Qualifier("nodeResourceHelper") protected NodeResourceHelper nodeResourceHelper;
+
+    @Autowired
     private NamespaceDAO namespaceDAO;
 
     protected NodeRef rootNodeRef;
+    private boolean strippingEnabledBefore;
 
     @Before
     public void setUp() throws Exception
     {
         subscriber = new RepoEventSubscriber(JmsTestClient.repositoryConnectionFactory(applicationContext), JmsDestinations.resolve(topicEndpoint),
-                objectMapper, repoEvents);
+                LEGACY_FILTERED_EVENTS_EXCLUDED, objectMapper, repoEvents);
+
+        // these tests check the event bodies ACS 26.x sent, with aspects and properties removed by the filters;
+        // the full bodies sent when repo.event2.filter.enabled=false are checked by LegacyFilterRepoEventIT
+        strippingEnabledBefore = nodeResourceHelper.isFilteringEnabled();
+        nodeResourceHelper.setFilteringEnabled(true);
 
         // authenticate as admin
         AuthenticationUtil.setAdminUserAsFullyAuthenticatedUser();
@@ -174,6 +185,7 @@ public abstract class AbstractContextAwareRepoEvent extends BaseSpringTest
     @After
     public void tearDown()
     {
+        nodeResourceHelper.setFilteringEnabled(strippingEnabledBefore);
         repoEvents.reset();
         AuthenticationUtil.clearCurrentSecurityContext();
     }

@@ -48,11 +48,21 @@ public final class RepoEventSubscriber implements AutoCloseable
     public RepoEventSubscriber(ConnectionFactory connectionFactory, Destination topic, ObjectMapper objectMapper, RepoEventContainer container)
             throws JMSException
     {
+        this(connectionFactory, topic, null, objectMapper, container);
+    }
+
+    /**
+     * @param messageSelector
+     *            JMS message selector on the message headers; {@code null} receives every event
+     */
+    public RepoEventSubscriber(ConnectionFactory connectionFactory, Destination topic, String messageSelector, ObjectMapper objectMapper,
+            RepoEventContainer container) throws JMSException
+    {
         connection = connectionFactory.createConnection();
         try
         {
             Session session = connection.createSession(false, Session.AUTO_ACKNOWLEDGE);
-            session.createConsumer(topic).setMessageListener(message -> container.add(read(message, objectMapper)));
+            session.createConsumer(topic, messageSelector).setMessageListener(message -> container.add(read(message, objectMapper)));
             connection.start();
         }
         catch (JMSException | RuntimeException e)

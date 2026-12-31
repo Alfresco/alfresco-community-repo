@@ -25,8 +25,12 @@
  */
 package org.alfresco.repo.event2;
 
+import java.util.Map;
 import java.util.Objects;
 import jakarta.jms.Destination;
+
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
 
 import org.alfresco.messaging.EventMessage;
 import org.alfresco.messaging.EventMessageFactory;
@@ -37,6 +41,8 @@ import org.alfresco.messaging.EventMessageSender;
  */
 public class Event2MessageProducer
 {
+    private static final Log LOG = LogFactory.getLog(Event2MessageProducer.class);
+
     private final EventMessageFactory messageFactory;
     private final EventMessageSender sender;
     private final Destination destination;
@@ -50,7 +56,16 @@ public class Event2MessageProducer
 
     public void send(Object event)
     {
-        EventMessage eventMessage = messageFactory.create(destination, event);
+        send(event, Map.of());
+    }
+
+    public void send(Object event, Map<String, Object> headers)
+    {
+        EventMessage eventMessage = messageFactory.create(destination, event, headers);
+        if (LOG.isDebugEnabled())
+        {
+            LOG.debug("Sending event2 message to " + destination + " with headers " + eventMessage.headers());
+        }
         sender.send(eventMessage);
     }
 }

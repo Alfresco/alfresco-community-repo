@@ -30,12 +30,14 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.then;
 import static org.mockito.Mockito.mock;
 
 import static org.alfresco.repo.event2.NodeResourceHelper.getLocalizedPropertiesBefore;
 
+import java.io.Serializable;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -48,15 +50,30 @@ import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 import org.mockito.junit.MockitoJUnitRunner;
 
+import org.alfresco.model.ContentModel;
+import org.alfresco.repo.event2.mapper.ReplaceSensitivePropertyWithTextMapper;
+import org.alfresco.service.cmr.dictionary.DictionaryService;
 import org.alfresco.service.cmr.repository.ChildAssociationRef;
 import org.alfresco.service.cmr.repository.NodeRef;
 import org.alfresco.service.cmr.repository.NodeService;
+import org.alfresco.service.namespace.NamespaceService;
 
 @RunWith(MockitoJUnitRunner.class)
 public class NodeResourceHelperUnitTest
 {
+    private static final Map<String, List<String>> PREFIXES = Map.of(
+            NamespaceService.CONTENT_MODEL_1_0_URI, List.of(NamespaceService.CONTENT_MODEL_PREFIX),
+            NamespaceService.SYSTEM_MODEL_1_0_URI, List.of(NamespaceService.SYSTEM_MODEL_PREFIX),
+            ContentModel.USER_MODEL_URI, List.of(ContentModel.USER_MODEL_PREFIX));
+
     @Mock
     private NodeService nodeServiceMock;
+
+    @Mock
+    private DictionaryService dictionaryServiceMock;
+
+    @Mock
+    private NamespaceService namespaceServiceMock;
 
     @InjectMocks
     private NodeResourceHelper nodeResourceHelper;
@@ -108,6 +125,20 @@ public class NodeResourceHelperUnitTest
         assertEquals(locValues("pl", "Kiełbasa", "en", "Sausage"), diff.get("removed-non-empty"));
         assertFalse(diff.containsKey("new-empty"));
         assertEquals(locValues("de", null), diff.get("new-non-empty"));
+    }
+
+    @Test
+    public void shouldReturnOnlyTheTypeWhenItIsUnknown()
+    {
+        givenPrefixes();
+        given(dictionaryServiceMock.getType(ContentModel.TYPE_CONTENT)).willReturn(null);
+
+        assertEquals(List.of("cm:content"), nodeResourceHelper.getTypeHierarchy(ContentModel.TYPE_CONTENT));
+    }
+
+    private void givenPrefixes()
+    {
+        given(namespaceServiceMock.getPrefixes(anyString())).willAnswer(invocation -> PREFIXES.get(invocation.<String> getArgument(0)));
     }
 
     private LocalizedValues locValues(String l1, String v1, String l2, String v2, String l3, String v3)
@@ -172,5 +203,22 @@ public class NodeResourceHelperUnitTest
 
         assertNotNull(secondaryParents);
         assertTrue(secondaryParents.isEmpty());
+    }
+
+    @Test
+    public void shouldMaskPasswordHashesInEventProperties()
+    {
+        // mapToNodeProperties maps both the properties of the event and the changed properties before (resourceBefore)
+        givenPrefixes();
+        nodeResourceHelper.setPropertyMapper(new ReplaceSensitivePropertyWithTextMapper(null, null));
+
+        final Map<String, Serializable> properties = nodeResourceHelper.mapToNodeProperties(Map.of(
+                ContentModel.PROP_PASSWORD_SHA256, "l3g4cy_sh4256_h4sH",
+                ContentModel.PROP_PASSWORD_HASH, "r4nD0M_h4sH",
+                ContentModel.PROP_USER_USERNAME, "jdoe"));
+
+        assertEquals("SENSITIVE_DATA_REMOVED", properties.get("usr:password2"));
+        assertEquals("SENSITIVE_DATA_REMOVED", properties.get("usr:passwordHash"));
+        assertEquals("jdoe", properties.get("usr:username"));
     }
 }
